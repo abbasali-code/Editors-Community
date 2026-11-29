@@ -372,6 +372,32 @@ details.q summary::after{font-size:30px}
 .membership-portfolio-item .field:last-child{margin-bottom:0}
 .membership-admin-portfolio{margin:12px 0;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--s1)}
 .membership-admin-portfolio p{margin:7px 0}
+
+/* Membership identity card */
+.vreq-level{display:grid;gap:6px;max-width:260px;margin:12px 0}
+.vreq-level label{font-size:13px;color:var(--mu)}
+.vreq-level select{width:100%;padding:9px 11px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx)}
+.membership-id-wrap{display:grid;justify-items:center;gap:18px;margin:24px 0 30px}
+.membership-id-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,680px);padding:clamp(18px,3vw,28px);border:1px solid var(--ln);border-radius:22px;background:linear-gradient(135deg,var(--s1),var(--s2));box-shadow:0 18px 48px rgba(15,23,42,.12)}
+.membership-id-card:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;inset-inline-end:-90px;top:-105px;border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--acc) 5%,transparent),0 0 0 38px color-mix(in srgb,var(--acc) 3%,transparent)}
+.membership-id-head{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--ln)}
+.membership-id-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);font-size:25px}
+.membership-id-head div{display:grid;gap:3px;min-width:0}
+.membership-id-head small,.membership-id-foot{color:var(--mu);font-size:10px;letter-spacing:1.3px}
+.membership-id-head b{font-size:clamp(19px,3vw,25px);font-weight:800}
+.membership-id-chip{margin-inline-start:auto;padding:6px 10px;border:1px solid var(--ln);border-radius:999px;color:var(--acc);font-size:10px;letter-spacing:1px}
+.membership-id-details{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:22px 0}
+.membership-id-details>div{display:grid;gap:7px;min-width:0}
+.membership-id-details small,.membership-id-level span{color:var(--mu);font-size:12px}
+.membership-id-details strong,.membership-id-details a{font-size:clamp(16px,2.5vw,21px);font-weight:800;overflow-wrap:anywhere}
+.membership-id-details a{color:var(--acc);text-decoration:none;width:max-content;max-width:100%}
+.membership-id-level{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,transparent)}
+.membership-id-level b{color:var(--acc);font-size:16px}
+.membership-id-foot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.membership-id-seal{display:grid;justify-items:center;gap:5px;max-width:100%;padding:14px 24px;border:3px double color-mix(in srgb,var(--acc) 65%,transparent);border-radius:16px;color:var(--acc);text-align:center;transform:rotate(-2deg);background:color-mix(in srgb,var(--acc) 4%,var(--bg))}
+.membership-id-seal small,.membership-id-seal span{font-size:12px;letter-spacing:.5px}
+.membership-id-seal strong{font-size:clamp(21px,4vw,32px);font-weight:900;overflow-wrap:anywhere}
+@media(max-width:520px){.membership-id-details{grid-template-columns:1fr;gap:14px}.membership-id-head{gap:9px}.membership-id-chip{font-size:9px;padding:5px 7px}.membership-id-foot{font-size:9px}.membership-id-seal{width:100%;padding:12px 14px}}
 </style>
 </head>
 <body>
@@ -942,6 +968,20 @@ function renderEditor(id){
       <button class="pf-arrow" type="button" data-pf-step="1" aria-label="نمونه‌کار بعدی">›</button>
     </div>` : `<div class="pf-controls"><span class="pf-count">۱ از ۱</span></div>`}
   </div>` : `<div class="empty">هنوز نمونه‌کاری ثبت نشده است.</div>`;
+  const membershipLevelLabel = e.membership_level === "professional" ? "حرفه‌ای" : "مبتدی";
+  const rubikaName = String(e.rubika || "").trim().replace(/^@/, "");
+  const membershipCard = `<section class="membership-id-wrap" aria-label="کارت عضویت انجمن">
+    <article class="membership-id-card">
+      <div class="membership-id-head"><span class="membership-id-mark">✦</span><div><small>EDITOR COMMUNITY</small><b>عضو انجمن ادیتوران</b></div><span class="membership-id-chip">MEMBER</span></div>
+      <div class="membership-id-details">
+        <div><small>نام و نام خانوادگی</small><strong>${esc(e.name)}</strong></div>
+        <div><small>آیدی روبیکا</small>${rubikaName ? `<a href="https://rubika.ir/${encodeURIComponent(rubikaName)}" target="_blank" rel="noopener" dir="ltr">@${esc(rubikaName)}</a>` : "<strong>ثبت نشده</strong>"}</div>
+      </div>
+      <div class="membership-id-level"><span>سطح عضویت</span><b>${membershipLevelLabel}</b></div>
+      <div class="membership-id-foot"><span>OFFICIAL MEMBERSHIP</span><span>EC · ${esc(e.city || "IRAN")}</span></div>
+    </article>
+    <div class="membership-id-seal"><small>انجمن ادیتوران</small><strong>کارت انجمن ${esc(e.name)}</strong><span>تأیید عضویت</span></div>
+  </section>`;
   const canEdit = ROLE === "admin" || (ROLE === "editor" && MY_ID === e.id);
   const portfolioTools = ROLE === "editor" && MY_ID === e.id ? `<div class="portfolio-upload-tools">
     <div id="portfolioUsage" style="padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2);font-size:13px;color:var(--mu)">در حال بررسی فضای مصرف‌شده...</div>
@@ -973,6 +1013,7 @@ function renderEditor(id){
         ${ROLE === "admin" ? `<div style="margin-top:16px"><a class="btn sm g" href="#/admin/edit/${esc(e.id)}">${esc(T("adminEditLink"))}</a></div>` : ""}
       </div>
     </div>
+    ${membershipCard}
 
     <div class="blk"><h3>${esc(T("aboutTitle"))} ${esc(e.name)}</h3><p>${esc(e.bio)}</p></div>
     <div class="blk"><h3>${esc(T("skillsTitle"))}</h3>${bars || `<p>${esc(T("noSkills"))}</p>`}</div>
@@ -1552,7 +1593,7 @@ async function loadMembershipApplications(){
   const panel=$("#panel");if(!panel)return;panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت</h3><p>در حال دریافت...</p></div>';
   try{const {data,error}=await sb.from("membership_applications").select("*").eq("dismissed",false).order("created_at",{ascending:false}).limit(100);if(error)throw error;const list=data||[],count=$("#membershipCount");if(count)count.textContent="("+fa(list.filter(x=>x.status==="pending").length)+" در انتظار)";
     const labels={pending:"در انتظار بررسی",contact_requested:"تماس اولیه",portfolio_requested:"درخواست نمونه‌کار",reviewing:"در حال بررسی",approved:"تأیید عضویت",rejected:"رد درخواست"};
-    panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت ('+fa(list.length)+')</h3><p class="community-note">پس از بررسی، از طریق روبیکا با متقاضی تماس بگیر و وضعیت را تغییر بده.</p>'+(list.length?list.map(x=>'<article class="vreq" data-membership="'+esc(x.id)+'"><div class="vreq-head"><b>'+esc(x.full_name)+'</b><small>'+new Date(x.created_at).toLocaleString("fa-IR")+'</small>'+(x.status==="rejected"?'<button class="vreq-dismiss" type="button" title="حذف از فهرست" aria-label="حذف درخواست" data-act="dismissMembership" data-id="'+esc(x.id)+'">×</button>':"")+'</div><p>ایمیل: <input class="vreq-email" type="email" data-membership-email value="'+esc(x.email||"") +'" placeholder="email@example.com" autocomplete="off"></p><p>تلفن: <a href="tel:'+esc(x.phone.replace(/[^\\d+]/g,""))+'">'+esc(x.phone)+'</a> · شهر: '+esc(x.city)+'</p><p>روبیکا: <a href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">@'+esc(x.rubika.replace(/^@/,""))+'</a></p><p>نام کاربری: <b>'+esc(x.username||"—")+'</b> · جنسیت: '+(x.gender==="female"?"زن":"مرد")+'</p>'+(x.avatar_url?'<p><a href="'+esc(x.avatar_url)+'" target="_blank" rel="noopener">مشاهده عکس پروفایل ↗</a></p>':'<p>آواتار: '+esc(x.avatar_emoji||(x.gender==="female"?"👩":"👨"))+'</p>')+'<p>حوزه فعالیت: '+esc(x.activity)+'</p>'+(Array.isArray(x.portfolio_items)&&x.portfolio_items.length?'<div class="membership-admin-portfolio"><b>نمونه‌کارها ('+fa(x.portfolio_items.length)+')</b>'+x.portfolio_items.map((item,i)=>'<p>نمونه‌کار '+fa(i+1)+': <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+(item.kind==="file"?"مشاهده فایل":"مشاهده لینک")+' ↗</a></p>').join("")+'</div>':(x.portfolio_url?'<p><a href="'+esc(x.portfolio_url)+'" target="_blank" rel="noopener">مشاهده لینک نمونه‌کار ↗</a></p>':'')+(x.portfolio_file_url?'<p><a href="'+esc(x.portfolio_file_url)+'" target="_blank" rel="noopener">مشاهده فایل نمونه‌کار ↗</a></p>':''))+'<p>'+esc(x.details||"بدون بیوگرافی")+'</p><div class="vreq-actions"><select data-membership-status>'+Object.keys(labels).map(k=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+labels[k]+'</option>').join("")+'</select></div><textarea data-membership-note maxlength="1000" placeholder="یادداشت داخلی مدیر">'+esc(x.admin_note||"")+'</textarea><div class="vreq-actions"><button class="btn sm" data-act="membershipStatus" data-id="'+esc(x.id)+'">ذخیره وضعیت</button><a class="btn sm g" href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">پیام در روبیکا</a></div></article>').join(""):'<p class="community-note">هنوز درخواستی ثبت نشده است.</p>')+'</div>';
+    panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت ('+fa(list.length)+')</h3><p class="community-note">پس از بررسی، از طریق روبیکا با متقاضی تماس بگیر و وضعیت را تغییر بده.</p>'+(list.length?list.map(x=>'<article class="vreq" data-membership="'+esc(x.id)+'"><div class="vreq-head"><b>'+esc(x.full_name)+'</b><small>'+new Date(x.created_at).toLocaleString("fa-IR")+'</small>'+(x.status==="rejected"?'<button class="vreq-dismiss" type="button" title="حذف از فهرست" aria-label="حذف درخواست" data-act="dismissMembership" data-id="'+esc(x.id)+'">×</button>':"")+'</div><p>ایمیل: <input class="vreq-email" type="email" data-membership-email value="'+esc(x.email||"") +'" placeholder="email@example.com" autocomplete="off"></p><p>تلفن: <a href="tel:'+esc(x.phone.replace(/[^\\d+]/g,""))+'">'+esc(x.phone)+'</a> · شهر: '+esc(x.city)+'</p><p>روبیکا: <a href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">@'+esc(x.rubika.replace(/^@/,""))+'</a></p><p>نام کاربری: <b>'+esc(x.username||"—")+'</b> · جنسیت: '+(x.gender==="female"?"زن":"مرد")+'</p>'+(x.avatar_url?'<p><a href="'+esc(x.avatar_url)+'" target="_blank" rel="noopener">مشاهده عکس پروفایل ↗</a></p>':'<p>آواتار: '+esc(x.avatar_emoji||(x.gender==="female"?"👩":"👨"))+'</p>')+'<p>حوزه فعالیت: '+esc(x.activity)+'</p>'+(Array.isArray(x.portfolio_items)&&x.portfolio_items.length?'<div class="membership-admin-portfolio"><b>نمونه‌کارها ('+fa(x.portfolio_items.length)+')</b>'+x.portfolio_items.map((item,i)=>'<p>نمونه‌کار '+fa(i+1)+': <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+(item.kind==="file"?"مشاهده فایل":"مشاهده لینک")+' ↗</a></p>').join("")+'</div>':(x.portfolio_url?'<p><a href="'+esc(x.portfolio_url)+'" target="_blank" rel="noopener">مشاهده لینک نمونه‌کار ↗</a></p>':'')+(x.portfolio_file_url?'<p><a href="'+esc(x.portfolio_file_url)+'" target="_blank" rel="noopener">مشاهده فایل نمونه‌کار ↗</a></p>':''))+'<p>'+esc(x.details||"بدون بیوگرافی")+'</p><div class="vreq-level"><label>سطح عضویت هنگام تأیید</label><select data-membership-level><option value="beginner" selected>مبتدی</option><option value="professional">حرفه‌ای</option></select></div><div class="vreq-actions"><select data-membership-status>'+Object.keys(labels).map(k=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+labels[k]+'</option>').join("")+'</select></div><textarea data-membership-note maxlength="1000" placeholder="یادداشت داخلی مدیر">'+esc(x.admin_note||"")+'</textarea><div class="vreq-actions"><button class="btn sm" data-act="membershipStatus" data-id="'+esc(x.id)+'">ذخیره وضعیت</button><a class="btn sm g" href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">پیام در روبیکا</a></div></article>').join(""):'<p class="community-note">هنوز درخواستی ثبت نشده است.</p>')+'</div>';
   }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
 }
 
@@ -1745,6 +1786,8 @@ async function runAction(name, btn){
       const allowed=["pending","contact_requested","portfolio_requested","reviewing","approved","rejected"];
       if(!allowed.includes(status))throw new Error("وضعیت نامعتبر است.");
       const note=card.querySelector("[data-membership-note]")?.value||"";
+      const membershipLevel=card.querySelector("[data-membership-level]")?.value||"beginner";
+      if(!["beginner","professional"].includes(membershipLevel))throw new Error("سطح عضویت نامعتبر است.");
       if(status==="approved"){
         const {data:application,error:appError}=await sb.from("membership_applications").select("*").eq("id",btn.dataset.id).single();
         if(appError)throw appError;
@@ -1754,7 +1797,7 @@ async function runAction(name, btn){
         const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
         const random=new Uint32Array(24);crypto.getRandomValues(random);
         const legacyPassword=Array.from(random,n=>chars[n%chars.length]).join("");
-        const editorData={username:application.username||"",gender:application.gender||"male",avatar_url:application.avatar_url||"",avatar_emoji:application.avatar_emoji||"",city:application.city||"",role:application.activity||"",phone:application.phone||"",rubika:application.rubika||"",bio:application.details||"",short:(application.details||"").slice(0,180),portfolio:[...(application.portfolio_url?[{title:"نمونه‌کار لینک‌شده",link:application.portfolio_url}]:[]),...(application.portfolio_file_url?[{title:"فایل نمونه‌کار",link:application.portfolio_file_url}]:[])]};
+        const editorData={username:application.username||"",membership_level:membershipLevel,gender:application.gender||"male",avatar_url:application.avatar_url||"",avatar_emoji:application.avatar_emoji||"",city:application.city||"",role:application.activity||"",phone:application.phone||"",rubika:application.rubika||"",bio:application.details||"",short:(application.details||"").slice(0,180),portfolio:[...(application.portfolio_url?[{title:"نمونه‌کار لینک‌شده",link:application.portfolio_url}]:[]),...(application.portfolio_file_url?[{title:"فایل نمونه‌کار",link:application.portfolio_file_url}]:[])]};
         const body={action:"create",email,name:application.full_name,editorData,applicationId:application.id,adminNote:note};
         if(application.auth_user_id)body.pendingAuthUserId=application.auth_user_id;else body.password=legacyPassword;
         const {data:created,error:createError}=await sb.functions.invoke("manage-editors",{body});
