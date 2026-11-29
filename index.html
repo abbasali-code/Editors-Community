@@ -1638,6 +1638,10 @@ function renderVerificationForm(){
       const full_name=$("#v_fullname").value.trim(),username=$("#v_username").value.trim().replace(/^@/,""),eitaa=$("#v_eitaa").value.trim().replace(/^@/,""),activity=$("#v_activity").value.trim(),portfolioInput=$("#v_portfolio").value.trim(),portfolioFile=$("#v_portfolio_file").files?.[0],details=$("#v_details").value.trim();
       let portfolio_url=portfolioInput;
       if(!portfolioInput&&!portfolioFile)throw new Error("لطفاً لینک نمونه‌کار وارد کن یا یک فایل آپلود کن.");
+      const applicant=EDS.find(x=>String(x.name||"").trim().toLowerCase()===username.toLowerCase());
+      if(!applicant)throw new Error("حساب ادیتور این نام کاربری پیدا نشد.");
+      if(applicant.is_verified===true)throw new Error("این حساب در حال حاضر تیک آبی فعال دارد و نیازی به ثبت درخواست جدید نیست.");
+      if(portfolioInput&&!/^https?:\/\//i.test(portfolioInput))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
       if(portfolioFile){
         if(portfolioFile.size>20*1024*1024)throw new Error("حجم فایل نمونه‌کار نباید بیشتر از ۲۰ مگابایت باشد.");
         const safeName=portfolioFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-100);
@@ -1646,10 +1650,6 @@ function renderVerificationForm(){
         if(uploadError)throw new Error("آپلود فایل انجام نشد: "+uploadError.message);
         portfolio_url=sb.storage.from("portfolio-files").getPublicUrl(storagePath).data.publicUrl;
       }
-      const applicant=EDS.find(x=>String(x.name||"").trim().toLowerCase()===username.toLowerCase());
-      if(!applicant)throw new Error("حساب ادیتور این نام کاربری پیدا نشد.");
-      if(applicant.is_verified===true)throw new Error("این حساب در حال حاضر تیک آبی فعال دارد و نیازی به ثبت درخواست جدید نیست.");
-      if(portfolioInput&&!/^https?:\/\//i.test(portfolioInput))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
       const request_code="VR-"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
       const message=[
         "سلام، برای دریافت تیک آبی انجمن ادیتوران درخواست ثبت کردم.",
