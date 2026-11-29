@@ -923,10 +923,6 @@ function editorForm(e, portfolioTools = ""){
       <div class="field"><label>${esc(T("fProjects"))}</label><input id="p_projects" value="${esc(e.projects)}"></div>
       <div class="field" style="grid-column:1/-1"><label>${esc(T("fSkills"))}</label><input id="p_skills" value="${esc((e.skills || []).join(", "))}"></div>
       <div class="field" style="grid-column:1/-1">
-        <label>افزودن نمونه‌کار با لینک</label>
-        <input id="p_portfolio_title" maxlength="120" placeholder="عنوان نمونه‌کار؛ مثلاً طراحی صفحه اصلی" style="margin-bottom:9px">
-        <input id="p_portfolio_link" type="url" inputmode="url" placeholder="https://example.com یا لینک گیت‌هاب" dir="ltr" style="text-align:left;margin-bottom:9px">
-        <button class="btn sm" type="button" data-act="addPortfolioLink">＋ افزودن لینک به فهرست نمونه‌کارها</button>
         <textarea id="p_pf" hidden>${esc((e.portfolio || []).map(p => [p.title,p.link||"",p.type==="code"?"code":"",p.language||"",p.id||"",encodeURIComponent(p.description||"")].join(" | ")).join("\\n"))}</textarea>
         ${portfolioTools}
       </div>
@@ -1815,21 +1811,7 @@ document.addEventListener("change", ev => {
 async function runAction(name, btn){
   try {
     if(name==="savePortfolioDescription"){await savePortfolioDescription(btn);return;}
-    if(name==="addPortfolioLink"){
-      if(ROLE!=="editor" || !MY_ID) throw new Error("فقط ادیتور می‌تواند نمونه‌کار خودش را اضافه کند.");
-      const titleField=$("#p_portfolio_title"), linkField=$("#p_portfolio_link"), listField=$("#p_pf");
-      const title=String(titleField?.value||"").trim(), rawLink=String(linkField?.value||"").trim();
-      if(!title) throw new Error("عنوان نمونه‌کار را وارد کن.");
-      if(!rawLink) throw new Error("لینک نمونه‌کار را وارد کن.");
-      const normalizedLink=/^https?:\/\//i.test(rawLink)?rawLink:"https://"+rawLink;
-      let parsed; try{parsed=new URL(normalizedLink);}catch{throw new Error("لینک معتبر نیست.");}
-      if(!["http:","https:"].includes(parsed.protocol)) throw new Error("فقط لینک HTTP یا HTTPS مجاز است.");
-      const line=[title,normalizedLink,"","","", ""].join(" | ");
-      listField.value=[listField.value.trim(),line].filter(Boolean).join("\n");
-      titleField.value="";linkField.value="";
-      toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی «ذخیره تغییرات» را بزن.");
-      titleField.focus();return;
-    }\n    if(name==="addPortfolioLink"){\n      if(ROLE!=="editor"||!MY_ID)throw new Error("فقط ادیتور می‌تواند نمونه‌کار اضافه کند.");\n      const titleInput=$("#p_pf_link_title"),urlInput=$("#p_pf_link_url"),field=$("#p_pf");\n      const title=String(titleInput?.value||"").trim(),rawUrl=String(urlInput?.value||"").trim();\n      if(!title)throw new Error("عنوان نمونه‌کار را وارد کن.");\n      let parsed;try{parsed=new URL(rawUrl);}catch{throw new Error("لینک معتبر وارد کن.");}\n      if(!["http:","https:"].includes(parsed.protocol))throw new Error("لینک باید با http یا https شروع شود.");\n      if(!field)throw new Error("فهرست نمونه‌کارها پیدا نشد.");\n      field.value=[field.value.trim(),[title,parsed.href].join(" | ")].filter(Boolean).join("\n");\n      titleInput.value="";urlInput.value="";\n      toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی ذخیره تغییرات را بزن.");return;\n    }
+    \n    if(name==="addPortfolioLink"){\n      if(ROLE!=="editor"||!MY_ID)throw new Error("فقط ادیتور می‌تواند نمونه‌کار اضافه کند.");\n      const titleInput=$("#p_pf_link_title"),urlInput=$("#p_pf_link_url"),field=$("#p_pf");\n      const title=String(titleInput?.value||"").trim(),rawUrl=String(urlInput?.value||"").trim();\n      if(!title)throw new Error("عنوان نمونه‌کار را وارد کن.");\n      let parsed;try{parsed=new URL(rawUrl);}catch{throw new Error("لینک معتبر وارد کن.");}\n      if(!["http:","https:"].includes(parsed.protocol))throw new Error("لینک باید با http یا https شروع شود.");\n      if(!field)throw new Error("فهرست نمونه‌کارها پیدا نشد.");\n      field.value=[field.value.trim(),[title,parsed.href].join(" | ")].filter(Boolean).join("\n");\n      titleInput.value="";urlInput.value="";\n      toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی ذخیره تغییرات را بزن.");return;\n    }
     if(name==="membershipStatus"){
       if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");
       const card=btn.closest("[data-membership]"),status=card?.querySelector("[data-membership-status]")?.value;
