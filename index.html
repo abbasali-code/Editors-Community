@@ -1000,7 +1000,7 @@ function renderEditor(id){
     </details>
   </section>`;
   const canEdit = ROLE === "admin" || (ROLE === "editor" && MY_ID === e.id);
-  const portfolioTools = ROLE === "editor" && MY_ID === e.id ? `<div class="portfolio-upload-tools">
+  const portfolioTools = ROLE === "editor" && MY_ID === e.id ? `<div class="portfolio-upload-tools"><div class="portfolio-link-entry" style="display:grid;gap:9px;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2)"><strong>افزودن نمونه‌کار با لینک</strong><input id="p_pf_link_title" type="text" maxlength="120" placeholder="عنوان نمونه‌کار (مثلاً طراحی لوگو)" style="width:100%"><input id="p_pf_link_url" type="url" inputmode="url" placeholder="https://example.com/your-work" style="width:100%;direction:ltr;text-align:left"><button class="btn sm" type="button" data-act="addPortfolioLink">＋ افزودن لینک به فهرست</button><small class="portfolio-upload-note">بعد از افزودن لینک، دکمه «ذخیره تغییرات» پایین پنل را بزن.</small></div>
     <div id="portfolioUsage" style="padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2);font-size:13px;color:var(--mu)">در حال بررسی فضای مصرف‌شده...</div>
     <label class="portfolio-upload-btn" for="p_upload"><span aria-hidden="true">⇧</span> انتخاب و آپلود نمونه‌کار</label>
     <input id="p_upload" type="file" hidden multiple accept="image/*,video/mp4,video/webm,video/quicktime,text/*,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.m4v,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.html,.htm,.css,.scss,.sass,.json,.md,.txt,.xml,.yml,.yaml,.toml,.ini,.sql,.mysql,.pgsql,.psql,.plsql,.ddl,.dml,.dbml,.prisma,.cql,.cypher,.hql,.jpql,.graphql,.gql,.java,.c,.h,.cpp,.hpp,.cs,.php,.aspx,.rb,.go,.rs,.swift,.kt,.dart,.sh,.bash,.bat,.ps1,.vue,.svelte,.astro,.ipynb,.r,.lua,.pl,.ex,.exs,.erl,.hrl,.clj,.cljs,.scala,.gradle,.dockerfile,.makefile,.gitignore,.env,.f,.for,.f90,.f95,.f03,.f08,.fs,.fsx,.fsi">
@@ -1807,7 +1807,7 @@ document.addEventListener("change", ev => {
 
 async function runAction(name, btn){
   try {
-    if(name==="savePortfolioDescription"){await savePortfolioDescription(btn);return;}
+    if(name==="savePortfolioDescription"){await savePortfolioDescription(btn);return;}\n    if(name==="addPortfolioLink"){\n      if(ROLE!=="editor"||!MY_ID)throw new Error("فقط ادیتور می‌تواند نمونه‌کار اضافه کند.");\n      const titleInput=$("#p_pf_link_title"),urlInput=$("#p_pf_link_url"),field=$("#p_pf");\n      const title=String(titleInput?.value||"").trim(),rawUrl=String(urlInput?.value||"").trim();\n      if(!title)throw new Error("عنوان نمونه‌کار را وارد کن.");\n      let parsed;try{parsed=new URL(rawUrl);}catch{throw new Error("لینک معتبر وارد کن.");}\n      if(!["http:","https:"].includes(parsed.protocol))throw new Error("لینک باید با http یا https شروع شود.");\n      if(!field)throw new Error("فهرست نمونه‌کارها پیدا نشد.");\n      field.value=[field.value.trim(),[title,parsed.href].join(" | ")].filter(Boolean).join("\\n");\n      titleInput.value="";urlInput.value="";\n      toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی ذخیره تغییرات را بزن.");return;\n    }
     if(name==="membershipStatus"){
       if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");
       const card=btn.closest("[data-membership]"),status=card?.querySelector("[data-membership-status]")?.value;
