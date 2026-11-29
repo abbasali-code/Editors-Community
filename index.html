@@ -804,7 +804,6 @@ function applyTheme(){
   s.setProperty("--bg", c.bg); s.setProperty("--s1", c.surface); s.setProperty("--s2", c.surface2);
   s.setProperty("--pri", c.primary); s.setProperty("--pri2", c.primary2); s.setProperty("--acc", c.accent);
   s.setProperty("--tx", c.text); s.setProperty("--mu", c.muted);
-  s.setProperty("--fd", `"${resolveFont(f.display)}",Tahoma,sans-serif`); s.setProperty("--fb", `"${resolveFont(f.body)}",Tahoma,Arial,sans-serif`);
   document.querySelector('meta[name="theme-color"]').content = c.bg;
   $("#brand").textContent = CFG.brand; $("#brandSub").textContent = CFG.brandSub;
   $("#fBrand").textContent = CFG.brand; $("#fAbout").textContent = CFG.footer.about;
@@ -2085,7 +2084,6 @@ addEventListener("scroll", () => {
   CFG = clone(FALLBACK_CFG);
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
-  CFG.fonts = Object.assign({display:"Jomhuria",body:"Vazirmatn"}, CFG.fonts || {});
   applyTheme();
   if (!location.hash || location.hash === "#/") renderHome();
 
