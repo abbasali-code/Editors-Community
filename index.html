@@ -377,8 +377,8 @@ details.q summary::after{font-size:30px}
 .vreq-level{display:grid;gap:6px;max-width:260px;margin:12px 0}
 .vreq-level label{font-size:13px;color:var(--mu)}
 .vreq-level select{width:100%;padding:9px 11px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx)}
-.membership-id-wrap{display:grid;justify-items:center;gap:18px;margin:24px 0 30px}
-.membership-id-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,680px);padding:clamp(18px,3vw,28px);border:1px solid var(--ln);border-radius:22px;background:linear-gradient(135deg,var(--s1),var(--s2));box-shadow:0 18px 48px rgba(15,23,42,.12)}
+.membership-id-wrap{display:grid;justify-items:center;width:min(100%,720px);margin:24px auto 30px;padding:clamp(14px,2.5vw,24px);border:1px solid var(--ln);border-radius:22px;background:linear-gradient(145deg,var(--s1),var(--s2));box-shadow:0 18px 48px rgba(15,23,42,.12)}
+.membership-id-card{position:relative;isolation:isolate;overflow:hidden;width:100%;padding:clamp(14px,2.5vw,24px);border:0;border-radius:14px;background:color-mix(in srgb,var(--bg) 24%,transparent);box-shadow:none}
 .membership-id-card:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;inset-inline-end:-90px;top:-105px;border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--acc) 5%,transparent),0 0 0 38px color-mix(in srgb,var(--acc) 3%,transparent)}
 .membership-id-head{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--ln)}
 .membership-id-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);font-size:25px}
@@ -394,7 +394,7 @@ details.q summary::after{font-size:30px}
 .membership-id-level{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--ln);border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,transparent)}
 .membership-id-level b{color:var(--acc);font-size:16px}
 .membership-id-foot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
-.membership-id-seal{display:grid;justify-items:center;gap:5px;max-width:100%;padding:14px 24px;border:3px double color-mix(in srgb,var(--acc) 65%,transparent);border-radius:16px;color:var(--acc);text-align:center;transform:rotate(-2deg);background:color-mix(in srgb,var(--acc) 4%,var(--bg))}
+.membership-id-seal{display:grid;justify-items:center;gap:5px;width:100%;max-width:100%;margin-top:14px;padding:14px 24px;border:3px double color-mix(in srgb,var(--acc) 65%,transparent);border-radius:14px;color:var(--acc);text-align:center;transform:none;background:color-mix(in srgb,var(--acc) 4%,var(--bg))}
 .membership-id-seal small,.membership-id-seal span{font-size:12px;letter-spacing:.5px}
 .membership-id-seal strong{font-size:clamp(21px,4vw,32px);font-weight:900;overflow-wrap:anywhere}
 @media(max-width:520px){.membership-id-details{grid-template-columns:1fr;gap:14px}.membership-id-head{gap:9px}.membership-id-chip{font-size:9px;padding:5px 7px}.membership-id-foot{font-size:9px}.membership-id-seal{width:100%;padding:12px 14px}}
@@ -970,7 +970,7 @@ function renderEditor(id){
   </div>` : `<div class="empty">هنوز نمونه‌کاری ثبت نشده است.</div>`;
   const membershipLevelLabel = e.membership_level === "professional" ? "حرفه‌ای" : "مبتدی";
   const rubikaName = String(e.rubika || "").trim().replace(/^@/, "");
-  const membershipCard = `<section class="membership-id-wrap" aria-label="کارت عضویت انجمن">
+  const membershipCard = `<section class="membership-id-wrap" aria-label="کارت و مهر عضویت انجمن">
     <article class="membership-id-card">
       <div class="membership-id-head"><span class="membership-id-mark">✦</span><div><small>EDITOR COMMUNITY</small><b>عضو انجمن ادیتوران</b></div><span class="membership-id-chip">MEMBER</span></div>
       <div class="membership-id-details">
