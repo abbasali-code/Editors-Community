@@ -1812,7 +1812,18 @@ document.addEventListener("change", ev => {
 async function runAction(name, btn){
   try {
     if(name==="savePortfolioDescription"){await savePortfolioDescription(btn);return;}
-    \n    if(name==="addPortfolioLink"){\n      if(ROLE!=="editor"||!MY_ID)throw new Error("فقط ادیتور می‌تواند نمونه‌کار اضافه کند.");\n      const titleInput=$("#p_pf_link_title"),urlInput=$("#p_pf_link_url"),field=$("#p_pf");\n      const title=String(titleInput?.value||"").trim(),rawUrl=String(urlInput?.value||"").trim();\n      if(!title)throw new Error("عنوان نمونه‌کار را وارد کن.");\n      let parsed;try{parsed=new URL(rawUrl);}catch{throw new Error("لینک معتبر وارد کن.");}\n      if(!["http:","https:"].includes(parsed.protocol))throw new Error("لینک باید با http یا https شروع شود.");\n      if(!field)throw new Error("فهرست نمونه‌کارها پیدا نشد.");\n      field.value=[field.value.trim(),[title,parsed.href].join(" | ")].filter(Boolean).join("\n");\n      titleInput.value="";urlInput.value="";\n      toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی ذخیره تغییرات را بزن.");return;\n    }
+    if(name==="addPortfolioLink"){
+      if(ROLE!=="editor"||!MY_ID)throw new Error("فقط ادیتور می‌تواند نمونه‌کار اضافه کند.");
+      const titleInput=$("#p_pf_link_title"),urlInput=$("#p_pf_link_url"),field=$("#p_pf");
+      const title=String(titleInput?.value||"").trim(),rawUrl=String(urlInput?.value||"").trim();
+      if(!title)throw new Error("عنوان نمونه‌کار را وارد کن.");
+      let parsed;try{parsed=new URL(rawUrl);}catch{throw new Error("لینک معتبر وارد کن.");}
+      if(!["http:","https:"].includes(parsed.protocol))throw new Error("لینک باید با http یا https شروع شود.");
+      if(!field)throw new Error("فهرست نمونه‌کارها پیدا نشد.");
+      field.value=[field.value.trim(),[title,parsed.href].join(" | ")].filter(Boolean).join("\n");
+      titleInput.value="";urlInput.value="";
+      toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی ذخیره تغییرات را بزن.");return;
+    }
     if(name==="membershipStatus"){
       if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");
       const card=btn.closest("[data-membership]"),status=card?.querySelector("[data-membership-status]")?.value;
