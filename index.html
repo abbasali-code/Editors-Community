@@ -36,9 +36,9 @@ h1,h2,h3,h4{font-family:var(--fd);font-weight:700;line-height:1.35;margin:0}
 /* هدر */
 .top{position:sticky;top:0;z-index:50;background:rgba(16,11,7,.94);border-bottom:1px solid var(--ln)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-family:var(--fb);font-weight:600;font-size:20px;line-height:1.4}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Doran",Arial,sans-serif;font-weight:500;font-size:20px;line-height:1.4}
 .brand .mk{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2))}
-.brand small{display:block;font:400 12px/1.4 var(--fb);color:var(--mu)}
+.brand small{display:block;font:500 12px/1.4 "Doran",Arial,sans-serif;color:var(--mu)}
 .nav{display:flex;flex-direction:column;gap:7px;position:fixed;top:0;left:0;right:auto;bottom:0;width:min(320px,86vw);padding:18px 16px 24px;background:var(--s1);border-right:1px solid var(--ln);border-left:0;box-shadow:18px 0 50px #0005;z-index:9999;overflow-y:auto;transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility .25s;pointer-events:none}.nav.open{transform:translateX(0);visibility:visible;pointer-events:auto}.nav-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 16px;margin-bottom:8px;border-bottom:1px solid var(--ln)}.nav-head strong{font:600 22px/1.4 var(--fd);color:var(--tx)}.menu-close{width:40px;height:40px;border:1px solid var(--ln);border-radius:11px;background:var(--bg);color:var(--tx);font:28px/1 Arial;cursor:pointer}.nav a{padding:11px 13px;border-radius:10px;font-size:21px;line-height:1.35}.nav a:hover{background:var(--bg)}.menu-backdrop{position:fixed;inset:0;background:#0008;z-index:49;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.menu-backdrop.show{opacity:1;visibility:visible}.menu-toggle{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);color:var(--tx);font:26px/1 Arial;cursor:pointer;flex:0 0 auto}.top .wrap{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px}body.menu-open{overflow:hidden}@media(min-width:900px){.nav{width:310px;padding:22px 18px}.nav a{font-size:20px}}@media(prefers-reduced-motion:reduce){.nav,.menu-backdrop{transition:none}}.top .wrap{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px}.nav a{display:block;padding:10px 14px;border-radius:10px;color:var(--mu);font-family:var(--fb);font-weight:600;font-size:16px;line-height:1.5}
 .nav a{padding:6px 12px;border-radius:10px;color:var(--mu);font-family:var(--fb);font-weight:600;font-size:16px;line-height:1.5}
 .nav a:hover{color:var(--tx);background:var(--s1)}
@@ -181,6 +181,8 @@ footer{margin-top:100px;border-top:1px solid var(--ln);background:var(--s1);padd
 .portfolio-upload-tools{display:grid;gap:10px;margin-top:18px;padding:16px;border:1px solid var(--ln);border-radius:12px;background:var(--s1)}
 .portfolio-upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:fit-content;max-width:100%;padding:10px 20px;border:1px solid transparent;border-radius:11px;background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;font-family:var(--fd);font-size:25px;line-height:1.2;cursor:pointer;transition:transform .2s,filter .2s}
 .portfolio-upload-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.portfolio-upload-btn{min-height:48px;padding:12px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(249,115,22,.18);font-size:19px;font-weight:700}
+.portfolio-upload-btn:active{transform:scale(.98)}
 .portfolio-upload-btn:focus-within{outline:2px solid var(--acc);outline-offset:3px}
 .portfolio-upload-note{color:var(--mu);font-size:12px;line-height:1.9}
 .pf-code-card{display:grid;gap:12px;place-items:center;min-height:180px;padding:24px;border:1px dashed var(--ln);border-radius:12px;background:var(--s1);text-align:center}
@@ -188,6 +190,10 @@ footer{margin-top:100px;border-top:1px solid var(--ln);background:var(--s1);padd
 .pf-code-card small{color:var(--mu)}
 .pf-delete-btn{margin-top:12px;background:transparent;border:1px solid rgba(239,68,68,.45);color:#fca5a5;padding:8px 15px;border-radius:10px;cursor:pointer;font-size:13px}.pf-delete-btn:hover{background:rgba(239,68,68,.12)}.pf-delete-list{display:grid;gap:10px;max-height:58vh;overflow:auto;margin:14px 0}.pf-delete-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--s2);cursor:pointer}.pf-delete-item:has(input:checked){border-color:var(--pri2);background:var(--s1)}.pf-delete-item input{accent-color:var(--pri);flex:0 0 auto}.pf-delete-preview{width:76px;height:62px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:var(--bg)}.pf-delete-name{min-width:0;overflow-wrap:anywhere;font-size:13px}.pf-delete-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.76)}.pf-delete-dialog{width:min(520px,100%);max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--ln);border-radius:16px;background:var(--s1);box-shadow:0 20px 70px #0009}.pf-delete-dialog h3{font-size:30px;margin-bottom:5px}.pf-delete-actions{display:flex;gap:10px;flex-wrap:wrap}.pf-delete-actions button{flex:1}@keyframes pfIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:620px){.pf-slider{padding:10px}.pf-arrow{width:38px;height:38px}}
+.verification-upload-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:12px;border:1px dashed var(--ln);border-radius:12px;background:var(--s2)}
+.verification-upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:11px;background:linear-gradient(120deg,#2563eb,#3b82f6);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(37,99,235,.2);transition:transform .2s,filter .2s}
+.verification-upload-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.verification-upload-btn:active{transform:scale(.98)}
 .pf-description{margin:12px 0;padding:12px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);white-space:pre-wrap;line-height:1.9;font-size:14px}
 .pf-description-edit{display:grid;gap:8px;margin:10px 0}.pf-description-edit textarea{width:100%;min-height:70px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;resize:vertical}
 .portfolio-votes{margin:12px 0}.vote-actions{display:flex;gap:8px;align-items:center}.vote-btn{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);color:var(--tx);cursor:pointer;font-size:14px}.vote-btn:hover{border-color:var(--pri2)}.vote-btn.active.like{border-color:#22c55e;background:rgba(34,197,94,.12)}.vote-btn.active.dislike{border-color:#ef4444;background:rgba(239,68,68,.12)}.vote-btn:disabled{opacity:.45;cursor:not-allowed}
@@ -584,7 +590,7 @@ let CFG = null, EDS = [], ROLE = null, MY_ID = null, OFFLINE = false;
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
 let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {role:"همه", q:""}, FCOLOR = "#f97316";
-const SECS = ["about","editors","services","process","testimonials","faq","contact"];
+const SECS = ["about","editors","services","process","contact"];
 const FONTS = ["Jomhuria","Vazirmatn","Lalezar","Rakkas","Mirza","Amiri","Reem Kufi"];
 const COLORS = ["#f97316","#fb923c","#fdba74","#ea580c","#c2410c","#fed7aa","#ffedd5","#9a3412"];
 const LONG = ["text","sub","about","a","bio","short","copy","footer","line3","eyebrow","testimonial","about","sub","editorsHelp","saveHint","demoBanner"];
@@ -893,16 +899,6 @@ function renderHome(){
     <div class="steps">${c.process.steps.map((s, i) => `<div class="step"><div class="n">${fa(i + 1)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join("")}</div>
   </div></section>` : ""}
 
-  ${c.testimonials.show ? `<section id="testimonials"><div class="wrap">
-    <div class="sh"><div><span class="n">۰۵</span><h2>${esc(c.testimonials.title)}</h2></div><p>${esc(c.testimonials.sub)}</p></div>
-    <div class="tg2">${c.testimonials.items.map(t => `<figure class="tcard"><blockquote>«${esc(t.text)}»</blockquote><figcaption><b>${esc(t.name)}</b><span>${esc(t.role)}</span></figcaption></figure>`).join("")}</div>
-  </div></section>` : ""}
-
-  ${c.faq.show ? `<section id="faq"><div class="wrap">
-    <div class="sh"><div><span class="n">۰۶</span><h2>${esc(c.faq.title)}</h2></div></div>
-    ${c.faq.items.map(f => `<details class="q"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}
-  </div></section>` : ""}
-
 `;
   if (c.editors.show) renderList();
 }
@@ -1006,7 +1002,7 @@ function renderEditor(id){
   const canEdit = ROLE === "admin" || (ROLE === "editor" && MY_ID === e.id);
   const portfolioTools = ROLE === "editor" && MY_ID === e.id ? `<div class="portfolio-upload-tools">
     <div id="portfolioUsage" style="padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2);font-size:13px;color:var(--mu)">در حال بررسی فضای مصرف‌شده...</div>
-    <label class="portfolio-upload-btn" for="p_upload"><span aria-hidden="true">＋</span> آپلود نمونه‌کار</label>
+    <label class="portfolio-upload-btn" for="p_upload"><span aria-hidden="true">⇧</span> انتخاب و آپلود نمونه‌کار</label>
     <input id="p_upload" type="file" hidden multiple accept="image/*,video/mp4,video/webm,video/quicktime,text/*,.jpg,.jpeg,.png,.webp,.gif,.mp4,.webm,.mov,.m4v,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.html,.htm,.css,.scss,.sass,.json,.md,.txt,.xml,.yml,.yaml,.toml,.ini,.sql,.mysql,.pgsql,.psql,.plsql,.ddl,.dml,.dbml,.prisma,.cql,.cypher,.hql,.jpql,.graphql,.gql,.java,.c,.h,.cpp,.hpp,.cs,.php,.aspx,.rb,.go,.rs,.swift,.kt,.dart,.sh,.bash,.bat,.ps1,.vue,.svelte,.astro,.ipynb,.r,.lua,.pl,.ex,.exs,.erl,.hrl,.clj,.cljs,.scala,.gradle,.dockerfile,.makefile,.gitignore,.env,.f,.for,.f90,.f95,.f03,.f08,.fs,.fsx,.fsi">
     <small class="portfolio-upload-note">تعداد نمونه‌کارها محدود نیست؛ مجموع حجم تمام فایل‌های نمونه‌کار هر حساب حداکثر ۲۰۰ مگابایت است. آپلود و ثبت نمونه‌کار خودکار انجام می‌شود.</small>
     <div class="err" id="uploaderr"></div>
@@ -1628,21 +1624,32 @@ function renderVerificationForm(){
   <div class="field"><label for="v_username">نام کاربری در انجمن</label><select id="v_username" required><option value="">انتخاب نام ادیتور از فهرست انجمن</option>${EDS.map(e=>`<option value="${esc(e.name)}">${esc(e.name)}</option>`).join("")}</select></div>
   <div class="field"><label for="v_eitaa">آیدی ایتای شما</label><input id="v_eitaa" maxlength="60" placeholder="@username" required></div>
   <div class="field"><label for="v_activity">زمینه فعالیت</label><input id="v_activity" maxlength="80" required></div>
-  <div class="field full"><label for="v_portfolio">لینک نمونه‌کار یا صفحه حرفه‌ای</label><input id="v_portfolio" type="url" maxlength="500" placeholder="https://..." required><small class="muted">برای ثبت درخواست تیک آبی، حساب انجمن باید حداقل ۶ نمونه‌کار ثبت‌شده داشته باشد.</small></div>
+  <div class="field full"><label for="v_portfolio">لینک نمونه‌کار یا صفحه حرفه‌ای (اختیاری در صورت آپلود فایل)</label><input id="v_portfolio" type="url" maxlength="500" placeholder="https://..."><div class="verification-upload-box"><label class="verification-upload-btn" for="v_portfolio_file">⇧ آپلود فایل نمونه‌کار</label><input id="v_portfolio_file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf" hidden><span id="v_portfolio_file_name" class="muted">تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت</span></div><small class="muted">برای ثبت درخواست تیک آبی، حساب انجمن باید حداقل ۶ نمونه‌کار ثبت‌شده داشته باشد. لینک یا فایل نمونه‌کار را وارد کن.</small></div>
   <div class="field full"><label for="v_details">توضیحات تکمیلی (اختیاری)</label><textarea id="v_details" rows="4" maxlength="1000"></textarea></div>
   <div class="field full"><button class="btn full" id="v_submit" type="submit">ثبت درخواست و دریافت کد پیگیری</button><div class="err" id="v_error"></div></div></form>
   <div id="verificationResult"></div>
   <p class="muted" style="margin-top:20px">در صورت بروز مشکل، با پشتیبانی سایت در ایتا به آیدی <a href="https://eitaa.com/Abbas_agha4933" target="_blank" rel="noopener">@Abbas_agha4933</a> پیام بده.</p>
   </div></div>`;
   $("#v_username").addEventListener("change",()=>{const selected=$("#v_username").value;if(selected)$("#v_fullname").value=selected;});
+  $("#v_portfolio_file").addEventListener("change",()=>{const file=$("#v_portfolio_file").files?.[0];$("#v_portfolio_file_name").textContent=file?file.name+" · "+(file.size/1048576).toLocaleString("fa-IR",{maximumFractionDigits:1})+" مگابایت":"تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت";});
   $("#verificationForm").addEventListener("submit",async ev=>{
     ev.preventDefault();const btn=$("#v_submit"),err=$("#v_error"),result=$("#verificationResult");err.textContent="";result.innerHTML="";btn.disabled=true;btn.textContent="در حال ثبت...";
     try{
-      const full_name=$("#v_fullname").value.trim(),username=$("#v_username").value.trim().replace(/^@/,""),eitaa=$("#v_eitaa").value.trim().replace(/^@/,""),activity=$("#v_activity").value.trim(),portfolio_url=$("#v_portfolio").value.trim(),details=$("#v_details").value.trim();
+      const full_name=$("#v_fullname").value.trim(),username=$("#v_username").value.trim().replace(/^@/,""),eitaa=$("#v_eitaa").value.trim().replace(/^@/,""),activity=$("#v_activity").value.trim(),portfolioInput=$("#v_portfolio").value.trim(),portfolioFile=$("#v_portfolio_file").files?.[0],details=$("#v_details").value.trim();
+      let portfolio_url=portfolioInput;
+      if(!portfolioInput&&!portfolioFile)throw new Error("لطفاً لینک نمونه‌کار وارد کن یا یک فایل آپلود کن.");
+      if(portfolioFile){
+        if(portfolioFile.size>20*1024*1024)throw new Error("حجم فایل نمونه‌کار نباید بیشتر از ۲۰ مگابایت باشد.");
+        const safeName=portfolioFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-100);
+        const storagePath="verification-requests/"+crypto.randomUUID()+"-"+(safeName||"portfolio-file");
+        const {error:uploadError}=await sb.storage.from("portfolio-files").upload(storagePath,portfolioFile,{contentType:portfolioFile.type||"application/octet-stream",upsert:false});
+        if(uploadError)throw new Error("آپلود فایل انجام نشد: "+uploadError.message);
+        portfolio_url=sb.storage.from("portfolio-files").getPublicUrl(storagePath).data.publicUrl;
+      }
       const applicant=EDS.find(x=>String(x.name||"").trim().toLowerCase()===username.toLowerCase());
       if(!applicant)throw new Error("حساب ادیتور این نام کاربری پیدا نشد.");
       if(applicant.is_verified===true)throw new Error("این حساب در حال حاضر تیک آبی فعال دارد و نیازی به ثبت درخواست جدید نیست.");
-      if(!/^https?:\/\//i.test(portfolio_url))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
+      if(portfolioInput&&!/^https?:\/\//i.test(portfolioInput))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
       const request_code="VR-"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
       const message=[
         "سلام، برای دریافت تیک آبی انجمن ادیتوران درخواست ثبت کردم.",
