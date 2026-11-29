@@ -342,13 +342,14 @@ details.q summary::after{font-size:30px}
 
 /* Subtle scroll reveal: content fades in as it enters the viewport */
 [data-scroll-reveal]{
-  opacity:0;
-  transform:translate3d(0,16px,0);
+  /* Content must remain visible even if IntersectionObserver is unavailable or delayed. */
+  opacity:1;
+  transform:none;
   transition:opacity .36s ease,transform .36s cubic-bezier(.2,.7,.2,1);
 }
 [data-scroll-reveal].is-visible{
   opacity:1;
-  transform:translate3d(0,0,0);
+  transform:none;
 }
 @media(prefers-reduced-motion:reduce){
   [data-scroll-reveal],[data-scroll-reveal].is-visible{
