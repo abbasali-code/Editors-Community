@@ -191,7 +191,7 @@ footer{margin-top:100px;border-top:1px solid var(--ln);background:var(--s1);padd
 .pf-delete-btn{margin-top:12px;background:transparent;border:1px solid rgba(239,68,68,.45);color:#fca5a5;padding:8px 15px;border-radius:10px;cursor:pointer;font-size:13px}.pf-delete-btn:hover{background:rgba(239,68,68,.12)}.pf-delete-list{display:grid;gap:10px;max-height:58vh;overflow:auto;margin:14px 0}.pf-delete-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--s2);cursor:pointer}.pf-delete-item:has(input:checked){border-color:var(--pri2);background:var(--s1)}.pf-delete-item input{accent-color:var(--pri);flex:0 0 auto}.pf-delete-preview{width:76px;height:62px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:var(--bg)}.pf-delete-name{min-width:0;overflow-wrap:anywhere;font-size:13px}.pf-delete-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.76)}.pf-delete-dialog{width:min(520px,100%);max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--ln);border-radius:16px;background:var(--s1);box-shadow:0 20px 70px #0009}.pf-delete-dialog h3{font-size:30px;margin-bottom:5px}.pf-delete-actions{display:flex;gap:10px;flex-wrap:wrap}.pf-delete-actions button{flex:1}@keyframes pfIn{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:620px){.pf-slider{padding:10px}.pf-arrow{width:38px;height:38px}}
 .verification-upload-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:12px;border:1px dashed var(--ln);border-radius:12px;background:var(--s2)}
-.verification-upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:11px;background:linear-gradient(120deg,#2563eb,#3b82f6);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(37,99,235,.2);transition:transform .2s,filter .2s}
+.verification-upload-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:11px;background:linear-gradient(120deg,var(--pri),var(--pri2));color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(249,115,22,.2);transition:transform .2s,filter .2s}
 .verification-upload-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
 .verification-upload-btn:active{transform:scale(.98)}
 .pf-description{margin:12px 0;padding:12px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);white-space:pre-wrap;line-height:1.9;font-size:14px}
@@ -906,7 +906,7 @@ function renderHome(){
 /* ==================================================
    پروفایل ادیتور (+ پنل ویرایش ادیتور با رمز خودش)
    ================================================== */
-function editorForm(e){
+function editorForm(e, portfolioTools = ""){
   return `<div class="epanel" id="epanel">
     <h3>${esc(T("editorPanelTitle"))}</h3>
     <div class="grid2">
@@ -922,7 +922,7 @@ function editorForm(e){
       <div class="field"><label>${esc(T("instaLabel"))}</label><input id="p_insta" value="${esc(e.insta)}"></div>
       <div class="field"><label>${esc(T("fProjects"))}</label><input id="p_projects" value="${esc(e.projects)}"></div>
       <div class="field" style="grid-column:1/-1"><label>${esc(T("fSkills"))}</label><input id="p_skills" value="${esc((e.skills || []).join(", "))}"></div>
-      <div class="field" style="grid-column:1/-1"><label>${esc(T("fPortfolio"))}</label><textarea id="p_pf">${esc((e.portfolio || []).map(p => [p.title,p.link||"",p.type==="code"?"code":"",p.language||"",p.id||"",encodeURIComponent(p.description||"")].join(" | ")).join("\n"))}</textarea></div>
+      <div class="field" style="grid-column:1/-1"><label>${esc(T("fPortfolio"))}</label><textarea id="p_pf">${esc((e.portfolio || []).map(p => [p.title,p.link||"",p.type==="code"?"code":"",p.language||"",p.id||"",encodeURIComponent(p.description||"")].join(" | ")).join("\n"))}</textarea>${portfolioTools}</div>
     </div>
     <div class="err" id="perr"></div>
     <div class="mact"><button class="btn" data-act="saveOwn" data-id="${esc(e.id)}">${esc(T("editorSaveBtn"))}</button><button class="btn g" data-act="editorLogout">${esc(T("editorLogoutBtn"))}</button></div>
@@ -1047,11 +1047,11 @@ function renderEditor(id){
       </div>
       <a class="btn full" style="margin-top:18px" href="mailto:${esc(e.email)}">${esc(T("sendBtn"))}</a>
     </div>
-    <div class="blk"><h3>${esc(T("portfolioTitle"))}</h3><div class="pf">${pf}</div>${portfolioTools}</div>
+    <div class="blk"><h3>${esc(T("portfolioTitle"))}</h3><div class="pf">${pf}</div></div>
     <div class="blk"><div data-comments data-editor-id="${esc(e.id)}" data-portfolio-link=""></div></div>
     ${e.testimonial ? `<div class="blk"><h3>${esc(T("testimonialTitle"))}</h3><p>«${esc(e.testimonial)}»</p></div>` : ""}
     ${ROLE === "editor" && MY_ID === e.id ? `<div class="blk" id="editorNotifications"><h3>اعلان‌های حساب</h3><p style="color:var(--mu)">در حال دریافت اعلان‌ها...</p></div>` : ""}
-    ${canEdit ? editorForm(e) : loginBox}
+    ${canEdit ? editorForm(e, portfolioTools) : loginBox}
 
     <div class="pn">
       <a href="#/editor/${esc(prev.id)}"><small>${esc(T("prevLabel"))}</small><b>${esc(prev.name)}</b></a>
