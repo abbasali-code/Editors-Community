@@ -384,7 +384,12 @@ details.q summary::after{font-size:30px}
 .membership-id-accordion summary:after{content:"＋";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);font-size:20px}
 .membership-id-accordion[open] summary:after{content:"−"}
 .membership-id-card{position:relative;isolation:isolate;overflow:hidden;width:calc(100% - 28px);margin:0 14px 14px;padding:clamp(14px,2.5vw,24px);border:1px solid var(--ln);border-radius:14px;background:color-mix(in srgb,var(--bg) 24%,transparent);box-shadow:0 8px 24px rgba(15,23,42,.07)}
-.membership-id-card:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;inset-inline-end:-90px;top:-105px;border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--acc) 5%,transparent),0 0 0 38px color-mix(in srgb,var(--acc) 3%,transparent)}
+.membership-id-card:before,.membership-id-card:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;background:repeating-radial-gradient(circle,transparent 0 10px,color-mix(in srgb,var(--acc) 13%,transparent) 10.5px 11.5px,transparent 12px 21px);will-change:transform}
+.membership-id-card:before{width:300px;height:300px;inset-inline-end:-125px;top:-155px;border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);animation:membership-rings-drift 17s ease-in-out infinite alternate}
+.membership-id-card:after{width:250px;height:250px;inset-inline-end:-95px;top:-125px;border:1px solid color-mix(in srgb,var(--acc) 15%,transparent);background:repeating-radial-gradient(circle,transparent 0 13px,color-mix(in srgb,var(--acc) 9%,transparent) 13.5px 14.5px,transparent 15px 25px);animation:membership-rings-drift-reverse 23s ease-in-out infinite alternate}
+@keyframes membership-rings-drift{from{transform:translate3d(0,0,0) scale(.96)}to{transform:translate3d(-13px,12px,0) scale(1.05)}}
+@keyframes membership-rings-drift-reverse{from{transform:translate3d(8px,-5px,0) scale(1.04)}to{transform:translate3d(-8px,9px,0) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.membership-id-card:before,.membership-id-card:after{animation:none}}
 .membership-id-head{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--ln)}
 .membership-id-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--acc) 13%,transparent);color:var(--acc);font-size:25px}
 .membership-id-head div{display:grid;gap:3px;min-width:0}
