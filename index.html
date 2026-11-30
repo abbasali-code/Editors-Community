@@ -461,8 +461,16 @@ details.q summary{font-size:clamp(19px,2.2vw,24px)!important;line-height:1.6!imp
 .pf b{font-size:21px!important;line-height:1.5!important}
 
 
-/* یکسان‌سازی اندازه تمام متن‌های سایت روی ۲۲ پیکسل */
-body *:not(svg):not(path):not(.brand){font-size:22px!important}
+/* فقط متن‌های Adobe Arabic روی ۲۲ پیکسل؛ اندازه‌های Doran دست‌نخورده می‌مانند */
+body,body *:not(svg):not(path):not(:is(
+  h1,h2,h3,h4,h1 *,h2 *,h3 *,h4 *,
+  .btn,.portfolio-upload-btn,.stat b,.sh .n,.chip,
+  .erow .ix,.erow .av,.erow .nm b,.empty,
+  .srow .k,.step .n,.tcard figcaption b,details.q summary,
+  .ph .big,.ph .role,.pf b,.pn b,.grp>legend,.arr-h strong,
+  .arow .av,.arow .ix,.wed .av,.wed b,
+  .brand,.hero p,.hero p *,details.q summary::after
+)){font-size:22px!important}
 </style>
 </head>
 <body>
