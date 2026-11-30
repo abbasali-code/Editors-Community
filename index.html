@@ -471,6 +471,75 @@ body,body *:not(svg):not(path):not(:is(
   .arow .av,.arow .ix,.wed .av,.wed b,
   .brand,.hero p,.hero p *,details.q summary::after
 )){font-size:22px!important}
+
+/* Mobile editor cards: compact horizontal layout */
+@media(max-width:620px){
+  #elist .erow{
+    display:grid!important;
+    grid-template-columns:30px 58px minmax(0,1fr) 22px!important;
+    align-items:center!important;
+    gap:10px!important;
+    min-height:92px!important;
+    padding:12px 13px!important;
+    margin-bottom:9px!important;
+    border-radius:14px!important;
+    transform:none!important;
+  }
+  #elist .erow .ix{
+    grid-column:1!important;
+    grid-row:1!important;
+    font-size:20px!important;
+    text-align:center;
+  }
+  #elist .erow .av{
+    grid-column:2!important;
+    grid-row:1!important;
+    width:58px!important;
+    height:58px!important;
+    min-width:58px;
+    border-radius:13px!important;
+    font-size:27px!important;
+  }
+  #elist .erow .nm{
+    grid-column:3!important;
+    grid-row:1!important;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:1px;
+  }
+  #elist .erow .nm b{
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:21px!important;
+    line-height:1.45!important;
+  }
+  #elist .erow .nm i{
+    font-size:15px!important;
+    line-height:1.5!important;
+  }
+  #elist .erow .nm small{display:none!important}
+  #elist .erow .tg,
+  #elist .erow > :nth-child(5){display:none!important}
+  #elist .erow .go{
+    grid-column:4!important;
+    grid-row:1!important;
+    font-size:21px!important;
+    text-align:center;
+  }
+  #elist .erow:hover,#elist .erow:focus-visible{
+    transform:translateY(-1px)!important;
+  }
+}
+@media(max-width:360px){
+  #elist .erow{grid-template-columns:25px 52px minmax(0,1fr) 18px!important;gap:8px!important;padding:10px!important}
+  #elist .erow .av{width:52px!important;height:52px!important;min-width:52px}
+  #elist .erow .nm b{font-size:19px!important}
+}
+
 </style>
 </head>
 <body>
