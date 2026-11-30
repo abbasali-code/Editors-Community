@@ -253,16 +253,25 @@ footer{margin-top:100px;border-top:1px solid var(--ln);background:var(--s1);padd
 .wed em{font-style:normal;color:var(--mu);font-size:13px}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .epanel{margin-top:12px;padding:26px 30px;background:var(--s1);border:1px solid var(--pri);border-radius:14px}
-/* دراپ‌داون پنل پروفایل و اعلان‌های حساب */
-.account-dropdown{width:100%;border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow:hidden}
-.account-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:var(--tx);font-size:15px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
+/* دراپ‌داون‌های مینیمال پروفایل و اعلان‌ها */
+.epanel{margin-top:12px;padding:0;background:transparent;border:0;border-radius:0}
+.account-dropdown{width:100%;border:1px solid var(--ln);border-radius:14px;background:var(--s1);overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.account-dropdown:hover{border-color:var(--pri2)}
+.account-dropdown[open]{border-color:var(--pri);box-shadow:0 5px 20px rgba(37,99,235,.07)}
+.account-dropdown>summary{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:11px 17px;color:var(--tx);font-size:14px;font-weight:700;cursor:pointer;list-style:none;user-select:none;transition:background .2s ease}
+.account-dropdown>summary:hover{background:var(--s2)}
 .account-dropdown>summary::-webkit-details-marker{display:none}
-.account-dropdown>summary::after{content:"⌄";font-size:19px;font-weight:400;color:var(--mu);transition:transform .2s ease}
-.account-dropdown[open]>summary{border-bottom:1px solid var(--ln)}
-.account-dropdown[open]>summary::after{transform:rotate(180deg)}
-.account-dropdown-content{padding:16px}
-.epanel{padding:12px}
-.epanel .account-dropdown{border-color:var(--pri)}
+.account-dropdown>summary::before{content:"";flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--s2);border:1px solid var(--ln);color:var(--acc);font-size:18px;font-weight:500}
+.account-dropdown>summary::after{content:"";width:8px;height:8px;margin-right:auto;border-right:1.7px solid var(--mu);border-bottom:1.7px solid var(--mu);transform:rotate(45deg) translateY(-2px);transition:transform .22s ease}
+.account-dropdown[open]>summary{background:var(--s2)}
+.account-dropdown[open]>summary::after{transform:rotate(225deg) translate(-2px,-1px)}
+.profile-dropdown>summary::before{content:"✎"}
+.notifications-dropdown>summary::before{content:"♧"}
+.account-dropdown-content{padding:18px;border-top:1px solid var(--ln);animation:accountDropIn .2s ease both}
+.notification-dropdown-wrap{margin-top:12px}
+.notifications-dropdown .account-dropdown-content{padding:16px}
+@keyframes accountDropIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.account-dropdown>summary{min-height:54px;padding:9px 12px}.account-dropdown-content{padding:13px}.notifications-dropdown .account-dropdown-content{padding:12px}}
 
 
 @media (max-width:980px){
@@ -1055,7 +1064,7 @@ function renderHome(){
    پروفایل ادیتور (+ پنل ویرایش ادیتور با رمز خودش)
    ================================================== */
 function editorForm(e, portfolioTools = ""){
-  return `<div class="epanel" id="epanel"><details class="account-dropdown">
+  return `<div class="epanel" id="epanel"><details class="account-dropdown profile-dropdown">
     <summary>${esc(T("editorPanelTitle"))}</summary><div class="account-dropdown-content">
     <div class="grid2">
       ${ROLE === "editor" && MY_ID === e.id ? `<div class="field" style="grid-column:1/-1"><label>ایموجی پروفایل</label><div style="display:flex;gap:8px;align-items:center"><input id="p_avatar_emoji" maxlength="8" value="${esc(e.avatar_emoji||"")}" placeholder="مثلاً 🚀 🎮 💻" style="max-width:220px"><button class="btn sm" type="button" data-act="saveAvatarEmoji" data-id="${esc(e.id)}">ذخیره ایموجی</button></div><small class="community-note">با ذخیره ایموجی، ایموجی به‌جای عکس پروفایل نمایش داده می‌شود. برای برگشت به عکس، ایموجی را پاک و ذخیره کن.</small></div><div class="field" style="grid-column:1/-1"><label>تصویر پروفایل</label><input id="avatar_upload" type="file" accept="image/jpeg,image/png,image/webp"><small class="community-note">JPG، PNG یا WEBP · حداکثر ۵ مگابایت</small><div class="err" id="avatarerr"></div></div>` : ""}
@@ -1203,7 +1212,7 @@ function renderEditor(id){
     <div class="blk"><h3>${esc(T("portfolioTitle"))}</h3><div class="pf">${pf}</div></div>
     <div class="blk"><div data-comments data-editor-id="${esc(e.id)}" data-portfolio-link=""></div></div>
     ${e.testimonial ? `<div class="blk"><h3>${esc(T("testimonialTitle"))}</h3><p>«${esc(e.testimonial)}»</p></div>` : ""}
-    ${ROLE === "editor" && MY_ID === e.id ? `<div class="blk"><details class="account-dropdown" id="editorNotifications"><summary>اعلان‌های حساب</summary><div class="account-dropdown-content" id="editorNotificationsContent"><p style="color:var(--mu)">در حال دریافت اعلان‌ها...</p></div></details></div>` : ""}
+    ${ROLE === "editor" && MY_ID === e.id ? `<div class="notification-dropdown-wrap"><details class="account-dropdown notifications-dropdown" id="editorNotifications"><summary>اعلان‌های حساب</summary><div class="account-dropdown-content" id="editorNotificationsContent"><p style="color:var(--mu)">در حال دریافت اعلان‌ها...</p></div></details></div>` : ""}
     ${canEdit ? editorForm(e, portfolioTools) : loginBox}
 
     <div class="pn">
