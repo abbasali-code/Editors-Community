@@ -576,6 +576,18 @@ body .pf-controls .pf-count *{
   line-height:inherit!important;
 }
 
+
+/* جمع‌کردن رأی‌ها و نظرات هر نمونه‌کار داخل یک دراپ‌داون مینیمال */
+.pf-feedback{margin-top:12px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);overflow:hidden}
+.pf-feedback>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;color:var(--mu);font-size:13px;font-weight:600;line-height:1.5;cursor:pointer;list-style:none;user-select:none}
+.pf-feedback>summary::-webkit-details-marker{display:none}
+.pf-feedback>summary::after{content:"⌄";font-size:17px;line-height:1;transition:transform .2s ease;color:var(--mu)}
+.pf-feedback[open]>summary{border-bottom:1px solid var(--ln);color:var(--tx)}
+.pf-feedback[open]>summary::after{transform:rotate(180deg)}
+.pf-feedback-content{padding:10px 12px 12px}
+.pf-feedback-content .portfolio-votes{margin:0 0 12px}
+.pf-feedback-content .project-comments{margin-top:0}
+
 </style>
 </head>
 <body>
@@ -1101,8 +1113,10 @@ function renderEditor(id){
     <div class="pf-slides">${pfItems.map((p,k) => `<article class="pf-slide ${k===0?"active":""}" data-pf-slide="${k}"><b>${esc(p.title)}</b>${p.media}
       <div class="pf-description">${p.description ? esc(p.description) : '<span class="community-note">توضیحی برای این نمونه‌کار ثبت نشده است.</span>'}</div>
       ${ROLE==="editor" && MY_ID===e.id ? `<div class="pf-description-edit"><textarea maxlength="1000" data-portfolio-description placeholder="توضیح این نمونه‌کار را بنویس...">${esc(p.description)}</textarea><button class="btn sm g" type="button" data-act="savePortfolioDescription" data-id="${esc(e.id)}" data-portfolio-id="${esc(p.id)}">ذخیره توضیحات</button></div>` : ""}
-      <div class="portfolio-votes" data-portfolio-votes data-editor-id="${esc(e.id)}" data-portfolio-id="${esc(p.id)}"></div>
-      <div class="project-comments" data-comments data-editor-id="${esc(e.id)}" data-portfolio-link="${esc(p.link)}"></div></article>`).join("")}</div>
+      <details class="pf-feedback"><summary>نظرات نمونه‌کار</summary><div class="pf-feedback-content">
+        <div class="portfolio-votes" data-portfolio-votes data-editor-id="${esc(e.id)}" data-portfolio-id="${esc(p.id)}"></div>
+        <div class="project-comments" data-comments data-editor-id="${esc(e.id)}" data-portfolio-link="${esc(p.link)}"></div>
+      </div></details></article>`).join("")}</div>
     ${pfItems.length > 1 ? `<div class="pf-controls">
       <button class="pf-arrow" type="button" data-pf-step="-1" aria-label="نمونه‌کار قبلی">‹</button>
       <span class="pf-count"><span data-pf-current>۱</span> از <span data-pf-total>${fa(pfItems.length)}</span></span>
