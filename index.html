@@ -253,6 +253,17 @@ footer{margin-top:100px;border-top:1px solid var(--ln);background:var(--s1);padd
 .wed em{font-style:normal;color:var(--mu);font-size:13px}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .epanel{margin-top:12px;padding:26px 30px;background:var(--s1);border:1px solid var(--pri);border-radius:14px}
+/* دراپ‌داون پنل پروفایل و اعلان‌های حساب */
+.account-dropdown{width:100%;border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow:hidden}
+.account-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;color:var(--tx);font-size:15px;font-weight:700;cursor:pointer;list-style:none;user-select:none}
+.account-dropdown>summary::-webkit-details-marker{display:none}
+.account-dropdown>summary::after{content:"⌄";font-size:19px;font-weight:400;color:var(--mu);transition:transform .2s ease}
+.account-dropdown[open]>summary{border-bottom:1px solid var(--ln)}
+.account-dropdown[open]>summary::after{transform:rotate(180deg)}
+.account-dropdown-content{padding:16px}
+.epanel{padding:12px}
+.epanel .account-dropdown{border-color:var(--pri)}
+
 
 @media (max-width:980px){
   .about{grid-template-columns:1fr}
@@ -1044,8 +1055,8 @@ function renderHome(){
    پروفایل ادیتور (+ پنل ویرایش ادیتور با رمز خودش)
    ================================================== */
 function editorForm(e, portfolioTools = ""){
-  return `<div class="epanel" id="epanel">
-    <h3>${esc(T("editorPanelTitle"))}</h3>
+  return `<div class="epanel" id="epanel"><details class="account-dropdown">
+    <summary>${esc(T("editorPanelTitle"))}</summary><div class="account-dropdown-content">
     <div class="grid2">
       ${ROLE === "editor" && MY_ID === e.id ? `<div class="field" style="grid-column:1/-1"><label>ایموجی پروفایل</label><div style="display:flex;gap:8px;align-items:center"><input id="p_avatar_emoji" maxlength="8" value="${esc(e.avatar_emoji||"")}" placeholder="مثلاً 🚀 🎮 💻" style="max-width:220px"><button class="btn sm" type="button" data-act="saveAvatarEmoji" data-id="${esc(e.id)}">ذخیره ایموجی</button></div><small class="community-note">با ذخیره ایموجی، ایموجی به‌جای عکس پروفایل نمایش داده می‌شود. برای برگشت به عکس، ایموجی را پاک و ذخیره کن.</small></div><div class="field" style="grid-column:1/-1"><label>تصویر پروفایل</label><input id="avatar_upload" type="file" accept="image/jpeg,image/png,image/webp"><small class="community-note">JPG، PNG یا WEBP · حداکثر ۵ مگابایت</small><div class="err" id="avatarerr"></div></div>` : ""}
       <div class="field"><label>${esc(T("fRole"))}</label><input id="p_role" value="${esc(e.role)}"></div>
@@ -1066,7 +1077,7 @@ function editorForm(e, portfolioTools = ""){
     </div>
     <div class="err" id="perr"></div>
     <div class="mact"><button class="btn" data-act="saveOwn" data-id="${esc(e.id)}">${esc(T("editorSaveBtn"))}</button><button class="btn g" data-act="editorLogout">${esc(T("editorLogoutBtn"))}</button></div>
-  </div>`;
+    </div></details></div>`;
 }
 
 async function uploadEditorAvatar(input){
@@ -1192,7 +1203,7 @@ function renderEditor(id){
     <div class="blk"><h3>${esc(T("portfolioTitle"))}</h3><div class="pf">${pf}</div></div>
     <div class="blk"><div data-comments data-editor-id="${esc(e.id)}" data-portfolio-link=""></div></div>
     ${e.testimonial ? `<div class="blk"><h3>${esc(T("testimonialTitle"))}</h3><p>«${esc(e.testimonial)}»</p></div>` : ""}
-    ${ROLE === "editor" && MY_ID === e.id ? `<div class="blk" id="editorNotifications"><h3>اعلان‌های حساب</h3><p style="color:var(--mu)">در حال دریافت اعلان‌ها...</p></div>` : ""}
+    ${ROLE === "editor" && MY_ID === e.id ? `<div class="blk"><details class="account-dropdown" id="editorNotifications"><summary>اعلان‌های حساب</summary><div class="account-dropdown-content" id="editorNotificationsContent"><p style="color:var(--mu)">در حال دریافت اعلان‌ها...</p></div></details></div>` : ""}
     ${canEdit ? editorForm(e, portfolioTools) : loginBox}
 
     <div class="pn">
@@ -1836,7 +1847,7 @@ async function requestEditorNotificationPermission(){if(!("Notification" in wind
 async function toggleEditorNotificationMute(){const muted=!notificationMuted();try{localStorage.setItem("ec_notifications_muted_"+MY_ID,muted?"1":"0");}catch{}try{const reg=await navigator.serviceWorker?.getRegistration("./");const sub=await reg?.pushManager?.getSubscription();if(sub){await invokeEditorPush({action:"mute",endpoint:sub.endpoint,muted});}}catch(error){console.warn("Could not sync notification mute:",error);}if($("#editorNotifications"))loadEditorNotifications(MY_ID);toast(muted?"اعلان‌های مرورگر بی‌صدا شدند.":"صدای اعلان‌های مرورگر وصل شد.");}
 function startEditorNotificationRealtime(editorId){if(!editorId||ROLE!=="editor")return;if(editorNotificationChannel)sb.removeChannel(editorNotificationChannel);editorNotificationChannel=sb.channel("editor-notifications-"+editorId).on("postgres_changes",{event:"INSERT",schema:"public",table:"editor_notifications",filter:"editor_id=eq."+editorId},payload=>{const n=payload.new;if(!n||seenEditorNotifications.has(n.id))return;seenEditorNotifications.add(n.id);if("serviceWorker" in navigator){navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{if(!sub)showBrowserNotification(n);}).catch(()=>showBrowserNotification(n));}else showBrowserNotification(n);if($("#editorNotifications"))loadEditorNotifications(editorId);else toast("اعلان جدید: "+(n.title||"اعلان حساب"));}).subscribe();}
 async function loadEditorNotifications(editorId){
- const host=$("#editorNotifications");if(!host)return;
+ const host=$("#editorNotificationsContent");if(!host)return;
  try{const {data,error}=await sb.from("editor_notifications").select("id,editor_id,kind,title,message,badge_text,badge_variant,target_url,created_at,is_read").eq("editor_id",editorId).order("created_at",{ascending:false}).limit(30);if(error)throw error;const items=data||[];items.forEach(n=>seenEditorNotifications.add(n.id));host.innerHTML='<div class="editor-notifications-head"><h3>اعلان‌های حساب</h3><div class="editor-notifications-actions">'+notificationPermissionMarkup()+'</div></div>'+(items.length?items.map(renderEditorNotificationItem).join(""):'<p class="notification-empty">هنوز اعلانی نداری.</p>');const unread=items.filter(n=>!n.is_read).map(n=>n.id);if(unread.length){const {error:readError}=await sb.from("editor_notifications").update({is_read:true}).in("id",unread);if(readError)console.warn("Mark notifications read:",readError.message);}}
  catch(error){host.innerHTML='<h3>اعلان‌های حساب</h3><p class="err">دریافت اعلان‌ها ناموفق بود: '+esc(error.message)+'</p>';}
 }
