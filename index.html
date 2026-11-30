@@ -653,7 +653,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_veS_CVztSF6t5f1b-TaLwQ_9nXFaHz1";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 function dbError(error){ throw new Error(error?.message || T("connError")); }
 function portfolioToDb(value){
-  const rows = Array.isArray(value) ? value : String(value || "").split("\n").map(line => {
+  const normalized = String(value || "").replace(/\\r?\\n/g, "\n").replace(/\r\n?/g, "\n");
+  const rows = Array.isArray(value) ? value : normalized.split("\n").map(line => {
     const parts = line.split("|").map(part => part.trim());
     return {title:parts[0],link:parts[1]||"",type:parts[2]||"",language:parts[3]||"",id:parts[4]||"",description:(()=>{try{return decodeURIComponent(parts.slice(5).join(" | "))}catch{return parts.slice(5).join(" | ")}})()};
   });
@@ -942,7 +943,7 @@ function editorForm(e, portfolioTools = ""){
       <div class="field"><label>${esc(T("fProjects"))}</label><input id="p_projects" value="${esc(e.projects)}"></div>
       <div class="field" style="grid-column:1/-1"><label>${esc(T("fSkills"))}</label><input id="p_skills" value="${esc((e.skills || []).join(", "))}"></div>
       <div class="field" style="grid-column:1/-1">
-        <textarea id="p_pf" hidden>${esc((e.portfolio || []).map(p => [p.title,p.link||"",p.type==="code"?"code":"",p.language||"",p.id||"",encodeURIComponent(p.description||"")].join(" | ")).join("\\n"))}</textarea>
+        <textarea id="p_pf" hidden>${esc((e.portfolio || []).map(p => [p.title,p.link||"",p.type==="code"?"code":"",p.language||"",p.id||"",encodeURIComponent(p.description||"")].join(" | ")).join("\n"))}</textarea>
         ${portfolioTools}
       </div>
     </div>
