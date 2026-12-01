@@ -110,6 +110,17 @@ section{padding:90px 0 0}
 .srow:hover{border-color:var(--acc)}
 .srow .service-leaderboard-btn{grid-column:2/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:2px;padding:8px 14px;border:1px solid var(--ln);border-radius:9px;color:var(--acc);font-family:var(--fd);font-size:19px;line-height:1.4;transition:background .2s,border-color .2s}
 .srow .service-leaderboard-btn:hover{background:rgba(249,115,22,.1);border-color:var(--pri2)}
+ .profession-picker{position:relative;border:1px solid var(--ln);border-radius:10px;background:var(--s2);min-width:210px}
+.profession-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;cursor:pointer;list-style:none;font-size:13px}
+.profession-picker>summary::-webkit-details-marker{display:none}
+.profession-picker>summary:after{content:"⌄";color:var(--mu);font-size:17px}
+.profession-picker>summary small{color:var(--mu);white-space:nowrap}
+.profession-picker[open]{z-index:20}
+.profession-picker-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px;border-top:1px solid var(--ln);max-height:240px;overflow:auto}
+.profession-picker-options label{display:flex;align-items:center;gap:7px;padding:7px;border-radius:7px;background:var(--s1);font-size:12px;cursor:pointer}
+.profession-picker-options input{accent-color:var(--pri);width:15px;height:15px;flex:0 0 15px}
+.profession-picker-options input:disabled{opacity:.35}
+.admin-profession-picker{grid-column:1/-1;width:min(100%,560px);margin:0 0 8px}
 .leaderboard-modal{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
 .leaderboard-dialog{width:min(720px,100%);max-height:88vh;overflow:auto;padding:22px;border:1px solid var(--ln);border-radius:18px;background:var(--s1);box-shadow:0 24px 80px #000a}
 .leaderboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
@@ -922,9 +933,23 @@ const FALLBACK_ED = FALLBACK_NAMES.map((name,i)=>({
 let CFG = null, EDS = [], ROLE = null, MY_ID = null, OFFLINE = false;
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
-let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {role:"همه", q:""}, FCOLOR = "#f97316";
+let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#f97316";
 const SECS = ["about","editors","services","process","contact"];
 const FONTS = ["Jomhuria","Vazirmatn","Lalezar","Rakkas","Mirza","Amiri","Reem Kufi"];
+const PROFESSIONS = [
+  {id:"thumbnail",label:"تامنیل"},{id:"trading-profile",label:"پروفایل معاملاتی"},
+  {id:"ad-poster",label:"پوستر تبلیغات"},{id:"logo",label:"طراحی لوگو"},
+  {id:"typography",label:"تایپوگرافی"},{id:"motion-graphics",label:"موشن گرافیک"},
+  {id:"web-developer",label:"توسعه‌دهنده وب"},{id:"programmer",label:"برنامه‌نویس"},
+  {id:"game-developer",label:"توسعه‌دهنده بازی"},{id:"ui-ux",label:"طراحی رابط کاربری (UI/UX)"}
+];
+function professionLabels(values){return (Array.isArray(values)?values:[]).map(id=>PROFESSIONS.find(item=>item.id===id)?.label).filter(Boolean);}
+function professionPicker(selected=[]){
+  const ids=Array.isArray(selected)?selected.slice(0,4):[];
+  return '<details class="profession-picker"><summary><span>انتخاب حرفه‌ها</span><small data-profession-count>'+fa(ids.length)+' از ۴</small></summary><div class="profession-picker-options">'+PROFESSIONS.map(item=>'<label><input type="checkbox" data-profession-choice value="'+item.id+'" '+(ids.includes(item.id)?"checked":"")+'><span>'+esc(item.label)+'</span></label>').join("")+'</div></details>';
+}
+function readProfessionSelection(root){return [...(root||document).querySelectorAll("[data-profession-choice]:checked")].map(input=>input.value).slice(0,4);}
+function syncProfessionPicker(picker){if(!picker)return;const checks=[...picker.querySelectorAll("[data-profession-choice]")],count=checks.filter(x=>x.checked).length;const label=picker.querySelector("[data-profession-count]");if(label)label.textContent=fa(count)+" از ۴";checks.forEach(input=>{input.disabled=count>=4&&!input.checked;});}
 const COLORS = ["#f97316","#fb923c","#fdba74","#ea580c","#c2410c","#fed7aa","#ffedd5","#9a3412"];
 const LONG = ["text","sub","about","a","bio","short","copy","footer","line3","eyebrow","testimonial","about","sub","editorsHelp","saveHint","demoBanner"];
 const LABELS = {
@@ -1006,6 +1031,7 @@ function dbEditor(row){
     projects: Number(row.projects) || 0,
     skills: Array.isArray(row.skills) ? row.skills : [],
     portfolio: Array.isArray(row.portfolio) ? row.portfolio : [],
+    professions: Array.isArray(row.professions) ? row.professions.slice(0,4) : [],
     is_verified: row.is_verified === true
   };
 }
@@ -1105,7 +1131,7 @@ function editorPayload(b){
   [
     "name", "username", "gender", "avatar_url", "avatar_emoji", "role", "short", "bio",
     "email", "phone", "rubika", "insta", "city", "availability",
-    "testimonial", "color"
+    "testimonial", "color", "professions"
   ].forEach(k => {
     if (b[k] !== undefined) out[k] = b[k];
   });
@@ -1205,15 +1231,16 @@ function edRow(e, i){
     <span class="ix">${fa(String(i + 1).padStart(2, "0"))}</span>
     <span class="av">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":"👨"))}</span>
     <span class="nm"><b>${esc(e.name)} ${e.is_verified ? '<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأیید شده" title="هویت تأیید شده"></i>' : ''}</b><i>${esc(e.role)}</i><small>${esc(e.short)}</small></span>
-    <span class="tg">${(e.skills || []).slice(0, 3).map(s => `<em>${esc(s)}</em>`).join("")}</span>
+    <span class="tg">${professionLabels(e.professions).slice(0, 3).map(label => `<em>${esc(label)}</em>`).join("")}</span>
     ${ROLE === "admin" ? `<button class="btn sm g" data-admin-edit="${esc(e.id)}">${esc(T("cardAdminBtn"))}</button>` : `<span></span>`}
     <span class="go">←</span>
   </article>`;
 }
 function renderList(){
   const q = FILTER.q.trim().toLowerCase();
-  const list = EDS.filter(e => (FILTER.role === "همه" || e.role === FILTER.role) &&
-    (!q || (e.name + " " + e.role + " " + (e.skills || []).join(" ")).toLowerCase().includes(q)));
+  const selectedProfession=PROFESSIONS.find(item=>item.label===FILTER.profession);
+  const list = EDS.filter(e => (FILTER.profession === "همه" || (e.professions||[]).includes(selectedProfession?.id)) &&
+    (!q || (e.name + " " + e.role + " " + (e.skills || []).join(" ") + " " + professionLabels(e.professions).join(" ")).toLowerCase().includes(q)));
   const host = $("#elist");
   if (host) host.innerHTML = list.length ? list.map(edRow).join("") : `<div class="empty">${esc(T("noEditors"))}</div>`;
 }
@@ -1249,7 +1276,7 @@ function openLeaderboard(category){
 function renderHome(){
   VIEW = "home";
   const c = CFG, h = c.hero;
-  const roles = ["همه", ...new Set(EDS.map(e => e.role))];
+  const professions = ["همه", ...PROFESSIONS.map(item=>item.label)];
   app().innerHTML = `
   ${h.show ? `<section class="hero" style="padding-top:60px"><div class="wrap">
     <span class="eyebrow">${esc(h.eyebrow)}</span>
@@ -1267,7 +1294,7 @@ function renderHome(){
 
   ${c.editors.show ? `<section id="editors"><div class="wrap">
     <div class="sh"><div><span class="n">۰۲</span><h2>${esc(c.editors.title)}</h2></div><p>${esc(c.editors.sub)}</p></div>
-    <div class="tools"><div class="chips" id="chips">${roles.map(r => `<button class="chip ${r === FILTER.role ? "on" : ""}" data-role="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+    <div class="tools"><div class="chips" id="chips">${professions.map(label => `<button class="chip ${label === FILTER.profession ? "on" : ""}" data-profession-filter="${esc(label)}">${esc(label)}</button>`).join("")}</div>
       <input class="srch" id="q" type="search" placeholder="${esc(T("searchPlaceholder"))}" value="${esc(FILTER.q)}"></div>
     <div id="elist"></div>
   </div></section>` : ""}
@@ -1295,6 +1322,7 @@ function editorForm(e, portfolioTools = ""){
     <div class="grid2">
       ${ROLE === "editor" && MY_ID === e.id ? `<div class="field" style="grid-column:1/-1"><label>ایموجی پروفایل</label><div style="display:flex;gap:8px;align-items:center"><input id="p_avatar_emoji" maxlength="8" value="${esc(e.avatar_emoji||"")}" placeholder="مثلاً 🚀 🎮 💻" style="max-width:220px"><button class="btn sm" type="button" data-act="saveAvatarEmoji" data-id="${esc(e.id)}">ذخیره ایموجی</button></div><small class="community-note">با ذخیره ایموجی، ایموجی به‌جای عکس پروفایل نمایش داده می‌شود. برای برگشت به عکس، ایموجی را پاک و ذخیره کن.</small></div><div class="field" style="grid-column:1/-1"><label>تصویر پروفایل</label><input id="avatar_upload" type="file" accept="image/jpeg,image/png,image/webp"><small class="community-note">JPG، PNG یا WEBP · حداکثر ۵ مگابایت</small><div class="err" id="avatarerr"></div></div>` : ""}
       <div class="field"><label>${esc(T("fRole"))}</label><input id="p_role" value="${esc(e.role)}"></div>
+      ${ROLE === "admin" ? `<div class="field full"><label>حرفه‌های ادیتور (حداکثر ۴ مورد)</label>${professionPicker(e.professions)}</div>` : ""}
       <div class="field"><label>${esc(T("fCity"))}</label><input id="p_city" value="${esc(e.city)}"></div>
       <div class="field" style="grid-column:1/-1"><label>${esc(T("fShort"))}</label><textarea id="p_short">${esc(e.short)}</textarea></div>
       <div class="field" style="grid-column:1/-1"><label>${esc(T("fBio"))}</label><textarea id="p_bio">${esc(e.bio)}</textarea></div>
@@ -1600,6 +1628,7 @@ function renderAdmin(initialTab="editors"){
     </div>
   </div>`;
   setTab(initialTab);
+  $(".profession-picker").forEach(syncProfessionPicker);
 }
 function setTab(name){
   $$(".tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
@@ -1614,6 +1643,7 @@ function setTab(name){
         <span class="ix">${fa(i + 1)}</span><span class="av">${esc(ini(e.name))}</span>
         <input class="n" data-f="name" value="${esc(e.name)}">
         <input class="r" data-f="role" value="${esc(e.role)}">
+        <details class="profession-picker admin-profession-picker"><summary><span>حرفه‌ها</span><small data-profession-count>${fa((e.professions||[]).length)} از ۴</small></summary><div class="profession-picker-options">${PROFESSIONS.map(item=>`<label><input type="checkbox" data-profession-choice value="${item.id}" ${(e.professions||[]).includes(item.id)?"checked":""}><span>${esc(item.label)}</span></label>`).join("")}</div></details>
         <button class="btn sm" data-act="saveRow" data-id="${esc(e.id)}">${esc(T("saveRowBtn"))}</button>
         <button class="btn sm g" data-act="full" data-id="${esc(e.id)}">${esc(T("fullEditBtn"))}</button>
         <a class="btn sm g" href="#/editor/${esc(e.id)}">${esc(T("showBtn"))}</a>
@@ -1896,7 +1926,7 @@ function renderMembershipForm(){
       <div class="field"><label for="m_phone">شماره تماس</label><input id="m_phone" type="tel" maxlength="30" required></div>
       <div class="field"><label for="m_rubika">آیدی روبیکا</label><input id="m_rubika" maxlength="80" placeholder="@username" required></div>
       <div class="field"><label for="m_city">شهر</label><input id="m_city" maxlength="80" required></div>
-      <div class="field"><label for="m_activity">حوزه فعالیت</label><input id="m_activity" maxlength="120" required></div>
+      <div class="field full"><label>حرفه‌ها (حداکثر ۴ مورد)</label>${professionPicker([])}<small class="muted">می‌توانی از بین ۱۰ حرفه، حداکثر ۴ مورد را انتخاب کنی.</small></div>
       <div class="field full"><label>تصویر پروفایل یا ایموجی</label>
         <div class="avatar-choice">
           <label class="avatar-file-btn" for="m_avatar"> <span>＋</span> انتخاب عکس پروفایل</label>
@@ -1949,9 +1979,11 @@ function renderMembershipForm(){
     const btn=$("#m_submit"),err=$("#m_error"),result=$("#m_result");err.textContent="";result.innerHTML="";
     const email=$("#m_email").value.trim().toLowerCase(),password=$("#m_password").value;
     const avatarFile=$("#m_avatar").files[0];
+    const selectedProfessions=readProfessionSelection($("#membershipForm"));
     const portfolioRows=[...portfolioHost.querySelectorAll("[data-portfolio-item]")];
     const portfolioEntries=portfolioRows.map((row,index)=>({index,url:row.querySelector("[data-portfolio-url]").value.trim(),file:row.querySelector("[data-portfolio-file]").files[0]}));
     if(password.length<7){err.textContent="رمز عبور باید حداقل ۷ کاراکتر باشد.";return;}
+    if(!selectedProfessions.length||selectedProfessions.length>4){err.textContent="حداقل یک و حداکثر چهار حرفه انتخاب کن.";return;}
     if(portfolioEntries.length<5||portfolioEntries.length>8){err.textContent="باید بین ۵ تا ۸ نمونه‌کار ارسال کنی.";return;}
     for(const item of portfolioEntries){
       if(Boolean(item.url)===Boolean(item.file)){err.textContent="برای نمونه‌کار "+fa(item.index+1)+" دقیقاً یکی از لینک یا فایل را وارد کن.";return;}
@@ -1988,7 +2020,7 @@ function renderMembershipForm(){
       const firstPortfolioFile=portfolioItems.find(item=>item.kind==="file")?.url||"";
       const firstPortfolioLink=portfolioItems.find(item=>item.kind==="link")?.url||"";
       const gender=$("#m_gender").value;
-      const payload={full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:$("#m_activity").value.trim(),portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
+      const payload={full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:professionLabels(selectedProfessions).join("، "),professions:selectedProfessions,portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
       const {error}=await sb.from("membership_applications").insert(payload);
       if(error)throw error;
       $("#membershipForm").reset();selectedEmoji="";$("#m_avatar_name").textContent="بدون عکس؛ آواتار پیش‌فرض جنسیت انتخاب می‌شود.";
@@ -2003,7 +2035,7 @@ async function loadMembershipApplications(){
   const panel=$("#panel");if(!panel)return;panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت</h3><p>در حال دریافت...</p></div>';
   try{const {data,error}=await sb.from("membership_applications").select("*").eq("dismissed",false).order("created_at",{ascending:false}).limit(100);if(error)throw error;const list=data||[],count=$("#membershipCount");if(count)count.textContent="("+fa(list.filter(x=>x.status==="pending").length)+" در انتظار)";
     const labels={pending:"در انتظار بررسی",contact_requested:"تماس اولیه",portfolio_requested:"درخواست نمونه‌کار",reviewing:"در حال بررسی",approved:"تأیید عضویت",rejected:"رد درخواست"};
-    panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت ('+fa(list.length)+')</h3><p class="community-note">پس از بررسی، از طریق روبیکا با متقاضی تماس بگیر و وضعیت را تغییر بده.</p>'+(list.length?list.map(x=>'<article class="vreq" data-membership="'+esc(x.id)+'"><div class="vreq-head"><b>'+esc(x.full_name)+'</b><small>'+new Date(x.created_at).toLocaleString("fa-IR")+'</small>'+(x.status==="rejected"?'<button class="vreq-dismiss" type="button" title="حذف از فهرست" aria-label="حذف درخواست" data-act="dismissMembership" data-id="'+esc(x.id)+'">×</button>':"")+'</div><p>ایمیل: <input class="vreq-email" type="email" data-membership-email value="'+esc(x.email||"") +'" placeholder="email@example.com" autocomplete="off"></p><p>تلفن: <a href="tel:'+esc(x.phone.replace(/[^\\d+]/g,""))+'">'+esc(x.phone)+'</a> · شهر: '+esc(x.city)+'</p><p>روبیکا: <a href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">@'+esc(x.rubika.replace(/^@/,""))+'</a></p><p>نام کاربری: <b>'+esc(x.username||"—")+'</b> · جنسیت: '+(x.gender==="female"?"زن":"مرد")+'</p>'+(x.avatar_url?'<p><a href="'+esc(x.avatar_url)+'" target="_blank" rel="noopener">مشاهده عکس پروفایل ↗</a></p>':'<p>آواتار: '+esc(x.avatar_emoji||(x.gender==="female"?"👩":"👨"))+'</p>')+'<p>حوزه فعالیت: '+esc(x.activity)+'</p>'+(Array.isArray(x.portfolio_items)&&x.portfolio_items.length?'<div class="membership-admin-portfolio"><b>نمونه‌کارها ('+fa(x.portfolio_items.length)+')</b>'+x.portfolio_items.map((item,i)=>'<p>نمونه‌کار '+fa(i+1)+': <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+(item.kind==="file"?"مشاهده فایل":"مشاهده لینک")+' ↗</a></p>').join("")+'</div>':(x.portfolio_url?'<p><a href="'+esc(x.portfolio_url)+'" target="_blank" rel="noopener">مشاهده لینک نمونه‌کار ↗</a></p>':'')+(x.portfolio_file_url?'<p><a href="'+esc(x.portfolio_file_url)+'" target="_blank" rel="noopener">مشاهده فایل نمونه‌کار ↗</a></p>':''))+'<p>'+esc(x.details||"بدون بیوگرافی")+'</p><div class="vreq-level"><label>سطح عضویت هنگام تأیید</label><select data-membership-level><option value="beginner" selected>مبتدی</option><option value="professional">حرفه‌ای</option></select></div><div class="vreq-actions"><select data-membership-status>'+Object.keys(labels).map(k=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+labels[k]+'</option>').join("")+'</select></div><textarea data-membership-note maxlength="1000" placeholder="یادداشت داخلی مدیر">'+esc(x.admin_note||"")+'</textarea><div class="vreq-actions"><button class="btn sm" data-act="membershipStatus" data-id="'+esc(x.id)+'">ذخیره وضعیت</button><a class="btn sm g" href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">پیام در روبیکا</a></div></article>').join(""):'<p class="community-note">هنوز درخواستی ثبت نشده است.</p>')+'</div>';
+    panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت ('+fa(list.length)+')</h3><p class="community-note">پس از بررسی، از طریق روبیکا با متقاضی تماس بگیر و وضعیت را تغییر بده.</p>'+(list.length?list.map(x=>'<article class="vreq" data-membership="'+esc(x.id)+'"><div class="vreq-head"><b>'+esc(x.full_name)+'</b><small>'+new Date(x.created_at).toLocaleString("fa-IR")+'</small>'+(x.status==="rejected"?'<button class="vreq-dismiss" type="button" title="حذف از فهرست" aria-label="حذف درخواست" data-act="dismissMembership" data-id="'+esc(x.id)+'">×</button>':"")+'</div><p>ایمیل: <input class="vreq-email" type="email" data-membership-email value="'+esc(x.email||"") +'" placeholder="email@example.com" autocomplete="off"></p><p>تلفن: <a href="tel:'+esc(x.phone.replace(/[^\\d+]/g,""))+'">'+esc(x.phone)+'</a> · شهر: '+esc(x.city)+'</p><p>روبیکا: <a href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">@'+esc(x.rubika.replace(/^@/,""))+'</a></p><p>نام کاربری: <b>'+esc(x.username||"—")+'</b> · جنسیت: '+(x.gender==="female"?"زن":"مرد")+'</p>'+(x.avatar_url?'<p><a href="'+esc(x.avatar_url)+'" target="_blank" rel="noopener">مشاهده عکس پروفایل ↗</a></p>':'<p>آواتار: '+esc(x.avatar_emoji||(x.gender==="female"?"👩":"👨"))+'</p>')+'<p>حرفه‌ها: <b>'+esc(professionLabels(x.professions).join("، ")||x.activity||"ثبت نشده") + '</b></p>'+(Array.isArray(x.portfolio_items)&&x.portfolio_items.length?'<div class="membership-admin-portfolio"><b>نمونه‌کارها ('+fa(x.portfolio_items.length)+')</b>'+x.portfolio_items.map((item,i)=>'<p>نمونه‌کار '+fa(i+1)+': <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+(item.kind==="file"?"مشاهده فایل":"مشاهده لینک")+' ↗</a></p>').join("")+'</div>':(x.portfolio_url?'<p><a href="'+esc(x.portfolio_url)+'" target="_blank" rel="noopener">مشاهده لینک نمونه‌کار ↗</a></p>':'')+(x.portfolio_file_url?'<p><a href="'+esc(x.portfolio_file_url)+'" target="_blank" rel="noopener">مشاهده فایل نمونه‌کار ↗</a></p>':''))+'<p>'+esc(x.details||"بدون بیوگرافی")+'</p><div class="vreq-level"><label>سطح عضویت هنگام تأیید</label><select data-membership-level><option value="beginner" selected>مبتدی</option><option value="professional">حرفه‌ای</option></select></div><div class="vreq-actions"><select data-membership-status>'+Object.keys(labels).map(k=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+labels[k]+'</option>').join("")+'</select></div><textarea data-membership-note maxlength="1000" placeholder="یادداشت داخلی مدیر">'+esc(x.admin_note||"")+'</textarea><div class="vreq-actions"><button class="btn sm" data-act="membershipStatus" data-id="'+esc(x.id)+'">ذخیره وضعیت</button><a class="btn sm g" href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">پیام در روبیکا</a></div></article>').join(""):'<p class="community-note">هنوز درخواستی ثبت نشده است.</p>')+'</div>';
   }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
 }
 
@@ -2169,8 +2201,8 @@ document.addEventListener("click", ev => {
   if (sw) { FCOLOR = sw.dataset.sw; $$("#sw [data-sw]").forEach(b => b.classList.toggle("on", b === sw)); return; }
   const adm = t.closest("[data-admin-edit]");
   if (adm) { ev.stopPropagation(); location.hash = "#/admin/edit/" + encodeURIComponent(adm.dataset.adminEdit); return; }
-  const role = t.closest("[data-role]");
-  if (role) { FILTER.role = role.dataset.role; $$("#chips [data-role]").forEach(b => b.classList.toggle("on", b === role)); renderList(); return; }
+  const professionFilter = t.closest("[data-profession-filter]");
+  if (professionFilter) { FILTER.profession = professionFilter.dataset.professionFilter; $("#chips [data-profession-filter]").forEach(b => b.classList.toggle("on", b === professionFilter)); renderList(); return; }
   const lbOpen = t.closest("[data-leaderboard]");
   if (lbOpen) { ev.preventDefault(); openLeaderboard(lbOpen.dataset.leaderboard); return; }
   const lbCategory = t.closest("[data-lb-category]");
@@ -2200,6 +2232,7 @@ document.addEventListener("input", ev => {
 document.addEventListener("change", ev => {
   if (ev.target.id === "p_upload") uploadEditorPortfolio(ev.target);
   if (ev.target.id === "avatar_upload") uploadEditorAvatar(ev.target);
+  if (ev.target.matches("[data-profession-choice]")) { const picker=ev.target.closest(".profession-picker"); const checked=picker.querySelectorAll("[data-profession-choice]:checked").length; if(checked>4){ev.target.checked=false;toast("حداکثر ۴ حرفه می‌توانی انتخاب کنی.");} syncProfessionPicker(picker); }
 });
 
 async function runAction(name, btn){
@@ -2234,7 +2267,7 @@ async function runAction(name, btn){
         const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
         const random=new Uint32Array(24);crypto.getRandomValues(random);
         const legacyPassword=Array.from(random,n=>chars[n%chars.length]).join("");
-        const editorData={username:application.username||"",membership_level:membershipLevel,gender:application.gender||"male",avatar_url:application.avatar_url||"",avatar_emoji:application.avatar_emoji||"",city:application.city||"",role:application.activity||"",phone:application.phone||"",rubika:application.rubika||"",bio:application.details||"",short:(application.details||"").slice(0,180),portfolio:[...(application.portfolio_url?[{title:"نمونه‌کار لینک‌شده",link:application.portfolio_url}]:[]),...(application.portfolio_file_url?[{title:"فایل نمونه‌کار",link:application.portfolio_file_url}]:[])]};
+        const editorData={username:application.username||"",membership_level:membershipLevel,professions:Array.isArray(application.professions)?application.professions:[],gender:application.gender||"male",avatar_url:application.avatar_url||"",avatar_emoji:application.avatar_emoji||"",city:application.city||"",role:application.activity||"",phone:application.phone||"",rubika:application.rubika||"",bio:application.details||"",short:(application.details||"").slice(0,180),portfolio:[...(application.portfolio_url?[{title:"نمونه‌کار لینک‌شده",link:application.portfolio_url}]:[]),...(application.portfolio_file_url?[{title:"فایل نمونه‌کار",link:application.portfolio_file_url}]:[])]};
         const body={action:"create",email,name:application.full_name,editorData,applicationId:application.id,adminNote:note};
         if(application.auth_user_id)body.pendingAuthUserId=application.auth_user_id;else body.password=legacyPassword;
         const {data:created,error:createError}=await sb.functions.invoke("manage-editors",{body});
@@ -2355,7 +2388,8 @@ async function runAction(name, btn){
       await api("PUT", "/api/editors/" + encodeURIComponent(id), {
         role: $("#p_role").value, city: $("#p_city").value, short: $("#p_short").value, bio: $("#p_bio").value,
         availability: $("#p_avail").value, email: $("#p_email").value, phone: $("#p_phone").value, rubika: $("#p_rubika").value, insta: $("#p_insta").value,
-        projects: $("#p_projects").value, skills: $("#p_skills").value, portfolio: $("#p_pf").value
+        projects: $("#p_projects").value, skills: $("#p_skills").value, portfolio: $("#p_pf").value,
+        ...(ROLE === "admin" ? {professions:readProfessionSelection($("#epanel"))} : {})
       });
       await load(); renderEditor(id); toast(T("editorSaved")); return;
     }
@@ -2375,7 +2409,8 @@ async function runAction(name, btn){
     if (name === "saveRow") {
       const row = btn.closest(".arow");
       await api("PUT", "/api/editors/" + encodeURIComponent(btn.dataset.id), {
-        name: row.querySelector('[data-f="name"]').value, role: row.querySelector('[data-f="role"]').value
+        name: row.querySelector('[data-f="name"]').value, role: row.querySelector('[data-f="role"]').value,
+        professions:readProfessionSelection(row)
       });
       await load(); renderNav(); setTab("editors"); toast(T("toastRowSaved")); return;
     }
