@@ -1247,7 +1247,7 @@ function renderNav(){
   $("#nav").innerHTML = `<div class="nav-head"><strong>منوی انجمن</strong><button class="menu-close" type="button" aria-label="بستن منو" data-menu-close>×</button></div>` + SECS.filter(k => k !== "contact" && CFG[k] && CFG[k].show).map(k => `<a href="#${k}" data-sec="${k}">${esc(CFG.nav[k] || k)}</a>`).join("") + `<a href="#/join">درخواست عضویت در انجمن</a>`
     + `<a href="#/verification">درخواست تیک آبی</a>`
     + `<a href="#/announcements">تابلو اعلانات</a>`
-    + (ROLE === "employer" ? '<a href="#/employer-panel">حساب من</a>' : `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`)
+    + (ROLE === "employer" ? "" : `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`)
     + (ROLE === "community_user" ? `<a href="#/" data-act="communityLogout">خروج</a>` : "")
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
     + (ROLE === "employer" ? `<a href="#/employer-panel">${esc(MY_EMPLOYER_NAME || "پنل کارفرما")}</a><a href="#/" data-act="employerLogout">خروج از حساب کارفرما</a>` : '<a href="#/employer-panel">ورود کارفرما</a>')
@@ -1422,12 +1422,12 @@ function renderHome(){
   </div></section>
 
   ${c.services.show ? `<section id="services"><div class="wrap">
-    <div class="sh"><div><span class="n">۰۳</span><h2>${esc(c.services.title)}</h2></div><p>${esc(c.services.sub)}</p></div>
+    <div class="sh"><div><span class="n">۰۴</span><h2>${esc(c.services.title)}</h2></div><p>${esc(c.services.sub)}</p></div>
     ${c.services.items.map((s, i) => { const category = ["thumbnail","trading-profile","ad-poster","logo","typography","motion-graphics"][i]; return `<div class="srow"><span class="k">${fa(String(i + 1).padStart(2, "0"))}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><a class="service-leaderboard-btn" href="#leaderboard-${category}" data-leaderboard="${category}"><i class="bi bi-trophy"></i> مشاهده‌ی ادیتوران برتر در این حرفه</a></div>`; }).join("")}
   </div></section>` : ""}
 
   ${c.process.show ? `<section id="process"><div class="wrap">
-    <div class="sh"><div><span class="n">۰۴</span><h2>${esc(c.process.title)}</h2></div><p>${esc(c.process.sub)}</p></div>
+    <div class="sh"><div><span class="n">۰۵</span><h2>${esc(c.process.title)}</h2></div><p>${esc(c.process.sub)}</p></div>
     <div class="steps">${c.process.steps.map((s, i) => `<div class="step"><div class="n">${fa(i + 1)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join("")}</div>
   </div></section>` : ""}
 
