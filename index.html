@@ -796,6 +796,7 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   }
 }
 .membership-type-switch{display:flex;gap:8px;margin:18px 0 22px}.membership-type-switch .chip{flex:1;text-align:center}@media(max-width:600px){.membership-type-switch .chip{font-size:19px}}
+.employer-profile .big{font-size:72px}@media(max-width:650px){.employer-profile{grid-template-columns:1fr}.employer-profile .big{min-height:110px}}
 </style>
 </head>
 <body>
@@ -1237,6 +1238,24 @@ function edRow(e, i){
     <span class="go">←</span>
   </article>`;
 }
+function employerRow(e,i){
+  const initials=ini(e.display_name||"کارفرما");
+  return '<article class="erow employer-row" data-go="#/employer/'+encodeURIComponent(e.id)+'" tabindex="0" role="link" aria-label="'+esc(e.display_name)+'"><span class="ix">'+fa(i+1)+'</span><span class="av">'+esc(initials)+'</span><span class="nm"><b>'+esc(e.display_name)+'</b><i>کارفرما · '+esc(e.city||"")+'</i><small>راه ارتباطی: '+(e.contact_platform==="eitaa"?"ایتا":"روبیکا")+'</small></span><span class="tg"><em>کارفرما</em></span><span></span><span class="go">←</span></article>';
+}
+async function loadEmployers(){
+  try{const {data,error}=await sb.from("employers").select("id,display_name,first_name,last_name,city,contact_platform,contact_id,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;EMPLOYERS=data||[];if(VIEW==="home"&&$("#directoryType")?.value==="employers")renderEmployers();}
+  catch(error){console.warn("Employers could not be loaded:",error);}
+}
+function renderEmployers(){
+  const q=String(FILTER.q||"").trim().toLowerCase(),list=EMPLOYERS.filter(e=>!q||[e.display_name,e.first_name,e.last_name,e.city].join(" ").toLowerCase().includes(q));
+  const host=$("#elist");if(host)host.innerHTML=list.length?list.map(employerRow).join(""):'<div class="empty">هنوز کارفرمایی ثبت نشده است.</div>';
+}
+function renderEmployer(id){
+  VIEW="employer";const e=EMPLOYERS.find(x=>x.id===id);
+  if(!e){app().innerHTML='<div class="wrap"><a class="back" href="#/#editors">بازگشت به فهرست</a><div class="card" style="margin-top:20px"><h3>پروفایل کارفرما پیدا نشد</h3></div></div>';return;}
+  const platform=e.contact_platform==="eitaa"?"ایتا":"روبیکا",base=e.contact_platform==="eitaa"?"https://eitaa.com/":"https://rubika.ir/",url=base+encodeURIComponent(String(e.contact_id||"").replace(/^@/,""));
+  app().innerHTML='<div class="wrap"><a class="back" href="#/#editors">← بازگشت به فهرست</a><div class="ph employer-profile"><div class="big">♙</div><div class="inf"><span class="eyebrow">پروفایل کارفرما</span><h1>'+esc(e.display_name)+'</h1><div class="role">'+esc((e.first_name+" "+e.last_name).trim())+'</div><p class="short">'+esc(e.city||"")+'</p></div></div><div class="blk"><h3>اطلاعات تماس</h3><div class="kv"><div><span>نام نمایشی</span><span>'+esc(e.display_name)+'</span></div><div><span>شهر</span><span>'+esc(e.city||"—")+'</span></div><div><span>پیام‌رسان</span><span>'+platform+'</span></div><div><span>آیدی</span><span>@'+esc(e.contact_id)+'</span></div></div><a class="btn full" style="margin-top:18px" href="'+esc(url)+'" target="_blank" rel="noopener">ارتباط با کارفرما در '+platform+'</a></div></div>';
+}
 function renderList(){
   const q = FILTER.q.trim().toLowerCase();
   const selectedProfession=PROFESSIONS.find(item=>item.label===FILTER.profession);
@@ -1294,8 +1313,8 @@ function renderHome(){
   </div></section>` : ""}
 
   ${c.editors.show ? `<section id="editors"><div class="wrap">
-    <div class="sh"><div><span class="n">۰۲</span><h2>${esc(c.editors.title)}</h2></div><p>${esc(c.editors.sub)}</p></div>
-    <div class="tools"><div class="chips" id="chips">${professions.map(label => `<button class="chip ${label === FILTER.profession ? "on" : ""}" data-profession-filter="${esc(label)}">${esc(label)}</button>`).join("")}</div>
+    <div class="sh"><div><span class="n">۰۲</span><h2 id="directoryTitle">${esc(c.editors.title)}</h2></div><p>${esc(c.editors.sub)}</p></div>
+    <div class="tools"><select class="srch" id="directoryType" aria-label="نوع فهرست" style="max-width:190px;flex:0 0 190px"><option value="editors">ادیتوران</option><option value="employers">کارفرمایان</option></select><div class="chips" id="chips">${professions.map(label => `<button class="chip ${label === FILTER.profession ? "on" : ""}" data-profession-filter="${esc(label)}">${esc(label)}</button>`).join("")}</div>
       <input class="srch" id="q" type="search" placeholder="${esc(T("searchPlaceholder"))}" value="${esc(FILTER.q)}"></div>
     <div id="elist"></div>
   </div></section>` : ""}
@@ -1311,8 +1330,13 @@ function renderHome(){
   </div></section>` : ""}
 
 `;
-  if (c.editors.show) renderList();
+  if (c.editors.show) {
+    renderList();
+    $("#directoryType")?.addEventListener("change",()=>{const employers=$("#directoryType").value==="employers";$("#directoryTitle").textContent=employers?"کارفرمایان انجمن":c.editors.title;$("#chips").classList.toggle("hide",employers);renderDirectory();});
+    loadEmployers();
+  }
 }
+function renderDirectory(){if($("#directoryType")?.value==="employers")renderEmployers();else renderList();}
 
 /* ==================================================
    پروفایل ادیتور (+ پنل ویرایش ادیتور با رمز خودش)
@@ -2265,7 +2289,7 @@ document.addEventListener("input", ev => {
   if (ev.target.id === "q") {
     FILTER.q = ev.target.value;
     clearTimeout(searchRenderTimer);
-    searchRenderTimer = setTimeout(renderList, 100);
+    searchRenderTimer = setTimeout(renderDirectory, 100);
   }
 });
 document.addEventListener("change", ev => {
@@ -2550,6 +2574,7 @@ async function route(){
   if (h === "#/verification") { renderVerificationForm(); return; }
   if (h === "#/account") { renderCommunityAuth(); return; }
   if (h.startsWith("#/editor/")) { renderEditor(decodeURIComponent(h.slice(9))); return; }
+  if (h.startsWith("#/employer/")) { if(!EMPLOYERS.length)await loadEmployers(); renderEmployer(decodeURIComponent(h.slice(10))); return; }
   if (VIEW !== "home") renderHome();
   const m = h.match(/#([a-z]+)$/);
   requestAnimationFrame(() => {
