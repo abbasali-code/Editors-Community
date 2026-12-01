@@ -1628,7 +1628,6 @@ function renderAdmin(initialTab="editors"){
     </div>
   </div>`;
   setTab(initialTab);
-  $(".profession-picker").forEach(syncProfessionPicker);
 }
 function setTab(name){
   $$(".tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
