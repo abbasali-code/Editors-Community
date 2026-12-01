@@ -2201,7 +2201,7 @@ document.addEventListener("click", ev => {
   const adm = t.closest("[data-admin-edit]");
   if (adm) { ev.stopPropagation(); location.hash = "#/admin/edit/" + encodeURIComponent(adm.dataset.adminEdit); return; }
   const professionFilter = t.closest("[data-profession-filter]");
-  if (professionFilter) { FILTER.profession = professionFilter.dataset.professionFilter; $("#chips [data-profession-filter]").forEach(b => b.classList.toggle("on", b === professionFilter)); renderList(); return; }
+  if (professionFilter) { FILTER.profession = professionFilter.dataset.professionFilter; document.querySelectorAll("#chips [data-profession-filter]").forEach(b => b.classList.toggle("on", b === professionFilter)); renderList(); return; }
   const lbOpen = t.closest("[data-leaderboard]");
   if (lbOpen) { ev.preventDefault(); openLeaderboard(lbOpen.dataset.leaderboard); return; }
   const lbCategory = t.closest("[data-lb-category]");
