@@ -795,6 +795,7 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
     min-height:32px!important;padding:5px 11px!important;font-size:11px!important
   }
 }
+.membership-type-switch{display:flex;gap:8px;margin:18px 0 22px}.membership-type-switch .chip{flex:1;text-align:center}@media(max-width:600px){.membership-type-switch .chip{font-size:19px}}
 </style>
 </head>
 <body>
@@ -1916,13 +1917,13 @@ function renderMembershipForm(){
   app().innerHTML = `
   <div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card">
     <span class="eyebrow">عضویت در انجمن</span><h1>ساخت درخواست عضویت</h1>
-    <p class="muted">حساب ادیتور فقط پس از تأیید مدیر ساخته و فعال می‌شود. رمز عبور در سامانه امن ورود Supabase به‌صورت هش نگهداری می‌شود.</p>
+    <p class="muted">نوع حساب را انتخاب کن. پس از بررسی مدیر، حساب و پروفایل عمومی فعال می‌شود.</p>
+    <div class="membership-type-switch"><button type="button" class="chip on" data-member-type="editor">ادیتور</button><button type="button" class="chip" data-member-type="employer">کارفرما</button></div>
     <form id="membershipForm" class="verification-form">
+      <div id="editorMembershipFields">
       <div class="field"><label for="m_fullname">نام و نام خانوادگی</label><input id="m_fullname" maxlength="140" required></div>
       <div class="field"><label for="m_username">نام کاربری (منحصر‌به‌فرد)</label><input id="m_username" maxlength="32" pattern="[A-Za-z0-9_\\u0600-\\u06FF]+" placeholder="مثلاً abbas_dev" required><small class="muted">فقط حروف، عدد و زیرخط؛ بعداً قابل تغییر است.</small></div>
       <div class="field"><label for="m_gender">جنسیت</label><select id="m_gender" required><option value="male">مرد</option><option value="female">زن</option></select></div>
-      <div class="field"><label for="m_email">ایمیل ثبت‌نام</label><input id="m_email" type="email" maxlength="180" autocomplete="email" required></div>
-      <div class="field"><label for="m_password">رمز عبور پنل ادیتور</label><input id="m_password" type="password" minlength="7" autocomplete="new-password" required><small class="muted">حداقل ۷ کاراکتر.</small></div>
       <div class="field"><label for="m_phone">شماره تماس</label><input id="m_phone" type="tel" maxlength="30" required></div>
       <div class="field"><label for="m_rubika">آیدی روبیکا</label><input id="m_rubika" maxlength="80" placeholder="@username" required></div>
       <div class="field"><label for="m_city">شهر</label><input id="m_city" maxlength="80" required></div>
@@ -1940,10 +1941,32 @@ function renderMembershipForm(){
       </div>
       <div class="field full"><label for="m_bio">بیوگرافی (اختیاری)</label><textarea id="m_bio" maxlength="2000" rows="4" placeholder="کمی درباره خودت و مهارت‌هایت..."></textarea></div>
       <div class="field full"><label>نمونه‌کارها (۵ تا ۸ مورد)</label><p class="muted">برای هر نمونه‌کار، فقط یکی از لینک یا فایل را وارد کن. هر فایل حداکثر ۲۰ مگابایت.</p><div id="m_portfolio_items" class="membership-portfolio-list"></div><div class="membership-portfolio-controls"><span id="m_portfolio_count" class="muted"></span><button type="button" class="btn sm g" id="m_add_portfolio">＋ افزودن نمونه‌کار</button></div></div>
+      </div>
+      <div id="employerMembershipFields" class="hide">
+        <div class="field"><label for="emp_display">نام نمایشی / نام کاربری</label><input id="emp_display" maxlength="60" placeholder="مثلاً X DARK"></div>
+        <div class="field"><label for="emp_first">نام</label><input id="emp_first" maxlength="60"></div>
+        <div class="field"><label for="emp_last">نام خانوادگی</label><input id="emp_last" maxlength="80"></div>
+        <div class="field"><label for="emp_gender">جنسیت</label><select id="emp_gender"><option value="male">مرد</option><option value="female">زن</option></select></div>
+        <div class="field"><label for="emp_age">سن</label><input id="emp_age" type="number" min="10" max="100"></div>
+        <div class="field"><label for="emp_phone">شماره تماس</label><input id="emp_phone" type="tel" maxlength="30"></div>
+        <div class="field"><label for="emp_platform">انتخاب پیام‌رسان</label><select id="emp_platform"><option value="rubika">روبیکا</option><option value="eitaa">ایتا</option></select></div>
+        <div class="field"><label for="emp_contact">آیدی پیام‌رسان</label><input id="emp_contact" maxlength="80" placeholder="@username"></div>
+        <div class="field full"><label for="emp_city">شهر</label><input id="emp_city" maxlength="80"></div>
+      </div>
+      <div class="field"><label for="m_email">ایمیل ثبت‌نام</label><input id="m_email" type="email" maxlength="180" autocomplete="email" required></div>
+      <div class="field"><label for="m_password">رمز عبور حساب</label><input id="m_password" type="password" minlength="7" autocomplete="new-password" required><small class="muted">حداقل ۷ کاراکتر.</small></div>
       <div class="field full"><button class="btn full" id="m_submit" type="submit">ثبت درخواست عضویت</button><div class="err" id="m_error"></div></div>
     </form><div id="m_result"></div>
   </div></div>`;
   let selectedEmoji = "";
+  let membershipType = "editor";
+  $(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",()=>{
+    membershipType=button.dataset.memberType;
+    $(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item===button));
+    $("#editorMembershipFields").classList.toggle("hide",membershipType!=="editor");
+    $("#employerMembershipFields").classList.toggle("hide",membershipType!=="employer");
+    $("#m_submit").textContent=membershipType==="employer"?"ثبت درخواست کارفرما":"ثبت درخواست عضویت";
+  }));
   let portfolioItemCount = 0;
   const portfolioHost = $("#m_portfolio_items");
   const updatePortfolioCount = () => {
@@ -1978,6 +2001,22 @@ function renderMembershipForm(){
     ev.preventDefault();
     const btn=$("#m_submit"),err=$("#m_error"),result=$("#m_result");err.textContent="";result.innerHTML="";
     const email=$("#m_email").value.trim().toLowerCase(),password=$("#m_password").value;
+    if(membershipType==="employer"){
+      btn.disabled=true;btn.textContent="در حال ثبت درخواست...";let authUserId=null;
+      try{
+        const displayName=$("#emp_display").value.trim(),firstName=$("#emp_first").value.trim(),lastName=$("#emp_last").value.trim();
+        const age=Number($("#emp_age").value),phone=$("#emp_phone").value.trim(),platform=$("#emp_platform").value,contactId=$("#emp_contact").value.trim().replace(/^@/,""),city=$("#emp_city").value.trim(),gender=$("#emp_gender").value;
+        if(password.length<7)throw new Error("رمز عبور باید حداقل ۷ کاراکتر باشد.");
+        if(!displayName||!firstName||!lastName||!phone||!contactId||!city||!Number.isInteger(age)||age<10||age>100)throw new Error("همه اطلاعات کارفرما را کامل و درست وارد کن.");
+        const {data:authData,error:authError}=await sb.auth.signUp({email,password,options:{data:{membership_pending:true,member_type:"employer",display_name:displayName}}});
+        if(authError)throw authError;if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد.");if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
+        authUserId=authData.user.id;if(authData.session)await sb.auth.signOut();
+        const {error}=await sb.from("membership_applications").insert({member_type:"employer",employer_display_name:displayName,first_name:firstName,last_name:lastName,full_name:firstName+" "+lastName,gender,age,phone,contact_platform:platform,contact_id:contactId,city,email,auth_user_id:authUserId,status:"pending",admin_note:"",username:displayName});
+        if(error)throw error;
+        $("#membershipForm").reset();result.innerHTML='<div class="verification-result"><b>درخواست کارفرمایی با موفقیت ثبت شد.</b><p class="muted">پس از بررسی مدیر، حساب و پروفایل عمومی‌ات فعال می‌شود.</p></div>';
+      }catch(error){if(authUserId)await sb.auth.signOut().catch(()=>{});err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود.";}finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
+      return;
+    }
     const avatarFile=$("#m_avatar").files[0];
     const selectedProfessions=readProfessionSelection($("#membershipForm"));
     const portfolioRows=[...portfolioHost.querySelectorAll("[data-portfolio-item]")];
