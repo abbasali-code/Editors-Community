@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>انجمن ادیتوران | ادیتورهای حرفه‌ای ایران</title>
-<meta name="description" content="انجمن ادیتوران؛ معرفی ادیتورهای حرفه‌ای ویدیو، عکس، صدا و موشن‌گرافیک با نمونه‌کار و پروفایل کامل.">
+<meta name="description" content="انجمن ادیتوران؛ معرفی طراحان حرفه‌ای تامنیل، پروفایل معاملاتی، پوستر تبلیغاتی، لوگو، تایپوگرافی و موشن‌گرافیک با نمونه‌کار و پروفایل کامل.">
 <meta name="theme-color" content="#0f0b08">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white'%3E✦%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -870,7 +870,7 @@ const FALLBACK_CFG = {
   stats:[{label:"ادیتور فعال",value:"15"},{label:"پروژه‌ی انجام‌شده",value:"500+"},{label:"سال میانگین تجربه",value:"5"},{label:"رضایت کارفرماها",value:"98٪"}],
   about:{show:true,title:"درباره‌ی انجمن",text:"انجمن ادیتوران جامعه‌ای است برای رشد تدوین، طراحی و تولید محتوا در ایران.",pillars:[{title:"کیفیت",text:"بررسی نمونه‌کار و مهارت پیش از ورود."},{title:"رشد",text:"کارگاه‌ها و بازخورد گروهی."},{title:"پل",text:"پیدا کردن ادیتور مناسب پروژه‌ی شما."}]},
   editors:{show:true,title:"ادیتورهای انجمن",sub:"روی هر ردیف کلیک کنید تا پروفایل ادیتور را ببینید."},
-  services:{show:true,title:"چه کارهایی انجام می‌دهیم",sub:"از تدوین کلیپ تا پروژه‌ی سینمایی.",items:[{title:"تدوین ویدیو",text:"ریلز، شورت، مستند و فیلم بلند."},{title:"ادیت عکس",text:"رتوش و کالربندی تصاویر."},{title:"موشن‌گرافیک",text:"انیمیشن و تیزر برای برند."},{title:"تدوین صدا",text:"پادکست، میکس و مسترینگ."}]},
+  services:{show:true,title:"چه کارهایی انجام می‌دهیم",sub:"از تدوین کلیپ تا پروژه‌ی سینمایی.",items:[{title:"تامنیل",text:"طراحی کاورهای جذاب و حرفه‌ای برای ویدیوها و محتوای شبکه‌های اجتماعی."},{title:"پروفایل معاملاتی",text:"طراحی گرافیکی پروفایل‌های معاملاتی با چیدمانی منظم و متناسب با هویت بصری."},{title:"پوستر تبلیغات",text:"طراحی پوسترهای تبلیغاتی برای معرفی محصولات، خدمات و کمپین‌های برندها."},{title:"طراحی لوگو",text:"خلق نشان اختصاصی و ماندگار برای معرفی هویت بصری کسب‌وکارها."},{title:"تایپوگرافی",text:"طراحی خلاقانه حروف و ترکیب‌بندی نوشته‌ها برای انتقال بهتر پیام."},{title:"موشن گرافیک",text:"ساخت انیمیشن‌های گرافیکی و تیزرهای کوتاه برای معرفی ایده‌ها و برندها."}]},
   process:{show:true,title:"از ایده تا تحویل",sub:"چهار گام ساده.",steps:[{title:"گفتگو",text:"نیاز و بودجه را مشخص می‌کنیم."},{title:"انتخاب ادیتور",text:"بهترین گزینه را پیشنهاد می‌دهیم."},{title:"ساخت",text:"نسخه‌ی اولیه را می‌بینید."},{title:"تحویل",text:"فایل نهایی تحویل می‌شود."}]},
   testimonials:{show:true,title:"نظر کارفرماها",sub:"تجربه‌ی همکاران.",items:[{name:"مهرداد ک.",role:"مدیر برند",text:"کیفیت تحویل از انتظار بالاتر بود."}]},
   faq:{show:true,title:"سوالات متداول",items:[{q:"چطور عضو شوم؟",a:"با ما تماس بگیرید و نمونه‌کار بفرستید."}]},
@@ -1106,6 +1106,23 @@ function editorPayload(b){
 async function load(){
   const d = await api("GET", "/api/state");
   CFG = d.config || clone(FALLBACK_CFG); EDS = d.editors || [];
+  // مهاجرت خودکار فهرست خدمات قدیمی به دسته‌بندی جدید، بدون دست‌زدن به تنظیمات سفارشی مدیر
+  const previousServices = [
+    {title:"تدوین ویدیو",text:"ریلز، شورت، مستند و فیلم بلند."},
+    {title:"ادیت عکس",text:"رتوش و کالربندی تصاویر."},
+    {title:"موشن‌گرافیک",text:"انیمیشن و تیزر برای برند."},
+    {title:"تدوین صدا",text:"پادکست، میکس و مسترینگ."}
+  ];
+  const isPreviousServices = Array.isArray(CFG.services?.items)
+    && CFG.services.items.length === previousServices.length
+    && previousServices.every((item, index) =>
+      CFG.services.items[index]?.title === item.title &&
+      CFG.services.items[index]?.text === item.text
+    );
+  if (isPreviousServices) {
+    CFG.services.sub = "از طراحی تامنیل تا هویت بصری و موشن‌گرافیک.";
+    CFG.services.items = [{"title":"تامنیل","text":"طراحی کاورهای جذاب و حرفه‌ای برای ویدیوها و محتوای شبکه‌های اجتماعی."},{"title":"پروفایل معاملاتی","text":"طراحی گرافیکی پروفایل‌های معاملاتی با چیدمانی منظم و متناسب با هویت بصری."},{"title":"پوستر تبلیغات","text":"طراحی پوسترهای تبلیغاتی برای معرفی محصولات، خدمات و کمپین‌های برندها."},{"title":"طراحی لوگو","text":"خلق نشان اختصاصی و ماندگار برای معرفی هویت بصری کسب‌وکارها."},{"title":"تایپوگرافی","text":"طراحی خلاقانه حروف و ترکیب‌بندی نوشته‌ها برای انتقال بهتر پیام."},{"title":"موشن گرافیک","text":"ساخت انیمیشن‌های گرافیکی و تیزرهای کوتاه برای معرفی ایده‌ها و برندها."}];
+  }
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
 }
