@@ -795,6 +795,19 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
     min-height:32px!important;padding:5px 11px!important;font-size:11px!important
   }
 }
+.employer-board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.employer-request-card{min-width:0;padding:20px;border:1px solid var(--ln);border-radius:14px;background:var(--s1);display:flex;flex-direction:column;gap:12px}
+.employer-request-card h3{font-size:28px;line-height:1.45;overflow-wrap:anywhere}
+.employer-request-top,.employer-request-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.employer-request-top time,.employer-request-footer{font-size:12px;color:var(--mu)}
+.employer-request-profession{display:inline-flex;padding:3px 10px;border-radius:7px;background:rgba(249,115,22,.14);color:var(--acc);font-size:13px}
+.employer-request-description{margin:0;color:var(--mu);font-size:14px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.employer-request-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.employer-request-meta span{padding:10px;border:1px solid var(--ln);border-radius:9px;min-width:0}
+.employer-request-meta small,.employer-request-meta b{display:block}
+.employer-request-meta small{color:var(--mu);font-size:11px}
+.employer-request-meta b{font-size:14px;overflow-wrap:anywhere}
+.employer-request-footer{border-top:1px solid var(--ln);padding-top:10px}
 .membership-type-switch{display:flex;gap:8px;margin:18px 0 22px}.membership-type-switch .chip{flex:1;text-align:center}@media(max-width:600px){.membership-type-switch .chip{font-size:19px}}
 .employer-profile .big{font-size:72px}@media(max-width:650px){.employer-profile{grid-template-columns:1fr}.employer-profile .big{min-height:110px}}
 </style>
@@ -1233,9 +1246,11 @@ function applyTheme(){
 function renderNav(){
   $("#nav").innerHTML = `<div class="nav-head"><strong>منوی انجمن</strong><button class="menu-close" type="button" aria-label="بستن منو" data-menu-close>×</button></div>` + SECS.filter(k => k !== "contact" && CFG[k] && CFG[k].show).map(k => `<a href="#${k}" data-sec="${k}">${esc(CFG.nav[k] || k)}</a>`).join("") + `<a href="#/join">درخواست عضویت در انجمن</a>`
     + `<a href="#/verification">درخواست تیک آبی</a>`
-    + `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`
+    + `<a href="#/announcements">تابلو اعلانات</a>`
+    + `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" || ROLE === "employer" ? "حساب من" : "ورود با گوگل"}</a>`
     + (ROLE === "community_user" ? `<a href="#/" data-act="communityLogout">خروج</a>` : "")
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
+    + (ROLE === "employer" ? `<a href="#/employer-panel">${esc(MY_EMPLOYER_NAME || "پنل کارفرما")}</a><a href="#/" data-act="employerLogout">خروج از حساب کارفرما</a>` : "")
     + `<a class="admlink" href="#/admin">${ROLE === "admin" ? T("navAdminIn") : T("navAdmin")}</a>`
     + (ROLE === "admin" ? `<a href="#/admin/members">درخواست‌های عضویت <span id="membershipMenuCount"></span></a><a href="#/admin/editors">مدیریت ادیتورها</a><a href="#/admin/content">مدیریت محتوا</a><a href="#/admin/look">ظاهر سایت</a><a href="#/admin/verification">درخواست‌های تیک آبی</a><a href="#/admin/reports">گزارش نظرات</a><a href="#/" data-act="logout">خروج مدیریت</a>` : "");
   $("#fNav").innerHTML = SECS.filter(k => CFG[k] && CFG[k].show).map(k => `<a href="#${k}">${esc(CFG.nav[k] || k)}</a>`).join("");
@@ -1337,6 +1352,11 @@ function renderHome(){
     <div id="elist"></div>
   </div></section>` : ""}
 
+  <section id="announcements"><div class="wrap">
+    <div class="sh"><div><span class="n">۰۳</span><h2>تابلو اعلانات</h2></div><p>درخواست‌های پروژه‌ای ثبت‌شده توسط کارفرمایان تأییدشده انجمن</p></div>
+    <div id="employerRequestsBoard" class="employer-board-grid"><div class="empty">در حال دریافت درخواست‌ها...</div></div>
+  </div></section>
+
   ${c.services.show ? `<section id="services"><div class="wrap">
     <div class="sh"><div><span class="n">۰۳</span><h2>${esc(c.services.title)}</h2></div><p>${esc(c.services.sub)}</p></div>
     ${c.services.items.map((s, i) => { const category = ["thumbnail","trading-profile","ad-poster","logo","typography","motion-graphics"][i]; return `<div class="srow"><span class="k">${fa(String(i + 1).padStart(2, "0"))}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><a class="service-leaderboard-btn" href="#leaderboard-${category}" data-leaderboard="${category}"><i class="bi bi-trophy"></i> مشاهده‌ی ادیتوران برتر در این حرفه</a></div>`; }).join("")}
@@ -1353,6 +1373,7 @@ function renderHome(){
     $("#directoryType")?.addEventListener("change",()=>{const employers=$("#directoryType").value==="employers";$("#directoryTitle").textContent=employers?"کارفرمایان انجمن":c.editors.title;$("#chips").classList.toggle("hide",employers);renderDirectory();});
     loadEmployers();
   }
+  loadEmployerRequests();
 }
 function renderDirectory(){if($("#directoryType")?.value==="employers")renderEmployers();else renderList();}
 
@@ -2386,7 +2407,8 @@ async function runAction(name, btn){
     if(name==="resolveCommentReport"){if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");const {error}=await sb.from("comment_reports").update({status:"reviewed"}).eq("id",btn.dataset.id);if(error)throw error;toast("گزارش بررسی شد.");loadCommentReports();return;}
     if(name==="deleteReportedComment"){if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");if(!confirm("این نظر و پاسخ‌هایش حذف شوند؟"))return;const {error}=await sb.from("comments").delete().eq("id",btn.dataset.commentId);if(error)throw error;toast("نظر حذف شد.");loadCommentReports();return;}
     if(name==="communityGoogleLogin"){await signInCommunityWithGoogle();return;}
-    if(name==="communityLogout"){const {error}=await sb.auth.signOut();if(error)throw error;ROLE=null;MY_ID=null;renderNav();toast("از حساب خارج شدی.");location.hash="#/";return;}
+    if(name==="communityLogout"){const {error}=await sb.auth.signOut();if(error)throw error;ROLE=null;MY_ID=null;MY_EMPLOYER_NAME="";renderNav();toast("از حساب خارج شدی.");location.hash="#/";return;}
+    if(name==="employerLogout"){const {error}=await sb.auth.signOut();if(error)throw error;ROLE=null;MY_ID=null;MY_EMPLOYER_NAME="";renderNav();toast("از حساب کارفرما خارج شدی.");location.hash="#/";return;}
     if (name === "login") {
       await api("POST", "/api/login", {email: $("#adminemail").value, password: $("#pw").value});
       await checkSession();
@@ -2604,6 +2626,7 @@ async function route(){
     return;
   }
   if (h === "#/join") { renderMembershipForm(); return; }
+  if (h === "#/employer-panel") { if(ROLE!=="employer")renderEmployerLogin();else await renderEmployerDashboard(); return; }
   if (h === "#/verification") { renderVerificationForm(); return; }
   if (h === "#/account") { renderCommunityAuth(); return; }
   if (h.startsWith("#/editor/")) { renderEditor(decodeURIComponent(h.slice(9))); return; }
