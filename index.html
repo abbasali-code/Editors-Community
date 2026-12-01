@@ -1682,6 +1682,9 @@ function setTab(name){
   } else if (name === "members") {
     if (bar) bar.classList.add("hide");
     loadMembershipApplications();
+  } else if (name === "employers") {
+    if (bar) bar.classList.add("hide");
+    loadEmployerAdmin();
   } else if (name === "verification") {
     if (bar) bar.classList.add("hide");
     loadVerificationRequests();
@@ -2093,6 +2096,16 @@ function renderMembershipForm(){
       err.textContent=error.message||"ثبت درخواست ناموفق بود.";
     }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
   });
+}
+async function loadEmployerAdmin(){
+  const panel=$("#panel");if(!panel)return;
+  panel.innerHTML='<div class="card"><h3>کارفرماها</h3><p>در حال دریافت...</p></div>';
+  try{
+    const {data,error}=await sb.from("employers").select("*").order("created_at",{ascending:false}).limit(200);if(error)throw error;
+    const list=data||[];
+    panel.innerHTML='<div class="card"><h3>کارفرماها ('+fa(list.length)+')</h3><p class="community-note">فهرست کارفرماهای تأییدشده</p>'+
+      (list.length?list.map(e=>'<article class="vreq"><div class="vreq-head"><b>'+esc(e.display_name)+'</b><small>'+esc(e.city)+'</small></div><p>نام: '+esc((e.first_name+" "+e.last_name).trim())+' · سن: '+fa(e.age)+'</p><p>شماره تماس: '+esc(e.phone)+'</p><p>ایمیل: '+esc(e.email)+'</p><p>'+(e.contact_platform==="eitaa"?"ایتا":"روبیکا")+': <a target="_blank" rel="noopener" href="'+(e.contact_platform==="eitaa"?"https://eitaa.com/":"https://rubika.ir/")+encodeURIComponent(String(e.contact_id||"").replace(/^@/,""))+'">@'+esc(e.contact_id)+'</a></p><a class="btn sm g" href="#/employer/'+encodeURIComponent(e.id)+'">مشاهده پروفایل عمومی</a></article>').join(""):'<p class="community-note">هنوز کارفرمای تأییدشده‌ای وجود ندارد.</p>')+'</div>';
+  }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
 }
 async function loadMembershipApplications(){
   const panel=$("#panel");if(!panel)return;panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت</h3><p>در حال دریافت...</p></div>';
