@@ -1250,7 +1250,7 @@ function renderNav(){
     + (ROLE === "employer" ? '<a href="#/employer-panel">حساب من</a>' : `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`)
     + (ROLE === "community_user" ? `<a href="#/" data-act="communityLogout">خروج</a>` : "")
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
-    + (ROLE === "employer" ? `<a href="#/employer-panel">${esc(MY_EMPLOYER_NAME || "پنل کارفرما")}</a><a href="#/" data-act="employerLogout">خروج از حساب کارفرما</a>` : "")
+    + (ROLE === "employer" ? `<a href="#/employer-panel">${esc(MY_EMPLOYER_NAME || "پنل کارفرما")}</a><a href="#/" data-act="employerLogout">خروج از حساب کارفرما</a>` : '<a href="#/employer-panel">ورود کارفرما</a>')
     + `<a class="admlink" href="#/admin">${ROLE === "admin" ? T("navAdminIn") : T("navAdmin")}</a>`
     + (ROLE === "admin" ? `<a href="#/admin/members">درخواست‌های عضویت <span id="membershipMenuCount"></span></a><a href="#/admin/editors">مدیریت ادیتورها</a><a href="#/admin/content">مدیریت محتوا</a><a href="#/admin/look">ظاهر سایت</a><a href="#/admin/verification">درخواست‌های تیک آبی</a><a href="#/admin/reports">گزارش نظرات</a><a href="#/" data-act="logout">خروج مدیریت</a>` : "");
   $("#fNav").innerHTML = SECS.filter(k => CFG[k] && CFG[k].show).map(k => `<a href="#${k}">${esc(CFG.nav[k] || k)}</a>`).join("");
