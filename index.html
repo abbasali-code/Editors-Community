@@ -930,7 +930,7 @@ const FALLBACK_ED = FALLBACK_NAMES.map((name,i)=>({
 /* ==================================================
    وضعیت و ثابت‌ها
    ================================================== */
-let CFG = null, EDS = [], ROLE = null, MY_ID = null, OFFLINE = false;
+let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, OFFLINE = false;
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
 let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#f97316";
@@ -1611,6 +1611,7 @@ function renderAdmin(initialTab="editors"){
       <button class="chip" data-tab="content">${esc(T("tabContent"))}</button>
       <button class="chip" data-tab="look">${esc(T("tabLook"))}</button>
       <button class="chip" data-tab="members">درخواست عضویت <span id="membershipCount"></span></button>
+      <button class="chip" data-tab="employers">مشاهده کارفرماها</button>
       <button class="chip" data-tab="verification">تیک آبی <span id="verificationCount"></span></button>
       <button class="chip" data-tab="reports">گزارش نظرات</button>
       <button class="chip" data-tab="leaderboard"><i class="bi bi-trophy"></i> مدیریت ادیتوران برتر</button>
@@ -2501,7 +2502,7 @@ async function route(){
     if (ROLE !== "admin") { renderLogin(); return; }
     const editMatch = h.match(/^#\/admin\/edit\/(.+)$/);
     if (editMatch) { openEditor(decodeURIComponent(editMatch[1])); return; }
-    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|verification|reports|leaderboard)$/);
+    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|employers|verification|reports|leaderboard)$/);
     const tabName = tabMatch ? tabMatch[1] : "editors";
     if (VIEW !== "admin") renderAdmin(tabName); else setTab(tabName);
     return;
