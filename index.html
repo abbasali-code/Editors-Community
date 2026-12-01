@@ -1991,7 +1991,9 @@ function renderMembershipForm(){
     membershipType=button.dataset.memberType;
     $(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item===button));
     $("#editorMembershipFields").classList.toggle("hide",membershipType!=="editor");
+    $("#editorMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="editor");
     $("#employerMembershipFields").classList.toggle("hide",membershipType!=="employer");
+    $("#employerMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="employer");
     $("#m_submit").textContent=membershipType==="employer"?"ثبت درخواست کارفرما":"ثبت درخواست عضویت";
   }));
   let portfolioItemCount = 0;
@@ -2587,7 +2589,7 @@ async function route(){
   if (h === "#/verification") { renderVerificationForm(); return; }
   if (h === "#/account") { renderCommunityAuth(); return; }
   if (h.startsWith("#/editor/")) { renderEditor(decodeURIComponent(h.slice(9))); return; }
-  if (h.startsWith("#/employer/")) { if(!EMPLOYERS.length)await loadEmployers(); renderEmployer(decodeURIComponent(h.slice(10))); return; }
+  if (h.startsWith("#/employer/")) { if(!EMPLOYERS.length)await loadEmployers(); renderEmployer(decodeURIComponent(h.slice(11))); return; }
   if (VIEW !== "home") renderHome();
   const m = h.match(/#([a-z]+)$/);
   requestAnimationFrame(() => {
