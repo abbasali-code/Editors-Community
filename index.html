@@ -108,6 +108,32 @@ section{padding:90px 0 0}
 /* خدمات، مراحل، نظرات، سوالات */
 .srow{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(0,1.6fr);gap:22px;align-items:center;padding:22px 24px;margin-bottom:10px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;transition:border-color .2s}
 .srow:hover{border-color:var(--acc)}
+.srow .service-leaderboard-btn{grid-column:2/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:2px;padding:8px 14px;border:1px solid var(--ln);border-radius:9px;color:var(--acc);font-family:var(--fd);font-size:19px;line-height:1.4;transition:background .2s,border-color .2s}
+.srow .service-leaderboard-btn:hover{background:rgba(249,115,22,.1);border-color:var(--pri2)}
+.leaderboard-modal{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.78);backdrop-filter:blur(5px)}
+.leaderboard-dialog{width:min(720px,100%);max-height:88vh;overflow:auto;padding:22px;border:1px solid var(--ln);border-radius:18px;background:var(--s1);box-shadow:0 24px 80px #000a}
+.leaderboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.leaderboard-head h3{font-size:clamp(26px,4vw,38px)}
+.leaderboard-head p{margin:4px 0 0;color:var(--mu);font-size:13px}
+.leaderboard-close{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--ln);border-radius:10px;background:var(--s2);color:var(--tx);font-size:23px;cursor:pointer}
+.leaderboard-list{display:grid;gap:8px}
+.leaderboard-item{display:grid;grid-template-columns:48px 54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--s2)}
+.leaderboard-rank{font:700 25px/1 var(--fd);color:var(--mu);text-align:center}
+.leaderboard-item:nth-child(1){border-color:rgba(250,204,21,.55);background:linear-gradient(100deg,rgba(250,204,21,.12),var(--s2))}
+.leaderboard-item:nth-child(1) .leaderboard-rank{color:#facc15}
+.leaderboard-item:nth-child(2) .leaderboard-rank{color:#cbd5e1}
+.leaderboard-item:nth-child(3) .leaderboard-rank{color:#d97706}
+.leaderboard-avatar{width:54px;height:54px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:var(--c,var(--pri));color:#fff;font:700 22px var(--fd)}
+.leaderboard-avatar img{width:100%;height:100%;object-fit:cover}
+.leaderboard-name{display:block;font:700 20px/1.3 var(--fd)}
+.leaderboard-role{display:block;color:var(--mu);font-size:12px}
+.leaderboard-profile{padding:6px 10px;border:1px solid var(--ln);border-radius:8px;color:var(--acc);font-size:13px;white-space:nowrap}
+.leaderboard-empty{padding:28px 16px;text-align:center;color:var(--mu);border:1px dashed var(--ln);border-radius:12px}
+.lb-admin-categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.lb-admin-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--ln);border-radius:11px;margin-bottom:8px;background:var(--s2)}
+.lb-admin-rank{font:700 24px/1 var(--fd);color:var(--acc);text-align:center}
+.lb-admin-row select{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--ln);border-radius:9px;background:var(--s1);color:var(--tx)}
+@media(max-width:700px){.srow{grid-template-columns:48px minmax(0,1fr);gap:10px;padding:16px}.srow .k{font-size:38px}.srow h3{font-size:29px}.srow p,.srow .service-leaderboard-btn{grid-column:2}.srow .service-leaderboard-btn{font-size:16px}.leaderboard-dialog{padding:15px}.leaderboard-item{grid-template-columns:34px 44px minmax(0,1fr);gap:9px;padding:9px}.leaderboard-avatar{width:44px;height:44px}.leaderboard-profile{grid-column:3;justify-self:start}.leaderboard-name{font-size:17px}.lb-admin-row{grid-template-columns:38px minmax(0,1fr)}}
 .srow .k{font-family:var(--fd);font-size:56px;color:var(--pri2);line-height:1}
 .srow h3{font-size:40px}
 .srow p{margin:0;color:var(--mu);font-size:15px}
@@ -870,6 +896,7 @@ const FALLBACK_CFG = {
   stats:[{label:"ادیتور فعال",value:"15"},{label:"پروژه‌ی انجام‌شده",value:"500+"},{label:"سال میانگین تجربه",value:"5"},{label:"رضایت کارفرماها",value:"98٪"}],
   about:{show:true,title:"درباره‌ی انجمن",text:"انجمن ادیتوران جامعه‌ای است برای رشد تدوین، طراحی و تولید محتوا در ایران.",pillars:[{title:"کیفیت",text:"بررسی نمونه‌کار و مهارت پیش از ورود."},{title:"رشد",text:"کارگاه‌ها و بازخورد گروهی."},{title:"پل",text:"پیدا کردن ادیتور مناسب پروژه‌ی شما."}]},
   editors:{show:true,title:"ادیتورهای انجمن",sub:"روی هر ردیف کلیک کنید تا پروفایل ادیتور را ببینید."},
+  leaderboards:{},
   services:{show:true,title:"چه کارهایی انجام می‌دهیم",sub:"از تدوین کلیپ تا پروژه‌ی سینمایی.",items:[{title:"تامنیل",text:"طراحی کاورهای جذاب و حرفه‌ای برای ویدیوها و محتوای شبکه‌های اجتماعی."},{title:"پروفایل معاملاتی",text:"طراحی گرافیکی پروفایل‌های معاملاتی با چیدمانی منظم و متناسب با هویت بصری."},{title:"پوستر تبلیغات",text:"طراحی پوسترهای تبلیغاتی برای معرفی محصولات، خدمات و کمپین‌های برندها."},{title:"طراحی لوگو",text:"خلق نشان اختصاصی و ماندگار برای معرفی هویت بصری کسب‌وکارها."},{title:"تایپوگرافی",text:"طراحی خلاقانه حروف و ترکیب‌بندی نوشته‌ها برای انتقال بهتر پیام."},{title:"موشن گرافیک",text:"ساخت انیمیشن‌های گرافیکی و تیزرهای کوتاه برای معرفی ایده‌ها و برندها."}]},
   process:{show:true,title:"از ایده تا تحویل",sub:"چهار گام ساده.",steps:[{title:"گفتگو",text:"نیاز و بودجه را مشخص می‌کنیم."},{title:"انتخاب ادیتور",text:"بهترین گزینه را پیشنهاد می‌دهیم."},{title:"ساخت",text:"نسخه‌ی اولیه را می‌بینید."},{title:"تحویل",text:"فایل نهایی تحویل می‌شود."}]},
   testimonials:{show:true,title:"نظر کارفرماها",sub:"تجربه‌ی همکاران.",items:[{name:"مهرداد ک.",role:"مدیر برند",text:"کیفیت تحویل از انتظار بالاتر بود."}]},
@@ -1106,6 +1133,9 @@ function editorPayload(b){
 async function load(){
   const d = await api("GET", "/api/state");
   CFG = d.config || clone(FALLBACK_CFG); EDS = d.editors || [];
+  CFG.leaderboards = CFG.leaderboards && typeof CFG.leaderboards === "object" ? CFG.leaderboards : {};
+  const validEditorIds = new Set(EDS.map(editor => editor.id));
+  Object.keys(CFG.leaderboards).forEach(category => { CFG.leaderboards[category] = Array.isArray(CFG.leaderboards[category]) ? CFG.leaderboards[category].filter(id => validEditorIds.has(id)).slice(0,10) : []; });
   // مهاجرت خودکار فهرست خدمات قدیمی به دسته‌بندی جدید، بدون دست‌زدن به تنظیمات سفارشی مدیر
   const previousServices = [
     {title:"تدوین ویدیو",text:"ریلز، شورت، مستند و فیلم بلند."},
@@ -1187,6 +1217,35 @@ function renderList(){
   const host = $("#elist");
   if (host) host.innerHTML = list.length ? list.map(edRow).join("") : `<div class="empty">${esc(T("noEditors"))}</div>`;
 }
+const LEADERBOARD_CATEGORIES = [
+  {id:"thumbnail",title:"تامنیل"},{id:"trading-profile",title:"پروفایل معاملاتی"},{id:"ad-poster",title:"پوستر تبلیغات"},
+  {id:"logo",title:"طراحی لوگو"},{id:"typography",title:"تایپوگرافی"},{id:"motion-graphics",title:"موشن گرافیک"}
+];
+let ACTIVE_LEADERBOARD_CATEGORY = "thumbnail";
+function renderLeaderboardAdmin(category){
+  const panel=$("#panel"); if(!panel)return;
+  const selected=LEADERBOARD_CATEGORIES.find(x=>x.id===category)||LEADERBOARD_CATEGORIES[0];
+  ACTIVE_LEADERBOARD_CATEGORY=selected.id;
+  const ranks=Array.isArray(DRAFT.leaderboards[selected.id])?DRAFT.leaderboards[selected.id]:[];
+  panel.innerHTML = '<div class="card"><h3>مدیریت ادیتوران برتر</h3><p style="color:var(--mu);font-size:13px">برای هر رتبه یک ادیتور انتخاب کن؛ رتبه‌ها از ۱ تا ۱۰ نمایش داده می‌شوند.</p><div class="lb-admin-categories">' +
+    LEADERBOARD_CATEGORIES.map(item=>'<button class="chip '+(item.id===selected.id?"on":"") + '" data-lb-category="' + item.id + '">' + esc(item.title) + '</button>').join("") + '</div><div class="lb-admin-list">' +
+    Array.from({length:10},(_,index)=>{const current=ranks[index]||"";return '<label class="lb-admin-row"><span class="lb-admin-rank">' + fa(index+1) + '</span><select data-lb-rank="' + index + '" aria-label="رتبه ' + (index+1) + '"><option value="">انتخاب ادیتور برای رتبه ' + fa(index+1) + '</option>' +
+      EDS.map(editor=>'<option value="' + esc(editor.id) + '" ' + (editor.id===current?"selected":"") + '>' + esc(editor.name) + ' — ' + esc(editor.role||"بدون عنوان") + '</option>').join("") + '</select></label>';}).join("") +
+    '</div><p style="margin-top:12px;color:var(--mu);font-size:12px">پس از انتخاب رتبه‌ها، «ذخیره تغییرات» را بزن.</p></div>';
+  panel.querySelectorAll("[data-lb-rank]").forEach(select=>select.addEventListener("change",()=>{
+    const index=Number(select.dataset.lbRank),value=select.value;
+    const current=Array.isArray(DRAFT.leaderboards[selected.id])?[...DRAFT.leaderboards[selected.id]]:[];
+    if(value&&current.some((id,i)=>i!==index&&id===value)){toast("هر ادیتور فقط یک رتبه در هر حرفه می‌تواند داشته باشد.");select.value=current[index]||"";return;}
+    current[index]=value;DRAFT.leaderboards[selected.id]=current.slice(0,10);markDirty();
+  }));
+}
+function openLeaderboard(category){
+  const meta=LEADERBOARD_CATEGORIES.find(x=>x.id===category);if(!meta)return;
+  const ids=Array.isArray(CFG.leaderboards?.[category])?CFG.leaderboards[category]:[];
+  const ranked=ids.map(id=>EDS.find(editor=>editor.id===id)).filter(Boolean).slice(0,10);
+  $("#layer").innerHTML = '<div class="leaderboard-modal" id="mdl" data-lb-close><div class="leaderboard-dialog" role="dialog" aria-modal="true"><div class="leaderboard-head"><div><span class="eyebrow">TOP 10 · LEADERBOARD</span><h3>ادیتوران برتر ' + esc(meta.title) + '</h3><p>رتبه‌بندی رسمی انجمن ادیتوران</p></div><button class="leaderboard-close" type="button" data-lb-close>×</button></div>' +
+    (ranked.length ? '<div class="leaderboard-list">' + ranked.map((editor,index)=>'<div class="leaderboard-item"><span class="leaderboard-rank">' + fa(index+1) + '</span><span class="leaderboard-avatar" style="--c:' + esc(editor.color||"#f97316") + '">' + (editor.avatar_url ? '<img src="' + esc(editor.avatar_url) + '" alt="">' : esc(editor.avatar_emoji||ini(editor.name))) + '</span><span><span class="leaderboard-name">' + esc(editor.name) + '</span><span class="leaderboard-role">' + esc(editor.role||"ادیتور انجمن") + '</span></span><a class="leaderboard-profile" href="#/editor/' + encodeURIComponent(editor.id) + '" data-lb-close>مشاهده پروفایل</a></div>').join("") + '</div>' : '<div class="leaderboard-empty">هنوز ادیتوری برای این حرفه رتبه‌بندی نشده است.</div>') + '</div></div>';
+}
 function renderHome(){
   VIEW = "home";
   const c = CFG, h = c.hero;
@@ -1215,7 +1274,7 @@ function renderHome(){
 
   ${c.services.show ? `<section id="services"><div class="wrap">
     <div class="sh"><div><span class="n">۰۳</span><h2>${esc(c.services.title)}</h2></div><p>${esc(c.services.sub)}</p></div>
-    ${c.services.items.map((s, i) => `<div class="srow"><span class="k">${fa(String(i + 1).padStart(2, "0"))}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join("")}
+    ${c.services.items.map((s, i) => { const category = ["thumbnail","trading-profile","ad-poster","logo","typography","motion-graphics"][i]; return `<div class="srow"><span class="k">${fa(String(i + 1).padStart(2, "0"))}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><a class="service-leaderboard-btn" href="#leaderboard-${category}" data-leaderboard="${category}"><i class="bi bi-trophy"></i> مشاهده‌ی ادیتوران برتر در این حرفه</a></div>`; }).join("")}
   </div></section>` : ""}
 
   ${c.process.show ? `<section id="process"><div class="wrap">
@@ -1526,6 +1585,7 @@ function renderAdmin(initialTab="editors"){
       <button class="chip" data-tab="members">درخواست عضویت <span id="membershipCount"></span></button>
       <button class="chip" data-tab="verification">تیک آبی <span id="verificationCount"></span></button>
       <button class="chip" data-tab="reports">گزارش نظرات</button>
+      <button class="chip" data-tab="leaderboard"><i class="bi bi-trophy"></i> مدیریت ادیتوران برتر</button>
       <span style="margin-right:auto"></span>
       <a class="chip" href="#/">${esc(T("viewSiteBtn"))}</a>
       <button class="chip" data-act="logout">${esc(T("logoutBtn"))}</button>
@@ -1560,6 +1620,10 @@ function setTab(name){
         <button class="btn sm dg" data-act="del" data-id="${esc(e.id)}">${esc(T("deleteBtn"))}</button>
       </div>`).join("") || `<div class="empty">${esc(T("noEditorsYet"))}</div>`}</div>
     </div>`;
+  } else if (name === "leaderboard") {
+    if (bar) bar.classList.remove("hide");
+    DRAFT.leaderboards = DRAFT.leaderboards && typeof DRAFT.leaderboards === "object" ? DRAFT.leaderboards : {};
+    renderLeaderboardAdmin(ACTIVE_LEADERBOARD_CATEGORY);
   } else if (name === "members") {
     if (bar) bar.classList.add("hide");
     loadMembershipApplications();
@@ -2107,6 +2171,10 @@ document.addEventListener("click", ev => {
   if (adm) { ev.stopPropagation(); location.hash = "#/admin/edit/" + encodeURIComponent(adm.dataset.adminEdit); return; }
   const role = t.closest("[data-role]");
   if (role) { FILTER.role = role.dataset.role; $$("#chips [data-role]").forEach(b => b.classList.toggle("on", b === role)); renderList(); return; }
+  const lbOpen = t.closest("[data-leaderboard]");
+  if (lbOpen) { ev.preventDefault(); openLeaderboard(lbOpen.dataset.leaderboard); return; }
+  const lbCategory = t.closest("[data-lb-category]");
+  if (lbCategory) { ACTIVE_LEADERBOARD_CATEGORY = lbCategory.dataset.lbCategory; renderLeaderboardAdmin(ACTIVE_LEADERBOARD_CATEGORY); return; }
   const tab = t.closest("[data-tab]");
   if (tab) { location.hash = "#/admin/" + tab.dataset.tab; return; }
   if (t.id === "mdl") return closeModal();
@@ -2295,7 +2363,7 @@ async function runAction(name, btn){
       const r = await api("PUT", "/api/config", DRAFT);
       CFG = r.config; CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
       DRAFT = clone(CFG); DIRTY = false;
-      applyTheme(); markState(); toast(T("toastSaved")); return;
+      applyTheme(); markState(); if (activeTab() === "leaderboard") setTab("leaderboard"); toast(T("toastSaved")); return;
     }
     if (name === "reset") {
       if (!confirm(T("resetConfirm"))) return;
@@ -2399,7 +2467,7 @@ async function route(){
     if (ROLE !== "admin") { renderLogin(); return; }
     const editMatch = h.match(/^#\/admin\/edit\/(.+)$/);
     if (editMatch) { openEditor(decodeURIComponent(editMatch[1])); return; }
-    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|verification|reports)$/);
+    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|verification|reports|leaderboard)$/);
     const tabName = tabMatch ? tabMatch[1] : "editors";
     if (VIEW !== "admin") renderAdmin(tabName); else setTab(tabName);
     return;
