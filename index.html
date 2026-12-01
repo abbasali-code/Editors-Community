@@ -1243,7 +1243,7 @@ function employerRow(e,i){
   return '<article class="erow employer-row" data-go="#/employer/'+encodeURIComponent(e.id)+'" tabindex="0" role="link" aria-label="'+esc(e.display_name)+'"><span class="ix">'+fa(i+1)+'</span><span class="av">'+esc(initials)+'</span><span class="nm"><b>'+esc(e.display_name)+'</b><i>کارفرما · '+esc(e.city||"")+'</i><small>راه ارتباطی: '+(e.contact_platform==="eitaa"?"ایتا":"روبیکا")+'</small></span><span class="tg"><em>کارفرما</em></span><span></span><span class="go">←</span></article>';
 }
 async function loadEmployers(){
-  try{const {data,error}=await sb.from("employers").select("id,display_name,first_name,last_name,city,contact_platform,contact_id,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;EMPLOYERS=data||[];if(VIEW==="home"&&$("#directoryType")?.value==="employers")renderEmployers();}
+  try{const {data,error}=await sb.from("employers").select("id,display_name,city,contact_platform,contact_id,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;EMPLOYERS=data||[];if(VIEW==="home"&&$("#directoryType")?.value==="employers")renderEmployers();}
   catch(error){console.warn("Employers could not be loaded:",error);}
 }
 function renderEmployers(){
@@ -1254,7 +1254,7 @@ function renderEmployer(id){
   VIEW="employer";const e=EMPLOYERS.find(x=>x.id===id);
   if(!e){app().innerHTML='<div class="wrap"><a class="back" href="#/#editors">بازگشت به فهرست</a><div class="card" style="margin-top:20px"><h3>پروفایل کارفرما پیدا نشد</h3></div></div>';return;}
   const platform=e.contact_platform==="eitaa"?"ایتا":"روبیکا",base=e.contact_platform==="eitaa"?"https://eitaa.com/":"https://rubika.ir/",url=base+encodeURIComponent(String(e.contact_id||"").replace(/^@/,""));
-  app().innerHTML='<div class="wrap"><a class="back" href="#/#editors">← بازگشت به فهرست</a><div class="ph employer-profile"><div class="big">♙</div><div class="inf"><span class="eyebrow">پروفایل کارفرما</span><h1>'+esc(e.display_name)+'</h1><div class="role">'+esc((e.first_name+" "+e.last_name).trim())+'</div><p class="short">'+esc(e.city||"")+'</p></div></div><div class="blk"><h3>اطلاعات تماس</h3><div class="kv"><div><span>نام نمایشی</span><span>'+esc(e.display_name)+'</span></div><div><span>شهر</span><span>'+esc(e.city||"—")+'</span></div><div><span>پیام‌رسان</span><span>'+platform+'</span></div><div><span>آیدی</span><span>@'+esc(e.contact_id)+'</span></div></div><a class="btn full" style="margin-top:18px" href="'+esc(url)+'" target="_blank" rel="noopener">ارتباط با کارفرما در '+platform+'</a></div></div>';
+  app().innerHTML='<div class="wrap"><a class="back" href="#/#editors">← بازگشت به فهرست</a><div class="ph employer-profile"><div class="big">♙</div><div class="inf"><span class="eyebrow">پروفایل کارفرما</span><h1>'+esc(e.display_name)+'</h1><div class="role">کارفرما</div><p class="short">'+esc(e.city||"")+'</p></div></div><div class="blk"><h3>اطلاعات تماس</h3><div class="kv"><div><span>نام نمایشی</span><span>'+esc(e.display_name)+'</span></div><div><span>شهر</span><span>'+esc(e.city||"—")+'</span></div><div><span>پیام‌رسان</span><span>'+platform+'</span></div><div><span>آیدی</span><span>@'+esc(e.contact_id)+'</span></div></div><a class="btn full" style="margin-top:18px" href="'+esc(url)+'" target="_blank" rel="noopener">ارتباط با کارفرما در '+platform+'</a></div></div>';
 }
 function renderList(){
   const q = FILTER.q.trim().toLowerCase();
