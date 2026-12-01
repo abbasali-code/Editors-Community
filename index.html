@@ -1289,6 +1289,70 @@ function renderEmployer(id){
   const platform=e.contact_platform==="eitaa"?"ایتا":"روبیکا",base=e.contact_platform==="eitaa"?"https://eitaa.com/":"https://rubika.ir/",url=base+encodeURIComponent(String(e.contact_id||"").replace(/^@/,""));
   app().innerHTML='<div class="wrap"><a class="back" href="#/#editors">← بازگشت به فهرست</a><div class="ph employer-profile"><div class="big">♙</div><div class="inf"><span class="eyebrow">پروفایل کارفرما</span><h1>'+esc(e.display_name)+'</h1><div class="role">کارفرما</div><p class="short">'+esc(e.city||"")+'</p></div></div><div class="blk"><h3>اطلاعات تماس</h3><div class="kv"><div><span>نام نمایشی</span><span>'+esc(e.display_name)+'</span></div><div><span>شهر</span><span>'+esc(e.city||"—")+'</span></div><div><span>پیام‌رسان</span><span>'+platform+'</span></div><div><span>آیدی</span><span>@'+esc(e.contact_id)+'</span></div></div><a class="btn full" style="margin-top:18px" href="'+esc(url)+'" target="_blank" rel="noopener">ارتباط با کارفرما در '+platform+'</a></div></div>';
 }
+
+function employerRequestCard(request){
+  const employer=Array.isArray(request.employers)?request.employers[0]:request.employers;
+  const profession=PROFESSIONS.find(item=>item.id===request.profession_id)?.label||"حرفه نامشخص";
+  const price=Number(request.price_amount||0).toLocaleString("fa-IR")+" تومان";
+  const deadline=new Date(request.deadline).toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"});
+  return '<article class="employer-request-card"><div class="employer-request-top"><span class="employer-request-profession">'+esc(profession)+'</span><time>'+esc(new Date(request.created_at).toLocaleDateString("fa-IR"))+'</time></div><h3>'+esc(request.title)+'</h3><p class="employer-request-description">'+esc(request.description)+'</p><div class="employer-request-meta"><span><small>بودجه پیشنهادی</small><b>'+esc(price)+'</b></span><span><small>مهلت انجام</small><b>'+esc(deadline)+'</b></span></div><div class="employer-request-footer"><span>ثبت‌کننده: <b>'+esc(employer?.display_name||"کارفرما")+'</b></span><span>'+esc(employer?.city||"")+'</span></div></article>';
+}
+async function loadEmployerRequests(){
+  const host=$("#employerRequestsBoard");if(!host)return;
+  host.innerHTML='<div class="empty">در حال دریافت درخواست‌ها...</div>';
+  try{
+    const {data,error}=await sb.from("employer_requests").select("id,title,description,price_amount,deadline,profession_id,created_at,employer_id,employers(display_name,city)").eq("status","published").order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;
+    host.innerHTML=data?.length?data.map(employerRequestCard).join(""):'<div class="empty">هنوز درخواستی در تابلو اعلانات ثبت نشده است.</div>';
+  }catch(error){host.innerHTML='<div class="empty">دریافت تابلو اعلانات ناموفق بود: '+esc(error.message)+'</div>';}
+}
+function renderEmployerLogin(){
+  VIEW="employer-login";
+  app().innerHTML='<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card"><span class="eyebrow">حساب کارفرما</span><h1>ورود کارفرما</h1><p class="muted">فقط کارفرماهایی که عضویتشان توسط مدیر تأیید شده باشد می‌توانند وارد پنل شوند.</p><form id="employerLoginForm" class="verification-form"><div class="field full"><label for="employerLoginEmail">ایمیل</label><input id="employerLoginEmail" type="email" autocomplete="username" required></div><div class="field full"><label for="employerLoginPassword">رمز عبور</label><input id="employerLoginPassword" type="password" autocomplete="current-password" required></div><div class="field full"><button class="btn full" type="submit" id="employerLoginSubmit">ورود به پنل</button><div class="err" id="employerLoginError"></div></div></form><p class="muted">هنوز عضو نیستی؟ <a href="#/join">درخواست عضویت کارفرما</a></p></div></div>';
+  $("#employerLoginForm").addEventListener("submit",async ev=>{
+    ev.preventDefault();const button=$("#employerLoginSubmit"),errorBox=$("#employerLoginError");button.disabled=true;button.textContent="در حال ورود...";errorBox.textContent="";
+    try{
+      await api("POST","/api/employer-login",{email:$("#employerLoginEmail").value,password:$("#employerLoginPassword").value});
+      await checkSession();
+      if(ROLE!=="employer"||!MY_ID)throw new Error("حساب کارفرما هنوز تأیید نشده است.");
+      renderNav();renderEmployerDashboard();
+    }catch(error){errorBox.textContent=error.message||"ورود ناموفق بود.";}
+    finally{button.disabled=false;button.textContent="ورود به پنل";}
+  });
+}
+async function renderEmployerDashboard(){
+  if(ROLE!=="employer"||!MY_ID){location.hash="#/employer-panel";return;}
+  VIEW="employer-dashboard";
+  app().innerHTML='<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card"><span class="eyebrow">پنل اختصاصی کارفرما</span><h1>سلام '+esc(MY_EMPLOYER_NAME||"کارفرما")+' 👋</h1><p class="muted">از این بخش می‌توانی درخواست پروژه ثبت کنی تا در تابلو اعلانات نمایش داده شود.</p><form id="employerRequestForm" class="verification-form"><div class="field full"><label for="er_title">عنوان درخواست</label><input id="er_title" maxlength="120" minlength="5" required placeholder="مثلاً طراحی لوگو برای برند"></div><div class="field full"><label for="er_description">توضیحات تکمیلی درخواست</label><textarea id="er_description" rows="5" maxlength="4000" minlength="20" required placeholder="جزئیات پروژه و موارد موردنیاز را توضیح بده..."></textarea></div><div class="field"><label for="er_price">قیمت پیشنهادی (تومان)</label><input id="er_price" type="number" min="1" step="1" required placeholder="مثلاً ۵۰۰۰۰۰"></div><div class="field"><label for="er_deadline">مهلت انجام درخواست</label><input id="er_deadline" type="datetime-local" required></div><div class="field full"><label for="er_profession">حرفه موردنیاز</label><select id="er_profession" required><option value="">انتخاب حرفه</option>'+PROFESSIONS.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join("")+'</select></div><div class="field full"><button class="btn full" id="er_submit" type="submit">ثبت درخواست در تابلو اعلانات</button><div class="err" id="er_error"></div></div></form></div><div class="card" style="margin-top:18px"><h2>درخواست‌های ثبت‌شده من</h2><div id="myEmployerRequests" class="employer-board-grid"><div class="empty">در حال دریافت...</div></div></div></div>';
+  const form=$("#employerRequestForm");
+  form.addEventListener("submit",async ev=>{
+    ev.preventDefault();const button=$("#er_submit"),errorBox=$("#er_error");button.disabled=true;button.textContent="در حال ثبت...";errorBox.textContent="";
+    try{
+      if(ROLE!=="employer"||!MY_ID)throw new Error("برای ثبت درخواست باید با حساب کارفرمای تأییدشده وارد شوی.");
+      const title=$("#er_title").value.trim(),description=$("#er_description").value.trim(),price=Number($("#er_price").value),deadlineRaw=$("#er_deadline").value,profession=$("#er_profession").value;
+      const deadline=new Date(deadlineRaw);
+      if(title.length<5||description.length<20)throw new Error("عنوان حداقل ۵ و توضیحات حداقل ۲۰ نویسه باشد.");
+      if(!Number.isFinite(price)||price<=0||!Number.isInteger(price))throw new Error("قیمت باید یک عدد صحیح بزرگ‌تر از صفر باشد.");
+      if(!deadlineRaw||Number.isNaN(deadline.getTime())||deadline.getTime()<=Date.now())throw new Error("مهلت انجام باید در آینده باشد.");
+      if(!PROFESSIONS.some(item=>item.id===profession))throw new Error("یک حرفه معتبر انتخاب کن.");
+      const {error}=await sb.from("employer_requests").insert({employer_id:MY_ID,title,description,price_amount:price,deadline:deadline.toISOString(),profession_id:profession,status:"published"});
+      if(error)throw error;
+      form.reset();toast("درخواست در تابلو اعلانات منتشر شد.");await loadMyEmployerRequests();
+      if($("#employerRequestsBoard"))loadEmployerRequests();
+    }catch(error){errorBox.textContent=error.message||"ثبت درخواست ناموفق بود.";}
+    finally{button.disabled=false;button.textContent="ثبت درخواست در تابلو اعلانات";}
+  });
+  await loadMyEmployerRequests();
+}
+async function loadMyEmployerRequests(){
+  const host=$("#myEmployerRequests");if(!host||ROLE!=="employer"||!MY_ID)return;
+  try{
+    const {data,error}=await sb.from("employer_requests").select("id,title,description,price_amount,deadline,profession_id,created_at,employer_id,employers(display_name,city)").eq("employer_id",MY_ID).order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;
+    host.innerHTML=data?.length?data.map(employerRequestCard).join(""):'<div class="empty">هنوز درخواستی ثبت نکرده‌ای.</div>';
+  }catch(error){host.innerHTML='<div class="empty">دریافت درخواست‌ها ناموفق بود: '+esc(error.message)+'</div>';}
+}
+
 function renderList(){
   const q = FILTER.q.trim().toLowerCase();
   const selectedProfession=PROFESSIONS.find(item=>item.label===FILTER.profession);
