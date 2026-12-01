@@ -1987,9 +1987,9 @@ function renderMembershipForm(){
   </div></div>`;
   let selectedEmoji = "";
   let membershipType = "editor";
-  $(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",()=>{
+  $$(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",()=>{
     membershipType=button.dataset.memberType;
-    $(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item===button));
+    $$(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item===button));
     $("#editorMembershipFields").classList.toggle("hide",membershipType!=="editor");
     $("#editorMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="editor");
     $("#employerMembershipFields").classList.toggle("hide",membershipType!=="employer");
