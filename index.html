@@ -932,7 +932,7 @@ const FALLBACK_ED = FALLBACK_NAMES.map((name,i)=>({
 /* ==================================================
    وضعیت و ثابت‌ها
    ================================================== */
-let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, OFFLINE = false;
+let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, MY_EMPLOYER_NAME = "", OFFLINE = false;
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
 let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#f97316";
@@ -1048,17 +1048,22 @@ async function api(method, url, body){
     if (edRes.error) dbError(edRes.error);
     return {config:cfgRes.data?.data || clone(FALLBACK_CFG), editors:(edRes.data || []).map(dbEditor)};
   }
-  if (method === "POST" && (url === "/api/login" || url === "/api/editor-login")) {
+  if (method === "POST" && (url === "/api/login" || url === "/api/editor-login" || url === "/api/employer-login")) {
     const {data, error} = await sb.auth.signInWithPassword({email:String(body.email || "").trim().toLowerCase(), password:String(body.password || "")});
     if (error || !data.user) throw new Error(error?.message || T("wrongPass"));
     const {data:profile, error:profileError} = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-    if (profileError || !profile || (url === "/api/login" ? profile.role !== "admin" : profile.role !== "editor")) {
+    const expectedRole = url === "/api/login" ? "admin" : url === "/api/editor-login" ? "editor" : "employer";
+    if (profileError || !profile || profile.role !== expectedRole) {
       await sb.auth.signOut();
-      throw new Error("این حساب اجازه‌ی ورود به این بخش را ندارد.");
+      throw new Error(expectedRole === "employer" ? "حساب کارفرما هنوز توسط مدیر تأیید نشده است یا اجازه ورود ندارد." : "این حساب اجازه‌ی ورود به این بخش را ندارد.");
     }
     if (profile.role === "editor") {
       const {data:editor, error:editorError} = await sb.from("editors").select("id").eq("id", data.user.id).maybeSingle();
       if (editorError || !editor) { await sb.auth.signOut(); throw new Error("پروفایل ادیتور پیدا نشد."); }
+    }
+    if (profile.role === "employer") {
+      const {data:employer, error:employerError} = await sb.from("employers").select("id").eq("id", data.user.id).maybeSingle();
+      if (employerError || !employer) { await sb.auth.signOut(); throw new Error("پروفایل کارفرمای تأییدشده پیدا نشد."); }
     }
     return {ok:true};
   }
@@ -1070,7 +1075,14 @@ async function api(method, url, body){
     if (error || !user) throw new Error("دسترسی مجاز نیست");
     const {data:profile, error:profileError} = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
     if (profileError) throw profileError;
-    if (profile) return {ok:true, role:profile.role, id:user.id};
+    if (profile) {
+      if(profile.role==="employer"){
+        const {data:employer,error:employerError}=await sb.from("employers").select("id").eq("id",user.id).maybeSingle();
+        if(employerError)throw employerError;
+        if(!employer){await sb.auth.signOut();throw new Error("حساب کارفرما هنوز توسط مدیر تأیید نشده است.");}
+      }
+      return {ok:true, role:profile.role, id:user.id};
+    }
 
     let {data:community,error:communityError}=await sb.from("community_users").select("id").eq("id",user.id).maybeSingle();
     if(communityError)throw communityError;
@@ -1185,8 +1197,14 @@ async function load(){
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
 }
 async function checkSession(){
+  MY_EMPLOYER_NAME = "";
   try { const me = await api("GET", "/api/me"); ROLE = me.role; MY_ID = me.id || null; }
   catch (e) { ROLE = null; MY_ID = null; }
+  if(ROLE==="employer"&&MY_ID){
+    const {data:employer,error}=await sb.from("employers").select("display_name").eq("id",MY_ID).maybeSingle();
+    if(error||!employer){ROLE=null;MY_ID=null;await sb.auth.signOut().catch(()=>{});}
+    else MY_EMPLOYER_NAME=employer.display_name||"پنل کارفرما";
+  }
   if(ROLE==="editor"&&MY_ID){startEditorNotificationRealtime(MY_ID);if("Notification" in window&&Notification.permission==="granted")syncEditorPushSubscription().catch(error=>console.warn("Web Push registration:",error));}
   else if(editorNotificationChannel){sb.removeChannel(editorNotificationChannel);editorNotificationChannel=null;}
 }
