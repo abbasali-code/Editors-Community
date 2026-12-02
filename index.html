@@ -856,6 +856,23 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 .nav-admin-pill{border-color:#f59e0b;background:linear-gradient(110deg,#f59e0b22,var(--s1))}
 .nav-admin-pill .nav-user-name{font-size:clamp(14px,1.7vw,20px)}
 
+/* Multi-account switcher */
+.nav-user-slot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(44%,390px);z-index:70}
+.nav-user-pill{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;padding:7px 14px 7px 9px;border:1px solid var(--ln);border-radius:999px;background:var(--s1);color:var(--tx);box-shadow:0 5px 18px #0002;cursor:pointer;transition:border-color .2s,background .2s}
+.nav-user-pill:hover,.nav-user-pill[aria-expanded="true"]{border-color:var(--pri2);background:var(--s2)}
+.nav-user-chevron{font-size:13px;color:var(--mu);transition:transform .2s}.nav-user-pill[aria-expanded="true"] .nav-user-chevron{transform:rotate(180deg)}
+.nav-user-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font:700 20px/1 var(--fd)}.nav-user-avatar img{width:100%;height:100%;object-fit:cover}
+.nav-user-name{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx);font:700 19px/1.3 var(--fd)}
+.nav-admin-pill{border-color:#f59e0b;background:linear-gradient(110deg,#f59e0b22,var(--s1))}.nav-admin-avatar{background:#b91c1c!important;color:#ffca62!important;border:2px solid #f59e0b}.nav-admin-avatar i{font-size:24px}
+.account-switcher-menu{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);width:min(360px,90vw);max-height:min(70vh,460px);overflow:auto;padding:12px;border:1px solid var(--ln);border-radius:18px;background:var(--s1);box-shadow:0 18px 55px #0008;z-index:10000}
+.account-switcher-heading{padding:5px 8px 12px;color:var(--mu);font:600 14px/1.5 var(--fd);border-bottom:1px solid var(--ln);margin-bottom:8px}
+.account-switcher-item{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--tx);text-align:right;cursor:pointer}.account-switcher-item:hover{background:var(--s2)}.account-switcher-item.active{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,transparent)}
+.account-switcher-avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font:700 18px var(--fd)}.account-switcher-avatar img{width:100%;height:100%;object-fit:cover}.account-switcher-avatar.is-admin{background:#b91c1c;color:#ffca62;border:2px solid #f59e0b}.account-switcher-avatar.is-admin i{font-size:22px}
+.account-switcher-copy{min-width:0;display:grid;gap:2px;flex:1}.account-switcher-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 16px var(--fd)}.account-switcher-copy small{color:var(--mu);font:500 12px var(--fb)}.account-switcher-check{color:var(--pri2);font-size:18px}.account-switcher-arrow{color:var(--mu);font-size:22px}
+.account-switcher-empty,.account-switcher-loading{padding:14px 8px;color:var(--mu);font-size:13px}.account-switcher-foot{padding:10px 8px 2px;margin-top:7px;border-top:1px solid var(--ln);color:var(--mu);font-size:11px}
+.account-google-mark{font:700 25px Arial,sans-serif;color:#4285f4}
+@media(max-width:700px){.nav-user-slot{max-width:42%}.nav-user-pill{gap:5px;padding:5px 7px}.nav-user-name{display:none}.nav-user-avatar{width:39px;height:39px;flex-basis:39px;font-size:17px}.nav-user-chevron{font-size:11px}.account-switcher-menu{width:min(320px,92vw)}.brand{font-size:17px}.brand .mk{width:38px;height:38px}.menu-toggle{width:40px;height:40px}}
+@media(max-width:390px){.nav-user-slot{max-width:39%}.nav-user-avatar{width:35px;height:35px;flex-basis:35px}.brand{gap:7px;font-size:15px}}
 /* Centered signed-in user identity in the navigation header */
 .top .wrap{min-height:68px}
 .nav-user-slot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(42%,360px);z-index:2}
@@ -1304,20 +1321,26 @@ function applyTheme(){
   document.title = CFG.brand + " | " + CFG.brandSub;
   renderNav();
 }
+function accountRoleTitle(slot){return slot==="admin"?"مدیریت سایت":slot==="editor"?"ادیتور":slot==="employer"?"کارفرما":"حساب انجمن";}
+function accountAvatarMarkup(account){if(account.avatar_url)return '<img src="'+esc(account.avatar_url)+'" alt="" referrerpolicy="no-referrer">';if(account.avatar_emoji)return esc(account.avatar_emoji);if(account.slot==="admin")return '<i class="bi bi-sliders" aria-hidden="true"></i>';if(account.slot==="employer")return '<i class="bi bi-briefcase-fill" aria-hidden="true"></i>';if(account.slot==="community")return '<span class="account-google-mark">G</span>';return esc(ini(account.name));}
+async function toggleAccountSwitcher(){
+  const host=$("#navUserSlot");if(!host)return;
+  const current=$("#accountSwitcherMenu");if(current){current.remove();const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","false");return;}
+  const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","true");
+  const menu=document.createElement("div");menu.id="accountSwitcherMenu";menu.className="account-switcher-menu";menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div><div class="account-switcher-loading">در حال بررسی حساب‌ها...</div>';host.appendChild(menu);
+  const accounts=[];for(const slot of ["admin","editor","employer","community"]){try{const account=await inspectAuthSlot(slot);if(account)accounts.push(account);}catch(error){console.warn("Account slot check:",slot,error);}}
+  if(!menu.isConnected)return;
+  menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div>'+(accounts.length?accounts.map(account=>{const active=account.slot===ACTIVE_AUTH_ROLE;return '<button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-switch-role="'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(account.name)+'</b><small>'+accountRoleTitle(account.slot)+(active?" · در حال استفاده":"")+'</small></span>'+(active?'<i class="bi bi-check-circle-fill account-switcher-check" aria-label="حساب فعال"></i>':'<i class="bi bi-arrow-left-short account-switcher-arrow" aria-hidden="true"></i>')+'</button>';}).join(""):'<p class="account-switcher-empty">حساب دیگری روی این دستگاه وارد نشده است.</p>')+'<div class="account-switcher-foot">برای افزودن حساب، از صفحه ورود همان نقش استفاده کن.</div>';
+}
 function renderNavUser(){
   const host=$("#navUserSlot");if(!host)return;
   if(!ROLE){host.innerHTML="";host.classList.remove("has-user");return;}
-  const href=ROLE==="editor"?'#/editor/'+encodeURIComponent(MY_ID):ROLE==="employer"?'#/employer-panel':ROLE==="admin"?'#/admin':'#/account';
-  if(ROLE==="admin"){
-    host.innerHTML='<a class="nav-user-pill nav-admin-pill" href="#/admin" aria-label="پروفایل مدیریت سایت"><span class="nav-user-avatar nav-admin-avatar"><i class="bi bi-sliders" aria-hidden="true"></i></span><span class="nav-user-name">پروفایل مدیریت سایت</span></a>';
-    host.classList.add("has-user");return;
-  }
   let profile=MY_NAV_PROFILE||{};
-  if(ROLE==="editor"){const editor=EDS.find(item=>item.id===MY_ID);if(editor)profile={...profile,name:editor.name||profile.name,avatar_url:editor.avatar_url||"",avatar_emoji:editor.avatar_emoji||"",gender:editor.gender||""};}
+  if(ROLE==="editor"){const editor=EDS.find(item=>item.id===MY_ID);if(editor)profile={...profile,name:editor.name||profile.name,avatar_url:editor.avatar_url||"",avatar_emoji:editor.avatar_emoji||""};}
   if(ROLE==="employer"){const employer=EMPLOYERS.find(item=>item.id===MY_ID);profile={...profile,name:MY_EMPLOYER_NAME||employer?.display_name||profile.name,avatar_url:employer?.avatar_url||profile.avatar_url||""};}
-  const name=profile.name||(ROLE==="community_user"?"کاربر انجمن":ROLE==="employer"?"کارفرما":"ادیتور");
-  const avatar=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" referrerpolicy="no-referrer">':profile.avatar_emoji?esc(profile.avatar_emoji):esc(ini(name));
-  host.innerHTML='<a class="nav-user-pill" href="'+href+'" aria-label="پروفایل '+esc(name)+'"><span class="nav-user-avatar">'+avatar+'</span><span class="nav-user-name">'+esc(name)+'</span></a>';
+  const name=ROLE==="admin"?"پروفایل مدیریت سایت":profile.name||(ROLE==="community_user"?"کاربر انجمن":ROLE==="employer"?"کارفرما":"ادیتور");
+  const avatar=ROLE==="admin"?'<i class="bi bi-sliders" aria-hidden="true"></i>':profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" referrerpolicy="no-referrer">':profile.avatar_emoji?esc(profile.avatar_emoji):ROLE==="employer"?'<i class="bi bi-briefcase-fill" aria-hidden="true"></i>':ROLE==="community_user"?'<span class="account-google-mark">G</span>':esc(ini(name));
+  host.innerHTML='<button type="button" class="nav-user-pill '+(ROLE==="admin"?"nav-admin-pill":"")+'" data-account-switcher-toggle aria-label="انتخاب پروفایل؛ حساب‌های چندگانه" aria-haspopup="true" aria-expanded="false"><span class="nav-user-avatar '+(ROLE==="admin"?"nav-admin-avatar":"")+'">'+avatar+'</span><span class="nav-user-name">'+esc(name)+'</span><i class="bi bi-chevron-down nav-user-chevron" aria-hidden="true"></i></button>';
   host.classList.add("has-user");
 }
 function renderNav(){
@@ -2498,13 +2521,18 @@ document.addEventListener("click", ev => {
   const tab = t.closest("[data-tab]");
   if (tab) { location.hash = "#/admin/" + tab.dataset.tab; return; }
   if (t.id === "mdl" || t.closest("button[data-lb-close],a[data-lb-close]")) return closeModal();
+  const accountToggle=t.closest("[data-account-switcher-toggle]");
+  if(accountToggle){ev.preventDefault();ev.stopPropagation();toggleAccountSwitcher().catch(error=>toast("فهرست حساب‌ها بارگذاری نشد: "+error.message));return;}
+  const accountSwitch=t.closest("[data-account-switch-role]");
+  if(accountSwitch){ev.preventDefault();ev.stopPropagation();const nextRole=accountSwitch.dataset.accountSwitchRole;if(nextRole!==ACTIVE_AUTH_ROLE)setActiveAuthRole(nextRole,true);return;}
+  if(!t.closest("#navUserSlot")&&$("#accountSwitcherMenu")){$("#accountSwitcherMenu").remove();const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","false");}
   const act = t.closest("[data-act]");
   if (act) { ev.preventDefault(); return runAction(act.dataset.act, act); }
   const go = t.closest("[data-go]");
   if (go) { location.hash = go.dataset.go; return; }
 });
 document.addEventListener("keydown", ev => {
-  if (ev.key === "Escape") { closeModal(); setMenuOpen(false); }
+  if (ev.key === "Escape") { closeModal(); setMenuOpen(false); $("#accountSwitcherMenu")?.remove(); $("[data-account-switcher-toggle]")?.setAttribute("aria-expanded","false"); }
   if (ev.key === "Enter" && ev.target.id === "pw") runAction("login");
   if (ev.key === "Enter" && ev.target.id === "edpass") runAction("editorLogin", document.querySelector('[data-act="editorLogin"]'));
   if (ev.key === "Enter" && ev.target.classList && ev.target.classList.contains("erow")) location.hash = ev.target.dataset.go;
