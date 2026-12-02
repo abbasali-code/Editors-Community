@@ -2208,17 +2208,31 @@ function renderMembershipForm(){
   </div></div>`;
   let selectedEmoji = "";
   let membershipType = "editor";
+  const membershipTypeSwitch=$(".membership-type-switch");
   const setMembershipType=type=>{
     membershipType=type==="employer"?"employer":"editor";
-    $("#membershipForm").dataset.memberType=membershipType;
-    $$(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item.dataset.memberType===membershipType));
-    $("#editorMembershipFields").classList.toggle("hide",membershipType!=="editor");
-    $("#editorMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="editor");
-    $("#employerMembershipFields").classList.toggle("hide",membershipType!=="employer");
-    $("#employerMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="employer");
+    const form=$("#membershipForm");
+    const editorFields=$("#editorMembershipFields");
+    const employerFields=$("#employerMembershipFields");
+    const editorButton=membershipTypeSwitch.querySelector('[data-member-type="editor"]');
+    const employerButton=membershipTypeSwitch.querySelector('[data-member-type="employer"]');
+    form.dataset.memberType=membershipType;
+    editorButton.classList.toggle("on",membershipType==="editor");
+    employerButton.classList.toggle("on",membershipType==="employer");
+    editorButton.setAttribute("aria-pressed",String(membershipType==="editor"));
+    employerButton.setAttribute("aria-pressed",String(membershipType==="employer"));
+    editorFields.classList.toggle("hide",membershipType!=="editor");
+    editorFields.querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="editor");
+    employerFields.classList.toggle("hide",membershipType!=="employer");
+    employerFields.querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="employer");
     $("#m_submit").textContent=membershipType==="employer"?"ثبت درخواست کارفرما":"ثبت درخواست عضویت";
   };
-  $$(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",ev=>{ev.preventDefault();setMembershipType(button.dataset.memberType);}));
+  membershipTypeSwitch.addEventListener("click",ev=>{
+    const button=ev.target.closest("[data-member-type]");
+    if(!button||!membershipTypeSwitch.contains(button))return;
+    ev.preventDefault();
+    setMembershipType(button.dataset.memberType);
+  });
   setMembershipType("editor");
   let portfolioItemCount = 0;
   const portfolioHost = $("#m_portfolio_items");
