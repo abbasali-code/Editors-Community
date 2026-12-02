@@ -1580,7 +1580,7 @@ async function uploadEditorAvatar(input){
     if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("فقط JPG، PNG و WEBP مجاز است.");
     if(file.size>5*1024*1024)throw new Error("حجم تصویر باید کمتر از ۵ مگابایت باشد.");
     const path=MY_ID+"/avatar/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
-    const {error}=await sb.storage.from("portfolio-files").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;
+    const {error}=await signupClient.storage.from("portfolio-files").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;
     const {data}=sb.storage.from("portfolio-files").getPublicUrl(path);
     const {error:updateError}=await sb.from("editors").update({avatar_url:data.publicUrl,avatar_emoji:""}).eq("id",MY_ID);if(updateError)throw updateError;
     const editor=EDS.find(x=>x.id===MY_ID);if(editor){editor.avatar_url=data.publicUrl;editor.avatar_emoji="";}
@@ -2247,13 +2247,13 @@ function renderMembershipForm(){
         const age=Number($("#emp_age").value),phone=$("#emp_phone").value.trim(),platform=$("#emp_platform").value,contactId=$("#emp_contact").value.trim().replace(/^@/,""),city=$("#emp_city").value.trim(),gender=$("#emp_gender").value;
         if(password.length<7)throw new Error("رمز عبور باید حداقل ۷ کاراکتر باشد.");
         if(!displayName||!firstName||!lastName||!phone||!contactId||!city||!Number.isInteger(age)||age<10||age>100)throw new Error("همه اطلاعات کارفرما را کامل و درست وارد کن.");
-        const {data:authData,error:authError}=await sb.auth.signUp({email,password,options:{data:{membership_pending:true,member_type:"employer",display_name:displayName}}});
+        const signupClient=authClients.employer;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب کارفرما وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,member_type:"employer",display_name:displayName}}});
         if(authError)throw authError;if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد.");if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
-        authUserId=authData.user.id;if(authData.session)await sb.auth.signOut();
-        const {error}=await sb.from("membership_applications").insert({member_type:"employer",employer_display_name:displayName,first_name:firstName,last_name:lastName,full_name:firstName+" "+lastName,gender,age,phone,contact_platform:platform,contact_id:contactId,city,email,auth_user_id:authUserId,status:"pending",admin_note:"",username:displayName});
+        authUserId=authData.user.id;if(authData.session)await signupClient.auth.signOut({scope:"local"});
+        const {error}=await signupClient.from("membership_applications").insert({member_type:"employer",employer_display_name:displayName,first_name:firstName,last_name:lastName,full_name:firstName+" "+lastName,gender,age,phone,contact_platform:platform,contact_id:contactId,city,email,auth_user_id:authUserId,status:"pending",admin_note:"",username:displayName});
         if(error)throw error;
         $("#membershipForm").reset();result.innerHTML='<div class="verification-result"><b>درخواست کارفرمایی با موفقیت ثبت شد.</b><p class="muted">پس از بررسی مدیر، حساب و پروفایل عمومی‌ات فعال می‌شود.</p></div>';
-      }catch(error){if(authUserId)await sb.auth.signOut().catch(()=>{});err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود.";}finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
+      }catch(error){if(authUserId)await authClients.employer.auth.signOut({scope:"local"}).catch(()=>{});err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود."; }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
       return;
     }
     const avatarFile=$("#m_avatar").files[0];
@@ -2274,19 +2274,19 @@ function renderMembershipForm(){
     try{
       const username=$("#m_username").value.trim();
       if(!/^[A-Za-z0-9_\u0600-\u06FF]{3,32}$/.test(username))throw new Error("نام کاربری باید ۳ تا ۳۲ کاراکتر و فقط شامل حروف، عدد یا زیرخط باشد.");
-      const {data:authData,error:authError}=await sb.auth.signUp({email,password,options:{data:{membership_pending:true,username}}});
+      const signupClient=authClients.editor;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب ادیتور وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,username}}});
       if(authError)throw authError;
       if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد؛ دوباره تلاش کن.");
       if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
       createdUserId=authData.user.id;
-      if(authData.session)await sb.auth.signOut();
+      if(authData.session)await signupClient.auth.signOut({scope:"local"});
       const uploadPublic=async(file,kind)=>{
         if(!file)return "";
         const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
         const path="applications/"+createdUserId+"/"+kind+"/"+crypto.randomUUID()+"-"+safeName;
         const {error}=await sb.storage.from("portfolio-files").upload(path,file,{contentType:file.type,upsert:false});
         if(error)throw error;
-        return sb.storage.from("portfolio-files").getPublicUrl(path).data.publicUrl;
+        return signupClient.storage.from("portfolio-files").getPublicUrl(path).data.publicUrl;
       };
       const avatarUrl=await uploadPublic(avatarFile,"avatar");
       const portfolioItems=[];
@@ -2299,12 +2299,12 @@ function renderMembershipForm(){
       const firstPortfolioLink=portfolioItems.find(item=>item.kind==="link")?.url||"";
       const gender=$("#m_gender").value;
       const payload={full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:professionLabels(selectedProfessions).join("، "),professions:selectedProfessions,portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
-      const {error}=await sb.from("membership_applications").insert(payload);
+      const {error}=await signupClient.from("membership_applications").insert(payload);
       if(error)throw error;
       $("#membershipForm").reset();selectedEmoji="";$("#m_avatar_name").textContent="بدون عکس؛ آواتار پیش‌فرض جنسیت انتخاب می‌شود.";
       result.innerHTML='<div class="verification-result"><b>درخواستت با موفقیت ثبت شد.</b><p class="muted">هنوز ادیتور یا پروفایل عمومی ساخته نشده است. پس از تأیید مدیر، حساب فعال می‌شود. اگر تأیید ایمیل فعال باشد، ایمیل تأیید را هم بررسی کن.</p></div>';
     }catch(error){
-      if(createdUserId){await sb.auth.signOut().catch(()=>{});}
+      if(createdUserId){await authClients.editor.auth.signOut({scope:"local"}).catch(()=>{});}
       err.textContent=error.message||"ثبت درخواست ناموفق بود.";
     }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
   });
