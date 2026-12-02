@@ -2211,14 +2211,14 @@ function renderMembershipForm(){
   const setMembershipType=type=>{
     membershipType=type==="employer"?"employer":"editor";
     $("#membershipForm").dataset.memberType=membershipType;
-    $(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item.dataset.memberType===membershipType));
+    $$(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item.dataset.memberType===membershipType));
     $("#editorMembershipFields").classList.toggle("hide",membershipType!=="editor");
     $("#editorMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="editor");
     $("#employerMembershipFields").classList.toggle("hide",membershipType!=="employer");
     $("#employerMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="employer");
     $("#m_submit").textContent=membershipType==="employer"?"ثبت درخواست کارفرما":"ثبت درخواست عضویت";
   };
-  $(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",ev=>{ev.preventDefault();setMembershipType(button.dataset.memberType);}));
+  $$(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",ev=>{ev.preventDefault();setMembershipType(button.dataset.memberType);}));
   setMembershipType("editor");
   let portfolioItemCount = 0;
   const portfolioHost = $("#m_portfolio_items");
