@@ -849,6 +849,18 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   .employer-access-card{padding:18px}
 }
 
+
+/* Centered signed-in user identity in the navigation header */
+.top .wrap{min-height:68px}
+.nav-user-slot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(42%,360px);z-index:2}
+.nav-user-pill{display:flex;align-items:center;justify-content:center;gap:11px;min-width:0;padding:7px 17px 7px 9px;border:1px solid var(--ln);border-radius:999px;background:var(--s1);box-shadow:0 5px 18px #0002;transition:border-color .2s,background .2s}
+.nav-user-pill:hover{border-color:var(--pri2);background:var(--s2)}
+.nav-user-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font:700 21px/1 var(--fd)}
+.nav-user-avatar img{width:100%;height:100%;object-fit:cover}
+.nav-user-name{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx);font:700 20px/1.3 var(--fd)}
+@media(max-width:700px){.top .wrap{gap:8px;padding:8px 0}.nav-user-slot{max-width:42%}.nav-user-pill{gap:7px;padding:5px 10px 5px 6px}.nav-user-avatar{width:38px;height:38px;flex-basis:38px;font-size:17px}.nav-user-name{max-width:115px;font-size:15px}.brand{font-size:17px}.brand .mk{width:38px;height:38px}.menu-toggle{width:40px;height:40px}}
+@media(max-width:390px){.nav-user-slot{max-width:39%}.nav-user-name{max-width:78px;font-size:13px}.nav-user-avatar{width:34px;height:34px;flex-basis:34px}.brand{gap:7px;font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -858,6 +870,7 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 <header class="top">
   <div class="wrap">
     <a href="#/" class="brand"><span class="mk">✦</span><span><span id="brand"></span><small id="brandSub"></small></span></a>
+    <div class="nav-user-slot" id="navUserSlot" aria-live="polite"></div>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false" data-menu-toggle>☰</button><nav class="nav" id="nav" aria-label="منوی اصلی"></nav>
   </div>
 </header>
@@ -984,7 +997,7 @@ const FALLBACK_ED = FALLBACK_NAMES.map((name,i)=>({
 /* ==================================================
    وضعیت و ثابت‌ها
    ================================================== */
-let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, MY_EMPLOYER_NAME = "", OFFLINE = false;
+let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, MY_EMPLOYER_NAME = "", MY_NAV_PROFILE = null, OFFLINE = false;
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
 let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#f97316";
@@ -1133,7 +1146,7 @@ async function api(method, url, body){
         if(employerError)throw employerError;
         if(!employer){await sb.auth.signOut();throw new Error("حساب کارفرما هنوز توسط مدیر تأیید نشده است.");}
       }
-      return {ok:true, role:profile.role, id:user.id};
+      return {ok:true, role:profile.role, id:user.id, name:user.user_metadata?.full_name||user.user_metadata?.name||"", avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||""};
     }
 
     let {data:community,error:communityError}=await sb.from("community_users").select("id").eq("id",user.id).maybeSingle();
@@ -1150,7 +1163,7 @@ async function api(method, url, body){
       if(saveError)throw saveError;
       community={id:user.id};
     }
-    return {ok:true,role:"community_user",id:user.id};
+    return {ok:true,role:"community_user",id:user.id,name:user.user_metadata?.full_name||user.user_metadata?.name||"",avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||""};
   }
   if (method === "PUT" && url === "/api/config") {
     const {error} = await sb.from("site_config").upsert({id:true, data:body, updated_at:new Date().toISOString()});
@@ -1249,15 +1262,15 @@ async function load(){
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
 }
 async function checkSession(){
-  MY_EMPLOYER_NAME = "";
-  try { const me = await api("GET", "/api/me"); ROLE = me.role; MY_ID = me.id || null; }
-  catch (e) { ROLE = null; MY_ID = null; }
+  MY_EMPLOYER_NAME = ""; MY_NAV_PROFILE = null;
+  try { const me = await api("GET", "/api/me"); ROLE = me.role; MY_ID = me.id || null; MY_NAV_PROFILE={name:me.name||"",avatar_url:me.avatar_url||""}; }
+  catch (e) { ROLE = null; MY_ID = null; MY_NAV_PROFILE=null; }
   if(ROLE==="employer"&&MY_ID){
     const {data:employer,error}=await sb.from("employers").select("display_name").eq("id",MY_ID).maybeSingle();
-    if(error||!employer){ROLE=null;MY_ID=null;await sb.auth.signOut().catch(()=>{});}
-    else MY_EMPLOYER_NAME=employer.display_name||"پنل کارفرما";
+    if(error||!employer){ROLE=null;MY_ID=null;MY_NAV_PROFILE=null;await sb.auth.signOut().catch(()=>{});}
+    else {MY_EMPLOYER_NAME=employer.display_name||"پنل کارفرما";MY_NAV_PROFILE={...(MY_NAV_PROFILE||{}),name:MY_EMPLOYER_NAME};}
   }
-  if(ROLE==="editor"&&MY_ID){startEditorNotificationRealtime(MY_ID);if("Notification" in window&&Notification.permission==="granted")syncEditorPushSubscription().catch(error=>console.warn("Web Push registration:",error));}
+  if(ROLE==="editor"&&MY_ID){const editor=EDS.find(item=>item.id===MY_ID);if(editor)MY_NAV_PROFILE={name:editor.name||MY_NAV_PROFILE?.name||"ادیتور",avatar_url:editor.avatar_url||"",avatar_emoji:editor.avatar_emoji||"",gender:editor.gender||""};startEditorNotificationRealtime(MY_ID);if("Notification" in window&&Notification.permission==="granted")syncEditorPushSubscription().catch(error=>console.warn("Web Push registration:",error));}
   else if(editorNotificationChannel){sb.removeChannel(editorNotificationChannel);editorNotificationChannel=null;}
 }
 
@@ -1282,7 +1295,20 @@ function applyTheme(){
   document.title = CFG.brand + " | " + CFG.brandSub;
   renderNav();
 }
+function renderNavUser(){
+  const host=$("#navUserSlot");if(!host)return;
+  if(!ROLE){host.innerHTML="";host.classList.remove("has-user");return;}
+  let profile=MY_NAV_PROFILE||{};
+  if(ROLE==="editor"){const editor=EDS.find(item=>item.id===MY_ID);if(editor)profile={...profile,name:editor.name||profile.name,avatar_url:editor.avatar_url||"",avatar_emoji:editor.avatar_emoji||"",gender:editor.gender||""};}
+  if(ROLE==="employer"){const employer=EMPLOYERS.find(item=>item.id===MY_ID);profile={...profile,name:MY_EMPLOYER_NAME||employer?.display_name||profile.name,avatar_url:employer?.avatar_url||profile.avatar_url||""};}
+  const name=profile.name||(ROLE==="admin"?"مدیر انجمن":ROLE==="community_user"?"کاربر انجمن":ROLE==="employer"?"کارفرما":"ادیتور");
+  const avatar=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" referrerpolicy="no-referrer">':profile.avatar_emoji?esc(profile.avatar_emoji):esc(ini(name));
+  const href=ROLE==="editor"?'#/editor/'+encodeURIComponent(MY_ID):ROLE==="employer"?'#/employer-panel':ROLE==="admin"?'#/admin':'#/account';
+  host.innerHTML='<a class="nav-user-pill" href="'+href+'" aria-label="پروفایل '+esc(name)+'"><span class="nav-user-avatar">'+avatar+'</span><span class="nav-user-name">'+esc(name)+'</span></a>';
+  host.classList.add("has-user");
+}
 function renderNav(){
+  renderNavUser();
   $("#nav").innerHTML = `<div class="nav-head"><strong>منوی انجمن</strong><button class="menu-close" type="button" aria-label="بستن منو" data-menu-close>×</button></div>` + SECS.filter(k => k !== "contact" && CFG[k] && CFG[k].show).map(k => `<a href="#${k}" data-sec="${k}">${esc(CFG.nav[k] || k)}</a>`).join("") + `<a href="#/join">درخواست عضویت در انجمن</a>`
     + `<a href="#/verification">درخواست تیک آبی</a>`
     + `<a href="#/announcements">تابلو اعلانات</a>`
