@@ -850,6 +850,12 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 }
 
 
+
+.nav-admin-avatar{background:#b91c1c!important;color:#ffca62!important;border:2px solid #f59e0b}
+.nav-admin-avatar i{font-size:25px;line-height:1}
+.nav-admin-pill{border-color:#f59e0b;background:linear-gradient(110deg,#f59e0b22,var(--s1))}
+.nav-admin-pill .nav-user-name{font-size:clamp(14px,1.7vw,20px)}
+
 /* Centered signed-in user identity in the navigation header */
 .top .wrap{min-height:68px}
 .nav-user-slot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(42%,360px);z-index:2}
@@ -1298,12 +1304,16 @@ function applyTheme(){
 function renderNavUser(){
   const host=$("#navUserSlot");if(!host)return;
   if(!ROLE){host.innerHTML="";host.classList.remove("has-user");return;}
+  const href=ROLE==="editor"?'#/editor/'+encodeURIComponent(MY_ID):ROLE==="employer"?'#/employer-panel':ROLE==="admin"?'#/admin':'#/account';
+  if(ROLE==="admin"){
+    host.innerHTML='<a class="nav-user-pill nav-admin-pill" href="#/admin" aria-label="پروفایل مدیریت سایت"><span class="nav-user-avatar nav-admin-avatar"><i class="bi bi-sliders" aria-hidden="true"></i></span><span class="nav-user-name">پروفایل مدیریت سایت</span></a>';
+    host.classList.add("has-user");return;
+  }
   let profile=MY_NAV_PROFILE||{};
   if(ROLE==="editor"){const editor=EDS.find(item=>item.id===MY_ID);if(editor)profile={...profile,name:editor.name||profile.name,avatar_url:editor.avatar_url||"",avatar_emoji:editor.avatar_emoji||"",gender:editor.gender||""};}
   if(ROLE==="employer"){const employer=EMPLOYERS.find(item=>item.id===MY_ID);profile={...profile,name:MY_EMPLOYER_NAME||employer?.display_name||profile.name,avatar_url:employer?.avatar_url||profile.avatar_url||""};}
-  const name=profile.name||(ROLE==="admin"?"مدیر انجمن":ROLE==="community_user"?"کاربر انجمن":ROLE==="employer"?"کارفرما":"ادیتور");
+  const name=profile.name||(ROLE==="community_user"?"کاربر انجمن":ROLE==="employer"?"کارفرما":"ادیتور");
   const avatar=profile.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="" referrerpolicy="no-referrer">':profile.avatar_emoji?esc(profile.avatar_emoji):esc(ini(name));
-  const href=ROLE==="editor"?'#/editor/'+encodeURIComponent(MY_ID):ROLE==="employer"?'#/employer-panel':ROLE==="admin"?'#/admin':'#/account';
   host.innerHTML='<a class="nav-user-pill" href="'+href+'" aria-label="پروفایل '+esc(name)+'"><span class="nav-user-avatar">'+avatar+'</span><span class="nav-user-name">'+esc(name)+'</span></a>';
   host.classList.add("has-user");
 }
@@ -2179,15 +2189,18 @@ function renderMembershipForm(){
   </div></div>`;
   let selectedEmoji = "";
   let membershipType = "editor";
-  $$(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",()=>{
-    membershipType=button.dataset.memberType;
-    $$(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item===button));
+  const setMembershipType=type=>{
+    membershipType=type==="employer"?"employer":"editor";
+    $("#membershipForm").dataset.memberType=membershipType;
+    $(".membership-type-switch [data-member-type]").forEach(item=>item.classList.toggle("on",item.dataset.memberType===membershipType));
     $("#editorMembershipFields").classList.toggle("hide",membershipType!=="editor");
     $("#editorMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="editor");
     $("#employerMembershipFields").classList.toggle("hide",membershipType!=="employer");
     $("#employerMembershipFields").querySelectorAll("input,select,textarea").forEach(input=>input.disabled=membershipType!=="employer");
     $("#m_submit").textContent=membershipType==="employer"?"ثبت درخواست کارفرما":"ثبت درخواست عضویت";
-  }));
+  };
+  $(".membership-type-switch [data-member-type]").forEach(button=>button.addEventListener("click",()=>setMembershipType(button.dataset.memberType)));
+  setMembershipType("editor");
   let portfolioItemCount = 0;
   const portfolioHost = $("#m_portfolio_items");
   const updatePortfolioCount = () => {
@@ -2221,6 +2234,7 @@ function renderMembershipForm(){
   $("#membershipForm").addEventListener("submit",async ev=>{
     ev.preventDefault();
     const btn=$("#m_submit"),err=$("#m_error"),result=$("#m_result");err.textContent="";result.innerHTML="";
+    membershipType=$("#membershipForm").dataset.memberType||$(".membership-type-switch [data-member-type].on")[0]?.dataset.memberType||membershipType;
     const email=$("#m_email").value.trim().toLowerCase(),password=$("#m_password").value;
     if(membershipType==="employer"){
       btn.disabled=true;btn.textContent="در حال ثبت درخواست...";let authUserId=null;
