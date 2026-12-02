@@ -1413,17 +1413,8 @@ function renderEmployer(id){
     const button=$("#employerProfileLoginSubmit"),errorBox=$("#employerProfileLoginError");
     button.disabled=true;button.textContent="در حال ورود...";errorBox.textContent="";
     try{
-      await api("POST","/api/employer-login",{email:$("#employerProfileEmail").value.trim(),password:$("#employerProfilePassword").value});
-      await checkSession();
-      if(ROLE!=="employer"||!MY_ID)throw new Error("این حساب کارفرما هنوز توسط مدیر تأیید نشده است.");
-      if(MY_ID!==e.id){
-        await api("POST","/api/logout").catch(()=>{});
-        ROLE=null;MY_ID=null;MY_EMPLOYER_NAME="";
-        renderNav();
-        throw new Error("ایمیل و رمز واردشده متعلق به این کارفرما نیست. از فهرست، نام حساب خودت را انتخاب کن.");
-      }
-      renderNav();
-      await renderEmployerDashboard();
+      await api("POST","/api/employer-login",{email:$("#employerProfileEmail").value.trim(),password:$("#employerProfilePassword").value,expectedId:e.id});
+      location.reload();
     }catch(error){errorBox.textContent=error.message||"ورود ناموفق بود.";}
     finally{if($("#employerProfileLoginSubmit")){button.disabled=false;button.textContent="ورود به پنل من";}}
   });
@@ -2606,27 +2597,27 @@ async function runAction(name, btn){
     if(name==="resolveCommentReport"){if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");const {error}=await sb.from("comment_reports").update({status:"reviewed"}).eq("id",btn.dataset.id);if(error)throw error;toast("گزارش بررسی شد.");loadCommentReports();return;}
     if(name==="deleteReportedComment"){if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");if(!confirm("این نظر و پاسخ‌هایش حذف شوند؟"))return;const {error}=await sb.from("comments").delete().eq("id",btn.dataset.commentId);if(error)throw error;toast("نظر حذف شد.");loadCommentReports();return;}
     if(name==="communityGoogleLogin"){await signInCommunityWithGoogle();return;}
-    if(name==="communityLogout"){const {error}=await sb.auth.signOut();if(error)throw error;ROLE=null;MY_ID=null;MY_EMPLOYER_NAME="";renderNav();toast("از حساب خارج شدی.");location.hash="#/";return;}
-    if(name==="employerLogout"){const {error}=await sb.auth.signOut();if(error)throw error;ROLE=null;MY_ID=null;MY_EMPLOYER_NAME="";renderNav();toast("از حساب کارفرما خارج شدی.");location.hash="#/";return;}
+    if(name==="communityLogout"){const {error}=await authClients.community.auth.signOut({scope:"local"});if(error)throw error;try{localStorage.removeItem(AUTH_ACTIVE_KEY);}catch{}location.reload();return;}
+    if(name==="employerLogout"){const {error}=await authClients.employer.auth.signOut({scope:"local"});if(error)throw error;try{localStorage.removeItem(AUTH_ACTIVE_KEY);}catch{}location.reload();return;}
     if (name === "login") {
       await api("POST", "/api/login", {email: $("#adminemail").value, password: $("#pw").value});
-      await checkSession();
-      if (ROLE !== "admin" || !MY_ID) throw new Error("ورود مدیر انجام شد اما شناسه حساب دریافت نشد؛ صفحه را تازه‌سازی کن.");
-      renderNav(); renderAdmin(); return;
+      location.reload(); return;
     }
     if (name === "logout") {
-      await api("POST", "/api/logout").catch(() => {});
-      ROLE = null; MY_ID = null; renderNav(); location.hash = "#/"; toast(T("toastLoggedOut")); return;
+      await api("POST", "/api/logout");
+      try{localStorage.removeItem(AUTH_ACTIVE_KEY);}catch{}
+      location.reload(); return;
     }
     if (name === "editorLogin") {
       const id = btn.dataset.id || (btn.dataset && btn.dataset.id);
-      await api("POST", "/api/editor-login", {email: $("#edemail").value, password: $("#edpass").value});
-      await checkSession(); renderNav(); renderEditor(id); return;
+      await api("POST", "/api/editor-login", {email: $("#edemail").value, password: $("#edpass").value, expectedId:id});
+      location.reload(); return;
     }
     if (name === "editorLogout") {
       if(editorNotificationChannel){sb.removeChannel(editorNotificationChannel);editorNotificationChannel=null;}
-      await api("POST", "/api/logout").catch(() => {});
-      ROLE = null; MY_ID = null; renderNav(); renderEditor(location.hash.replace("#/editor/", "")); return;
+      await api("POST", "/api/logout");
+      try{localStorage.removeItem(AUTH_ACTIVE_KEY);}catch{}
+      location.reload(); return;
     }
 
     if(name==="grantVerification"){
