@@ -1289,7 +1289,7 @@ async function load(){
 }
 async function checkSession(){
   MY_EMPLOYER_NAME = ""; MY_NAV_PROFILE = null;
-  try { const me = await api("GET", "/api/me"); ROLE = me.role; MY_ID = me.id || null; MY_NAV_PROFILE={name:me.name||"",avatar_url:me.avatar_url||""}; }
+  try { const me = await api("GET", "/api/me"); if(authSlotForRole(me.role)!==ACTIVE_AUTH_ROLE){await sb.auth.signOut({scope:"local"});throw new Error("نقش نشست با حساب فعال مطابقت ندارد.");} ROLE = me.role; MY_ID = me.id || null; MY_NAV_PROFILE={name:me.name||"",avatar_url:me.avatar_url||""}; }
   catch (e) { ROLE = null; MY_ID = null; MY_NAV_PROFILE=null; }
   if(ROLE==="employer"&&MY_ID){
     const {data:employer,error}=await sb.from("employers").select("display_name").eq("id",MY_ID).maybeSingle();
@@ -2515,7 +2515,7 @@ document.addEventListener("click", ev => {
   const accountToggle=t.closest("[data-account-switcher-toggle]");
   if(accountToggle){ev.preventDefault();ev.stopPropagation();toggleAccountSwitcher().catch(error=>toast("فهرست حساب‌ها بارگذاری نشد: "+error.message));return;}
   const accountSwitch=t.closest("[data-account-switch-role]");
-  if(accountSwitch){ev.preventDefault();ev.stopPropagation();const nextRole=accountSwitch.dataset.accountSwitchRole;if(nextRole!==ACTIVE_AUTH_ROLE)setActiveAuthRole(nextRole,true);return;}
+  if(accountSwitch){ev.preventDefault();ev.stopPropagation();const nextRole=accountSwitch.dataset.accountSwitchRole;if(nextRole!==ACTIVE_AUTH_ROLE)setActiveAuthRole(nextRole,true);else{$("#accountSwitcherMenu")?.remove();$("[data-account-switcher-toggle]")?.setAttribute("aria-expanded","false");}return;}
   if(!t.closest("#navUserSlot")&&$("#accountSwitcherMenu")){$("#accountSwitcherMenu").remove();const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","false");}
   const act = t.closest("[data-act]");
   if (act) { ev.preventDefault(); return runAction(act.dataset.act, act); }
