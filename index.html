@@ -2267,7 +2267,7 @@ function renderMembershipForm(){
   $("#membershipForm").addEventListener("submit",async ev=>{
     ev.preventDefault();
     const btn=$("#m_submit"),err=$("#m_error"),result=$("#m_result");err.textContent="";result.innerHTML="";
-    membershipType=$("#membershipForm").dataset.memberType||$(".membership-type-switch [data-member-type].on")[0]?.dataset.memberType||membershipType;
+    membershipType=$("#membershipForm").dataset.memberType==="employer"?"employer":"editor";
     const email=$("#m_email").value.trim().toLowerCase(),password=$("#m_password").value;
     if(membershipType==="employer"){
       btn.disabled=true;btn.textContent="در حال ثبت درخواست...";let authUserId=null;
