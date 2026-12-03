@@ -1475,7 +1475,7 @@ async function renderEmployerDashboard(){
       if(!PROFESSIONS.some(item=>item.id===profession))throw new Error("یک حرفه معتبر انتخاب کن.");
       const {error}=await sb.from("employer_requests").insert({employer_id:MY_ID,title,description,price_amount:price,deadline:deadline.toISOString(),deadline_days:durationDays,profession_id:profession,status:"published"});
       if(error)throw error;
-      form.reset();toast("درخواست در تابلو اعلانات منتشر شد.");await loadMyEmployerRequests();
+      form.reset();updateDeadlinePreview();toast("درخواست در تابلو اعلانات منتشر شد.");await loadMyEmployerRequests();
       if($("#employerRequestsBoard"))loadEmployerRequests();
     }catch(error){errorBox.textContent=error.message||"ثبت درخواست ناموفق بود.";}
     finally{button.disabled=false;button.textContent="ثبت درخواست در تابلو اعلانات";}
