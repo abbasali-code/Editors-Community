@@ -1050,7 +1050,7 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 
  
 .employer-order-card-actions{display:flex;align-items:stretch;gap:8px;margin-top:2px}
-.employer-order-card-actions .employer-order-review{flex:1;margin:0}
+.employer-order-card-actions .employer-order-review{flex:1;width:auto;min-width:0;margin:0}
 .employer-order-card-actions .employer-order-delete{flex:0 0 auto;min-width:104px}
 @media(max-width:480px){
   .employer-order-card-actions{flex-direction:column}
@@ -1781,7 +1781,7 @@ async function deleteEmployerRequest(button){
   if(!requestId)throw new Error("شناسه سفارش معتبر نیست.");
   const card=button.closest(".employer-order-card");
   const title=card?.querySelector("h3")?.textContent?.trim()||"این سفارش";
-  if(!confirm("سفارش «"+title+"» برای همیشه حذف شود؟ تمام پیشنهادهای ثبت‌شده و اعلان‌های مرتبط با آن هم از دیتابیس پاک می‌شوند."))return;
+  if(!confirm("سفارش «"+title+"» برای همیشه حذف شود؟ تمام پیشنهادهای ثبت‌شده و اعلان‌های کارفرما برای این سفارش هم از دیتابیس پاک می‌شوند."))return;
   const previousText=button.textContent;
   button.disabled=true;
   button.textContent="در حال حذف...";
