@@ -2284,19 +2284,50 @@ function renderMembershipForm(){
     membershipType=$("#membershipForm").dataset.memberType==="employer"?"employer":"editor";
     const email=$("#m_email").value.trim().toLowerCase(),password=$("#m_password").value;
     if(membershipType==="employer"){
-      btn.disabled=true;btn.textContent="در حال ثبت درخواست...";let authUserId=null;
+      btn.disabled=true;
+      btn.textContent="در حال ثبت درخواست...";
       try{
-        const displayName=$("#emp_display").value.trim(),firstName=$("#emp_first").value.trim(),lastName=$("#emp_last").value.trim();
-        const age=Number($("#emp_age").value),phone=$("#emp_phone").value.trim(),platform=$("#emp_platform").value,contactId=$("#emp_contact").value.trim().replace(/^@/,""),city=$("#emp_city").value.trim(),gender=$("#emp_gender").value;
+        const displayName=$("#emp_display").value.trim();
+        const firstName=$("#emp_first").value.trim();
+        const lastName=$("#emp_last").value.trim();
+        const age=Number($("#emp_age").value);
+        const phone=$("#emp_phone").value.trim();
+        const platform=$("#emp_platform").value;
+        const contactId=$("#emp_contact").value.trim().replace(/^@/,"");
+        const city=$("#emp_city").value.trim();
+        const gender=$("#emp_gender").value;
+
         if(password.length<7)throw new Error("رمز عبور باید حداقل ۷ کاراکتر باشد.");
-        if(!displayName||!firstName||!lastName||!phone||!["rubika","eitaa"].includes(platform)||contactId.length<2||!city||!Number.isInteger(age)||age<10||age>100)throw new Error("همه اطلاعات کارفرما را کامل کن و آیدی روبیکا یا ایتا را وارد کن.");
-        const signupClient=authClients.employer;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب کارفرما وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,member_type:"employer",display_name:displayName}}});
-        if(authError)throw authError;if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد.");if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
-        authUserId=authData.user.id;if(authData.session)await signupClient.auth.signOut({scope:"local"});
-        const {error}=await signupClient.from("membership_applications").insert({member_type:"employer",employer_display_name:displayName,first_name:firstName,last_name:lastName,full_name:firstName+" "+lastName,gender,age,phone,contact_platform:platform,contact_id:contactId,city,email,activity:"کارفرما",auth_user_id:authUserId,status:"pending",admin_note:"",username:displayName});
-        if(error)throw error;
-        $("#membershipForm").reset();result.innerHTML='<div class="verification-result"><b>درخواست کارفرمایی با موفقیت ثبت شد.</b><p class="muted">پس از بررسی مدیر، حساب و پروفایل عمومی‌ات فعال می‌شود.</p></div>';
-      }catch(error){if(authUserId)await authClients.employer.auth.signOut({scope:"local"}).catch(()=>{});err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود."; }finally{btn.disabled=false;btn.textContent="ثبت درخواست کارفرما";}
+        if(!displayName||!firstName||!lastName||!phone||!["rubika","eitaa"].includes(platform)||contactId.length<2||!city||!Number.isInteger(age)||age<10||age>100){
+          throw new Error("همه اطلاعات کارفرما را کامل کن و آیدی روبیکا یا ایتا را وارد کن.");
+        }
+
+        const {data:request,error:requestError}=await authClients.employer.functions.invoke("submit-employer-application",{
+          body:{
+            email,
+            password,
+            displayName,
+            firstName,
+            lastName,
+            gender,
+            age,
+            phone,
+            contactPlatform:platform,
+            contactId,
+            city
+          }
+        });
+        if(requestError)throw requestError;
+        if(!request?.success)throw new Error(request?.error||"ثبت درخواست کارفرما ناموفق بود.");
+
+        $("#membershipForm").reset();
+        result.innerHTML='<div class="verification-result"><b>درخواست کارفرمایی با موفقیت ثبت شد.</b><p class="muted">درخواست برای بررسی مدیر ارسال شد. تا زمان تأیید، هیچ حساب Auth یا پروفایل عمومی ساخته نمی‌شود.</p></div>';
+      }catch(error){
+        err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود.";
+      }finally{
+        btn.disabled=false;
+        btn.textContent="ثبت درخواست کارفرما";
+      }
       return;
     }
     const avatarFile=$("#m_avatar").files[0];
@@ -2640,13 +2671,12 @@ async function runAction(name, btn){
       if(application.member_type!=="employer")throw new Error("این درخواست مربوط به کارفرما نیست.");
       if(application.status==="rejected")throw new Error("درخواست ردشده قابل تأیید نیست.");
       if(application.status==="approved"&&application.employer_id){toast("این کارفرما قبلاً تأیید شده است.");await loadEmployerApplications();return;}
-      if(!application.auth_user_id)throw new Error("حساب ورود این درخواست پیدا نشد؛ قبل از تأیید باید مشکل ثبت اولیه بررسی شود.");
       const email=String(application.email||"").trim().toLowerCase();
       if(!email||!email.includes("@")||!email.includes("."))throw new Error("ایمیل معتبر برای این درخواست ثبت نشده است.");
       const adminNote=String(card?.querySelector("[data-employer-note]")?.value||"").trim();
       if(!confirm("درخواست «"+(application.employer_display_name||application.full_name)+"» تأیید و پروفایل کارفرما در سایت منتشر شود؟"))return;
       btn.disabled=true;btn.textContent="در حال تأیید...";
-      const body={action:"create",email,name:application.full_name,applicationId:application.id,adminNote,pendingAuthUserId:application.auth_user_id};
+      const body={action:"create",email,name:application.full_name,applicationId:application.id,adminNote};
       const {data:created,error:createError}=await sb.functions.invoke("manage-editors",{body});
       if(createError)throw createError;
       if(!created?.success)throw new Error(created?.error||"تأیید و ساخت پروفایل کارفرما ناموفق بود.");
@@ -2665,15 +2695,12 @@ async function runAction(name, btn){
       if(application.member_type!=="employer")throw new Error("این درخواست مربوط به کارفرما نیست.");
       if(application.status==="approved")throw new Error("کارفرمای تأییدشده از این بخش قابل رد کردن نیست.");
       if(!confirm("این درخواست کارفرمایی رد شود؟"))return;
-      const {data:updated,error:updateError}=await sb.from("membership_applications")
-        .update({status:"rejected",admin_note:adminNote,reviewed_at:new Date().toISOString()})
-        .eq("id",btn.dataset.id)
-        .neq("status","approved")
-        .select("id")
-        .maybeSingle();
-      if(updateError)throw updateError;
-      if(!updated)throw new Error("وضعیت درخواست تغییر نکرد؛ ممکن است هم‌زمان بررسی شده باشد.");
-      toast("درخواست کارفرما رد شد و در سایت منتشر نمی‌شود.");
+      const {data:rejected,error:rejectError}=await sb.functions.invoke("manage-editors",{
+        body:{action:"rejectEmployerApplication",applicationId:btn.dataset.id,adminNote}
+      });
+      if(rejectError)throw rejectError;
+      if(!rejected?.success)throw new Error(rejected?.error||"رد درخواست ناموفق بود.");
+      toast("درخواست کارفرما رد شد؛ رمز امن موقت هم حذف شد.");
       renderNav();
       await loadEmployerApplications();
       return;
