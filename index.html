@@ -1823,6 +1823,7 @@ async function openEmployerRequestOffers(requestId){
     (cards||'<div class="empty">هنوز هیچ ادیتوری برای این سفارش پیشنهادی ثبت نکرده است.</div>')+
     '<div class="order-offer-dialog-actions"><button type="button" class="btn g" data-order-offer-close>بستن</button></div>'+
   '</section></div>';
+  bindEmployerOrderDecisionButtons($('#layer'))
 }
 
 
@@ -1911,6 +1912,25 @@ async function openEmployerOrderOffer(offerId){
     ?'<div class="order-offer-dialog-actions"><button class="btn" type="button" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'" data-request-id="'+esc(offer.request_id)+'">پذیرش پیشنهاد</button><button class="btn dg" type="button" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'" data-request-id="'+esc(offer.request_id)+'">رد پیشنهاد</button></div><p class="community-note">با انتخاب «پذیرش پیشنهاد»، پیشنهاد ادیتور را می‌پذیری و اعلان تأیید برای او ارسال می‌شود.</p>'
     :'<p class="community-note">این پیشنهاد قبلاً '+esc(status)+' است.</p>';
   $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="employerOfferTitle"><h2 id="employerOfferTitle">جزئیات پیشنهاد ادیتور</h2><p class="community-note">سفارش: '+esc(request?.title||"سفارش حذف‌شده")+'</p><div class="order-offer-detail-grid"><div><small>نام ادیتور</small><b>'+esc(editor?.name||"ادیتور")+'</b></div><div><small>قیمت پیشنهادی</small><b>'+esc(Number(offer.proposed_price).toLocaleString("fa-IR"))+' تومان</b></div><div><small>زمان پیشنهادی</small><b>'+esc(fa(offer.proposed_days)+" روز")+'</b></div><div><small>وضعیت</small><b>'+esc(status)+'</b></div>'+responseTime+'</div><div class="order-offer-notice"><b>توضیحات سفارش</b><p>'+esc(request?.description||"—")+'</p></div>'+actions+'<div class="order-offer-dialog-actions"><button class="btn g" type="button" data-order-offer-close>بستن</button></div></section></div>';
+  bindEmployerOrderDecisionButtons($('#layer'))
+}
+
+function bindEmployerOrderDecisionButtons(root){
+  if(!root)return;
+  root.querySelectorAll("[data-order-offer-decision]").forEach(button=>{
+    if(button.dataset.directDecisionBound==="1")return;
+    button.dataset.directDecisionBound="1";
+    button.addEventListener("click",ev=>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      if(button.disabled)return;
+      decideEmployerOrderOffer(button).catch(error=>{
+        const errorBox=button.closest(".order-offer-dialog")?.querySelector("#orderReviewError");
+        if(errorBox)errorBox.textContent=error.message||"ثبت تصمیم ناموفق بود.";
+        toast(error.message||"ثبت تصمیم ناموفق بود.");
+      });
+    });
+  });
 }
 async function decideEmployerOrderOffer(button){
   if(ROLE!=="employer"||!MY_ID)throw new Error("دسترسی کارفرما لازم است.");
