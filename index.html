@@ -1699,9 +1699,7 @@ async function loadEmployerOrderNotifications(){
         const status=offer?.status==="accepted"?"پذیرفته شده":offer?.status==="rejected"?"رد شده":"در انتظار بررسی";
         return '<article class="order-offer-notification '+(!item.is_read?"unread":"")+'"><b>'+esc(item.title)+'</b><p>'+esc(item.message)+'</p><small class="community-note">'+esc(formatIranDateTime(item.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</small>'+(item.offer_id?'<div class="notice-actions"><button type="button" class="btn sm" data-order-offer-view="'+esc(item.offer_id)+'">مشاهده پیشنهاد · '+esc(status)+'</button></div>':"")+'</article>';
       }).join(""):'<p class="notification-empty">هنوز اعلانی نداری.</p>');
-    const unreadIds=items.filter(item=>!item.is_read).map(item=>item.id);
-    if(unreadIds.length)await sb.from("employer_notifications").update({is_read:true}).in("id",unreadIds);
-    if(count)count.textContent="";
+    // اعلان فقط پس از مشاهده‌ی پیشنهاد خوانده‌شده محسوب می‌شود؛ badge تا آن زمان باقی می‌ماند.
   }catch(error){host.innerHTML='<p class="err">دریافت اعلان‌ها ناموفق بود: '+esc(error.message)+'</p>';}
 }
 function startEmployerOrderRealtime(){
@@ -2908,7 +2906,7 @@ document.addEventListener("click",ev=>{
   const close=ev.target.closest("[data-order-offer-close]");
   if(close){if(close===ev.target||close.tagName==="BUTTON"){$("#layer").innerHTML="";}return;}
   const view=ev.target.closest("[data-order-offer-view]");
-  if(view){ev.preventDefault();ev.stopPropagation();openEmployerOrderOffer(view.dataset.orderOfferView).catch(error=>toast(error.message));return;}
+  if(view){ev.preventDefault();ev.stopPropagation();(async()=>{await sb.from("employer_notifications").update({is_read:true}).eq("employer_id",MY_ID).eq("offer_id",view.dataset.orderOfferView);await loadEmployerOrderNotifications();await openEmployerOrderOffer(view.dataset.orderOfferView);})().catch(error=>toast(error.message));return;}
   const decision=ev.target.closest("[data-order-offer-decision]");
   if(decision){ev.preventDefault();ev.stopPropagation();decideEmployerOrderOffer(decision).catch(error=>toast(error.message));return;}
 });
