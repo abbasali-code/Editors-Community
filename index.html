@@ -966,6 +966,28 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   .menu-toggle{width:38px;height:38px}
 }
 
+
+/* پیشنهاد همکاری و اعلان‌های کارفرما */
+.order-offer-start{margin-top:10px;align-self:flex-start}
+.order-offer-submitted{margin-top:10px;padding:9px 12px;border:1px solid rgba(34,197,94,.3);border-radius:9px;color:#4ade80;background:rgba(34,197,94,.08);font-size:13px}
+.order-offer-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.68);backdrop-filter:blur(7px)}
+.order-offer-dialog{width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;padding:22px;border:1px solid var(--ln);border-radius:18px;background:var(--s1);box-shadow:0 24px 80px #0007}
+.order-offer-dialog h2{font-size:clamp(25px,4vw,34px);margin:0 0 8px}
+.order-offer-dialog .field{margin-top:13px}
+.order-offer-dialog input{width:100%;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.order-offer-dialog-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.order-offer-notice{padding:13px;margin:10px 0;border:1px solid var(--ln);border-radius:11px;background:var(--s2)}
+.order-offer-notice p{margin:5px 0;color:var(--mu);font-size:13px}
+.order-offer-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.order-offer-detail-grid>div{padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2)}
+.order-offer-detail-grid small{display:block;color:var(--mu);font-size:12px}
+.order-offer-detail-grid b{display:block;margin-top:5px;overflow-wrap:anywhere}
+.notification-count{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:var(--pri);color:white;font-size:11px;margin-inline-start:6px}
+.order-offer-notification{padding:12px;margin:9px 0;border:1px solid var(--ln);border-radius:11px;background:var(--s2)}
+.order-offer-notification.unread{border-color:var(--pri2)}
+.order-offer-notification p{margin:6px 0;color:var(--mu);font-size:13px;line-height:1.8}
+@media(max-width:520px){.order-offer-dialog{padding:17px}.order-offer-detail-grid{grid-template-columns:1fr}.order-offer-dialog-actions>*{flex:1}}
+
 </style>
 </head>
 <body>
@@ -1511,7 +1533,7 @@ function formatIranDateTime(value,options={}){
 function deadlineFromDays(days,baseTime=Date.now()){
   return new Date(baseTime+days*24*60*60*1000);
 }
-function employerRequestCard(request){
+function employerRequestCard(request,alreadyOffered=false){
   const employer=Array.isArray(request.employers)?request.employers[0]:request.employers;
   const profession=PROFESSIONS.find(item=>item.id===request.profession_id)?.label||"حرفه نامشخص";
   const price=Number(request.price_amount||0).toLocaleString("fa-IR")+" تومان";
@@ -1519,7 +1541,10 @@ function employerRequestCard(request){
   const days=Number(request.deadline_days);
   const deadline=Number.isInteger(days)&&days>0?fa(days)+" روز فرصت · تا "+deadlineDate:deadlineDate;
   const created=formatIranDateTime(request.created_at,{dateStyle:"medium"});
-  return '<article class="employer-request-card"><div class="employer-request-top"><span class="employer-request-profession">'+esc(profession)+'</span><time>'+esc(created)+'</time></div><h3>'+esc(request.title)+'</h3><p class="employer-request-description">'+esc(request.description)+'</p><div class="employer-request-meta"><span><small>بودجه پیشنهادی</small><b>'+esc(price)+'</b></span><span><small>مهلت انجام</small><b>'+esc(deadline)+'</b></span></div><div class="employer-request-footer"><span>ثبت‌کننده: <b>'+esc(employer?.display_name||"کارفرما")+'</b></span><span>'+esc(employer?.city||"")+'</span></div></article>';
+  const offerAction=ROLE==="editor"
+    ?(alreadyOffered?'<div class="order-offer-submitted">✓ پیشنهادت برای این سفارش ثبت شده است.</div>':'<button type="button" class="btn sm order-offer-start" data-order-offer-start data-request-id="'+esc(request.id)+'" data-request-title="'+esc(request.title)+'" data-employer-id="'+esc(request.employer_id)+'">ثبت درخواست سفارش</button>')
+    :"";
+  return '<article class="employer-request-card"><div class="employer-request-top"><span class="employer-request-profession">'+esc(profession)+'</span><time>'+esc(created)+'</time></div><h3>'+esc(request.title)+'</h3><p class="employer-request-description">'+esc(request.description)+'</p><div class="employer-request-meta"><span><small>بودجه پیشنهادی</small><b>'+esc(price)+'</b></span><span><small>مهلت انجام</small><b>'+esc(deadline)+'</b></span></div><div class="employer-request-footer"><span>ثبت‌کننده: <b>'+esc(employer?.display_name||"کارفرما")+'</b></span><span>'+esc(employer?.city||"")+'</span></div>'+offerAction+'</article>';
 }
 async function loadEmployerRequests(){
   const host=$("#employerRequestsBoard");if(!host)return;
@@ -1555,12 +1580,18 @@ async function loadEmployerRequests(){
       .limit(100);
     if(error)throw error;
 
-    // فیلتر سمت کاربر هم نگه داشته می‌شود؛ محدودیت اصلی در RLS دیتابیس اعمال شده است.
+    // پیشنهادهای قبلی ادیتور را مشخص می‌کنیم تا برای یک سفارش دوباره پیشنهاد تکراری ثبت نکند.
+    let existingOfferIds=new Set();
+    if(ROLE==="editor"){
+      const {data:offers,error:offersError}=await sb.from("employer_order_offers").select("request_id").eq("editor_id",MY_ID);
+      if(offersError)throw offersError;
+      existingOfferIds=new Set((offers||[]).map(offer=>offer.request_id));
+    }
     const visibleRequests=ROLE==="editor"
       ?(data||[]).filter(request=>editorProfessions.has(request.profession_id))
       :(data||[]);
     host.innerHTML=visibleRequests.length
-      ?visibleRequests.map(employerRequestCard).join("")
+      ?visibleRequests.map(request=>employerRequestCard(request,existingOfferIds.has(request.id))).join("")
       :'<div class="empty">فعلاً پروژه‌ای متناسب با حرفه‌های ثبت‌شده‌ی تو منتشر نشده است.</div>';
   }catch(error){
     host.innerHTML='<div class="empty">دریافت تابلو اعلانات ناموفق بود: '+esc(error.message)+'</div>';
@@ -1569,7 +1600,7 @@ async function loadEmployerRequests(){
 async function renderEmployerDashboard(){
   if(ROLE!=="employer"||!MY_ID){location.hash="#/employer-panel";return;}
   VIEW="employer-dashboard";
-  app().innerHTML='<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card"><span class="eyebrow">پنل اختصاصی کارفرما</span><h1>سلام '+esc(MY_EMPLOYER_NAME||"کارفرما")+' 👋</h1><p class="muted">از این بخش می‌توانی درخواست پروژه ثبت کنی تا در تابلو اعلانات نمایش داده شود.</p><form id="employerRequestForm" class="verification-form"><div class="field full"><label for="er_title">عنوان درخواست</label><input id="er_title" maxlength="120" minlength="5" required placeholder="مثلاً طراحی لوگو برای برند"></div><div class="field full"><label for="er_description">توضیحات تکمیلی درخواست</label><textarea id="er_description" rows="5" maxlength="4000" minlength="20" required placeholder="جزئیات پروژه و موارد موردنیاز را توضیح بده..."></textarea></div><div class="field"><label for="er_price">قیمت پیشنهادی (تومان)</label><input id="er_price" type="number" min="1" step="1" required placeholder="مثلاً ۵۰۰۰۰۰"></div><div class="field"><label for="er_deadline_days">مدت مهلت انجام (روز)</label><input id="er_deadline_days" type="number" min="1" max="3650" step="1" required placeholder="مثلاً ۱۰۰"><small class="muted" id="er_deadline_preview">مدت را به روز وارد کن؛ موعد نهایی با زمان ایران محاسبه می‌شود.</small></div><div class="field full"><label for="er_profession">حرفه موردنیاز</label><select id="er_profession" required><option value="">انتخاب حرفه</option>'+PROFESSIONS.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join("")+'</select></div><div class="field full"><button class="btn full" id="er_submit" type="submit">ثبت درخواست در تابلو اعلانات</button><div class="err" id="er_error"></div></div></form></div><div class="card" style="margin-top:18px"><h2>درخواست‌های ثبت‌شده من</h2><div id="myEmployerRequests" class="employer-board-grid"><div class="empty">در حال دریافت...</div></div></div></div>';
+  app().innerHTML='<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card"><span class="eyebrow">پنل اختصاصی کارفرما</span><h1>سلام '+esc(MY_EMPLOYER_NAME||"کارفرما")+' 👋</h1><p class="muted">از این بخش می‌توانی درخواست پروژه ثبت کنی تا در تابلو اعلانات نمایش داده شود.</p><div class="notification-dropdown-wrap"><details class="account-dropdown notifications-dropdown" id="employerNotifications"><summary>اعلان‌ها <span id="employerUnreadCount" class="notification-count"></span></summary><div class="account-dropdown-content" id="employerNotificationsContent"><p class="notification-empty">در حال دریافت اعلان‌ها...</p></div></details></div><form id="employerRequestForm" class="verification-form"><div class="field full"><label for="er_title">عنوان درخواست</label><input id="er_title" maxlength="120" minlength="5" required placeholder="مثلاً طراحی لوگو برای برند"></div><div class="field full"><label for="er_description">توضیحات تکمیلی درخواست</label><textarea id="er_description" rows="5" maxlength="4000" minlength="20" required placeholder="جزئیات پروژه و موارد موردنیاز را توضیح بده..."></textarea></div><div class="field"><label for="er_price">قیمت پیشنهادی (تومان)</label><input id="er_price" type="number" min="1" step="1" required placeholder="مثلاً ۵۰۰۰۰۰"></div><div class="field"><label for="er_deadline_days">مدت مهلت انجام (روز)</label><input id="er_deadline_days" type="number" min="1" max="3650" step="1" required placeholder="مثلاً ۱۰۰"><small class="muted" id="er_deadline_preview">مدت را به روز وارد کن؛ موعد نهایی با زمان ایران محاسبه می‌شود.</small></div><div class="field full"><label for="er_profession">حرفه موردنیاز</label><select id="er_profession" required><option value="">انتخاب حرفه</option>'+PROFESSIONS.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join("")+'</select></div><div class="field full"><button class="btn full" id="er_submit" type="submit">ثبت درخواست در تابلو اعلانات</button><div class="err" id="er_error"></div></div></form></div><div class="card" style="margin-top:18px"><h2>درخواست‌های ثبت‌شده من</h2><div id="myEmployerRequests" class="employer-board-grid"><div class="empty">در حال دریافت...</div></div></div></div>';
   const form=$("#employerRequestForm");
   const deadlineDaysInput=$("#er_deadline_days"),deadlinePreview=$("#er_deadline_preview");
   const updateDeadlinePreview=()=>{
@@ -1599,6 +1630,8 @@ async function renderEmployerDashboard(){
     finally{button.disabled=false;button.textContent="ثبت درخواست در تابلو اعلانات";}
   });
   await loadMyEmployerRequests();
+  await loadEmployerOrderNotifications();
+  startEmployerOrderRealtime();
 }
 async function loadMyEmployerRequests(){
   const host=$("#myEmployerRequests");if(!host||ROLE!=="employer"||!MY_ID)return;
@@ -1607,6 +1640,106 @@ async function loadMyEmployerRequests(){
     if(error)throw error;
     host.innerHTML=data?.length?data.map(employerRequestCard).join(""):'<div class="empty">هنوز درخواستی ثبت نکرده‌ای.</div>';
   }catch(error){host.innerHTML='<div class="empty">دریافت درخواست‌ها ناموفق بود: '+esc(error.message)+'</div>';}
+}
+
+
+async function submitEditorOrderOffer(form){
+  if(ROLE!=="editor"||!MY_ID)throw new Error("برای ثبت پیشنهاد باید با حساب ادیتور وارد شوی.");
+  const requestId=form.elements.request_id.value;
+  const employerId=form.elements.employer_id.value;
+  const price=Number(form.elements.proposed_price.value);
+  const days=Number(form.elements.proposed_days.value);
+  if(!Number.isSafeInteger(price)||price<=0)throw new Error("قیمت پیشنهادی باید عدد صحیح و بیشتر از صفر باشد.");
+  if(!Number.isInteger(days)||days<1||days>3650)throw new Error("مدت پیشنهادی باید بین ۱ تا ۳۶۵۰ روز باشد.");
+  const button=form.querySelector("[type=submit]");button.disabled=true;button.textContent="در حال ارسال...";
+  const {error}=await sb.from("employer_order_offers").insert({
+    request_id:requestId,editor_id:MY_ID,employer_id:employerId,
+    proposed_price:price,proposed_days:days,status:"pending"
+  });
+  if(error){
+    if(error.code==="23505")throw new Error("برای این سفارش قبلاً پیشنهاد فرستاده‌ای.");
+    throw error;
+  }
+  $("#layer").innerHTML="";
+  toast("پیشنهادت برای کارفرما ارسال شد.");
+  await loadEmployerRequests();
+}
+
+function openEditorOrderOfferForm(button){
+  if(ROLE!=="editor"||!MY_ID){location.hash="#/account";return;}
+  const title=button.dataset.requestTitle||"این سفارش";
+  $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="orderOfferTitle"><h2 id="orderOfferTitle">پیشنهاد همکاری</h2><p class="community-note">برای سفارش «'+esc(title)+'» قیمت و زمان پیشنهادی خودت را وارد کن.</p><form id="editorOrderOfferForm"><input type="hidden" name="request_id" value="'+esc(button.dataset.requestId)+'"><input type="hidden" name="employer_id" value="'+esc(button.dataset.employerId)+'"><div class="field"><label for="orderOfferPrice">قیمت پیشنهادی (تومان)</label><input id="orderOfferPrice" name="proposed_price" type="number" min="1" step="1" required placeholder="مثلاً ۸۰۰۰۰۰"></div><div class="field"><label for="orderOfferDays">مدت پیشنهادی انجام (روز)</label><input id="orderOfferDays" name="proposed_days" type="number" min="1" max="3650" step="1" required placeholder="مثلاً ۷"></div><div class="err" id="orderOfferError"></div><div class="order-offer-dialog-actions"><button class="btn" type="submit">ارسال پیشنهاد به کارفرما</button><button class="btn g" type="button" data-order-offer-close>انصراف</button></div></form></section></div>';
+}
+
+let employerOrderRealtimeChannel=null;
+async function loadEmployerOrderNotifications(){
+  const host=$("#employerNotificationsContent");
+  if(!host||ROLE!=="employer"||!MY_ID)return;
+  try{
+    const {data:notifications,error}=await sb.from("employer_notifications")
+      .select("id,offer_id,title,message,is_read,created_at")
+      .eq("employer_id",MY_ID).order("created_at",{ascending:false}).limit(40);
+    if(error)throw error;
+    const items=notifications||[];
+    const unread=items.filter(item=>!item.is_read).length;
+    const count=$("#employerUnreadCount");if(count)count.textContent=unread?fa(unread):"";
+    const offerIds=[...new Set(items.map(item=>item.offer_id).filter(Boolean))];
+    let offers=[];
+    if(offerIds.length){
+      const {data:offersData,error:offerError}=await sb.from("employer_order_offers")
+        .select("id,status,proposed_price,proposed_days,editor:editors(name),request:employer_requests(title)")
+        .in("id",offerIds);
+      if(offerError)throw offerError;
+      offers=offersData||[];
+    }
+    const offerMap=new Map(offers.map(offer=>[offer.id,offer]));
+    host.innerHTML='<div class="editor-notifications-head"><h3>اعلان‌ها</h3><span class="community-note">'+(unread?fa(unread)+" اعلان خوانده‌نشده":"همه اعلان‌ها خوانده شده‌اند")+'</span></div>'+
+      (items.length?items.map(item=>{
+        const offer=offerMap.get(item.offer_id);
+        const status=offer?.status==="accepted"?"پذیرفته شده":offer?.status==="rejected"?"رد شده":"در انتظار بررسی";
+        return '<article class="order-offer-notification '+(!item.is_read?"unread":"")+'"><b>'+esc(item.title)+'</b><p>'+esc(item.message)+'</p><small class="community-note">'+esc(formatIranDateTime(item.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</small>'+(item.offer_id?'<div class="notice-actions"><button type="button" class="btn sm" data-order-offer-view="'+esc(item.offer_id)+'">مشاهده پیشنهاد · '+esc(status)+'</button></div>':"")+'</article>';
+      }).join(""):'<p class="notification-empty">هنوز اعلانی نداری.</p>');
+    const unreadIds=items.filter(item=>!item.is_read).map(item=>item.id);
+    if(unreadIds.length)await sb.from("employer_notifications").update({is_read:true}).in("id",unreadIds);
+    if(count)count.textContent="";
+  }catch(error){host.innerHTML='<p class="err">دریافت اعلان‌ها ناموفق بود: '+esc(error.message)+'</p>';}
+}
+function startEmployerOrderRealtime(){
+  if(ROLE!=="employer"||!MY_ID)return;
+  if(employerOrderRealtimeChannel)sb.removeChannel(employerOrderRealtimeChannel);
+  employerOrderRealtimeChannel=sb.channel("employer-order-notifications-"+MY_ID)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"employer_notifications",filter:"employer_id=eq."+MY_ID},payload=>{
+      loadEmployerOrderNotifications();
+      toast("پیشنهاد همکاری جدید دریافت شد.");
+    }).subscribe();
+}
+async function openEmployerOrderOffer(offerId){
+  if(ROLE!=="employer"||!MY_ID)throw new Error("فقط کارفرما می‌تواند پیشنهادها را مشاهده کند.");
+  const {data:offer,error}=await sb.from("employer_order_offers")
+    .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,editor:editors(name,avatar_url,avatar_emoji,city),request:employer_requests(title,description,price_amount,deadline,deadline_days)")
+    .eq("id",offerId).eq("employer_id",MY_ID).single();
+  if(error)throw error;
+  const editor=Array.isArray(offer.editor)?offer.editor[0]:offer.editor;
+  const request=Array.isArray(offer.request)?offer.request[0]:offer.request;
+  const status=offer.status==="accepted"?"پذیرفته شده":offer.status==="rejected"?"رد شده":"در انتظار بررسی";
+  const actions=offer.status==="pending"
+    ?'<div class="order-offer-dialog-actions"><button class="btn" type="button" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'">ثبت درخواست و قبول پیشنهاد</button><button class="btn dg" type="button" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'">رد درخواست</button></div>'
+    :'<p class="community-note">این پیشنهاد قبلاً '+esc(status)+' است.</p>';
+  $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="employerOfferTitle"><h2 id="employerOfferTitle">جزئیات پیشنهاد ادیتور</h2><p class="community-note">سفارش: '+esc(request?.title||"سفارش حذف‌شده")+'</p><div class="order-offer-detail-grid"><div><small>نام ادیتور</small><b>'+esc(editor?.name||"ادیتور")+'</b></div><div><small>قیمت پیشنهادی</small><b>'+esc(Number(offer.proposed_price).toLocaleString("fa-IR"))+' تومان</b></div><div><small>زمان پیشنهادی</small><b>'+esc(fa(offer.proposed_days)+" روز")+'</b></div><div><small>وضعیت</small><b>'+esc(status)+'</b></div></div><div class="order-offer-notice"><b>توضیحات سفارش</b><p>'+esc(request?.description||"—")+'</p></div>'+actions+'<div class="order-offer-dialog-actions"><button class="btn g" type="button" data-order-offer-close>بستن</button></div></section></div>';
+}
+async function decideEmployerOrderOffer(button){
+  if(ROLE!=="employer"||!MY_ID)throw new Error("دسترسی کارفرما لازم است.");
+  const decision=button.dataset.orderOfferDecision,offerId=button.dataset.offerId;
+  const label=decision==="accepted"?"قبول پیشنهاد":"رد پیشنهاد";
+  if(!confirm(decision==="accepted"?"این پیشنهاد را قبول می‌کنی؟ پس از ثبت، ادیتور اعلان دریافت می‌کند.":"این پیشنهاد را رد می‌کنی؟"))return;
+  button.disabled=true;button.textContent="در حال ثبت...";
+  const {data,error}=await sb.rpc("respond_to_employer_order_offer",{p_offer_id:offerId,p_decision:decision});
+  if(error)throw error;
+  $("#layer").innerHTML="";
+  if(decision==="accepted")toast("پیشنهاد پذیرفته شد؛ سیستم پرداخت به‌زودی اضافه می‌شود.");
+  else toast("پیشنهاد رد شد و ادیتور مطلع شد.");
+  await loadEmployerOrderNotifications();
+  await loadMyEmployerRequests();
 }
 
 function renderList(){
@@ -2769,6 +2902,26 @@ document.addEventListener("click", ev => {
   const go = t.closest("[data-go]");
   if (go) { location.hash = go.dataset.go; return; }
 });
+document.addEventListener("click",ev=>{
+  const start=ev.target.closest("[data-order-offer-start]");
+  if(start){ev.preventDefault();ev.stopPropagation();openEditorOrderOfferForm(start);return;}
+  const close=ev.target.closest("[data-order-offer-close]");
+  if(close){if(close.classList.contains("order-offer-modal")||close===ev.target||close.tagName==="BUTTON"){$("#layer").innerHTML="";}return;}
+  const view=ev.target.closest("[data-order-offer-view]");
+  if(view){ev.preventDefault();ev.stopPropagation();openEmployerOrderOffer(view.dataset.orderOfferView).catch(error=>toast(error.message));return;}
+  const decision=ev.target.closest("[data-order-offer-decision]");
+  if(decision){ev.preventDefault();ev.stopPropagation();decideEmployerOrderOffer(decision).catch(error=>toast(error.message));return;}
+});
+document.addEventListener("submit",ev=>{
+  if(ev.target.id==="editorOrderOfferForm"){
+    ev.preventDefault();
+    submitEditorOrderOffer(ev.target).catch(error=>{
+      const box=$("#orderOfferError");if(box)box.textContent=error.message||"ارسال پیشنهاد ناموفق بود.";
+      const button=ev.target.querySelector("[type=submit]");if(button){button.disabled=false;button.textContent="ارسال پیشنهاد به کارفرما";}
+    });
+  }
+});
+
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") { closeModal(); setMenuOpen(false); $("#accountSwitcherMenu")?.remove(); $("[data-account-switcher-toggle]")?.setAttribute("aria-expanded","false"); }
   if (ev.key === "Enter" && ev.target.id === "pw") runAction("login");
