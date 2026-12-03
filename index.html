@@ -890,6 +890,82 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 @media(max-width:700px){.top .wrap{gap:8px;padding:8px 0}.nav-user-slot{max-width:42%}.nav-user-pill{gap:7px;padding:5px 10px 5px 6px}.nav-user-avatar{width:38px;height:38px;flex-basis:38px;font-size:17px}.nav-user-name{max-width:115px;font-size:15px}.brand{font-size:17px}.brand .mk{width:38px;height:38px}.menu-toggle{width:40px;height:40px}}
 @media(max-width:390px){.nav-user-slot{max-width:39%}.nav-user-name{max-width:78px;font-size:13px}.nav-user-avatar{width:34px;height:34px;flex-basis:34px}.brand{gap:7px;font-size:15px}}
 
+
+/* Header layout refinement: keep account capsule in the normal flow */
+.top .wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(8px,1.8vw,16px);
+  min-height:68px;
+}
+.brand{
+  flex:0 1 auto;
+  min-width:0;
+  max-width:42%;
+  gap:10px;
+}
+.brand>span:last-child{display:block;min-width:0;overflow:hidden}
+#brand,#brandSub{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.nav-user-slot{
+  position:relative;
+  inset:auto;
+  transform:none;
+  width:auto;
+  max-width:min(36vw,330px);
+  min-width:0;
+  flex:0 1 auto;
+  margin-inline:auto;
+  z-index:2;
+}
+.nav-user-pill{
+  width:auto;
+  max-width:100%;
+  min-width:0;
+  justify-content:flex-start;
+  gap:clamp(6px,1vw,11px);
+  padding:6px 12px 6px 7px;
+}
+.nav-user-name{
+  min-width:0;
+  max-width:clamp(90px,18vw,220px);
+  font-size:clamp(14px,1.35vw,19px);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.nav-user-avatar{
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  font-size:18px;
+}
+.menu-toggle{flex:0 0 auto}
+@media(max-width:700px){
+  .top .wrap{gap:8px;padding:8px 0;min-height:60px}
+  .brand{max-width:calc(100% - 104px);gap:7px;font-size:17px}
+  .brand .mk{width:38px;height:38px;flex:0 0 38px}
+  .nav-user-slot{max-width:none;flex:0 0 auto;margin-inline:0}
+  .nav-user-pill{gap:4px;padding:4px}
+  .nav-user-name{display:none}
+  .nav-user-avatar{width:36px;height:36px;flex-basis:36px;font-size:16px}
+  .nav-user-chevron{font-size:10px}
+  .menu-toggle{width:40px;height:40px}
+}
+@media(max-width:390px){
+  .top .wrap{gap:6px}
+  .brand{max-width:calc(100% - 92px);gap:6px;font-size:15px}
+  .brand .mk{width:34px;height:34px;flex-basis:34px}
+  .nav-user-avatar{width:33px;height:33px;flex-basis:33px}
+  .menu-toggle{width:38px;height:38px}
+}
+
 </style>
 </head>
 <body>
@@ -993,7 +1069,7 @@ const UI_LBL = {
    ================================================== */
 const ORANGE_THEME = {bg:"#100b07",surface:"#1c130d",surface2:"#2a1a10",primary:"#f97316",primary2:"#fb923c",accent:"#fdba74",text:"#fff7ed",muted:"#c4a995"};
 const FALLBACK_CFG = {
-  brand:"انجمن ادیتوران", brandSub:"جامعه‌ی ادیتورهای حرفه‌ای ایران",
+  brand:"انجمن ادیتوران طراحی", brandSub:"جامعه‌ی ادیتورهای حرفه‌ای ایران",
   fonts:{display:"Jomhuria",body:"Vazirmatn"},
   customFonts:[],
   colors:{...ORANGE_THEME},
