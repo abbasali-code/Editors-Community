@@ -2197,8 +2197,8 @@ function renderMembershipForm(){
         <div class="field"><label for="emp_gender">جنسیت</label><select id="emp_gender"><option value="male">مرد</option><option value="female">زن</option></select></div>
         <div class="field"><label for="emp_age">سن</label><input id="emp_age" type="number" min="10" max="100"></div>
         <div class="field"><label for="emp_phone">شماره تماس</label><input id="emp_phone" type="tel" maxlength="30"></div>
-        <div class="field"><label for="emp_platform">انتخاب پیام‌رسان</label><select id="emp_platform"><option value="rubika">روبیکا</option><option value="eitaa">ایتا</option></select></div>
-        <div class="field"><label for="emp_contact">آیدی پیام‌رسان</label><input id="emp_contact" maxlength="80" placeholder="@username"></div>
+        <div class="field"><label for="emp_platform">انتخاب پیام‌رسان</label><select id="emp_platform" required><option value="rubika">روبیکا</option><option value="eitaa">ایتا</option></select></div>
+        <div class="field"><label id="emp_contact_label" for="emp_contact">آیدی روبیکا</label><input id="emp_contact" maxlength="80" placeholder="@username" required></div>
         <div class="field full"><label for="emp_city">شهر</label><input id="emp_city" maxlength="80"></div>
       </div>
       <div class="field"><label for="m_email">ایمیل ثبت‌نام</label><input id="m_email" type="email" maxlength="180" autocomplete="email" required></div>
@@ -2234,6 +2234,16 @@ function renderMembershipForm(){
     setMembershipType(button.dataset.memberType);
   });
   setMembershipType("editor");
+  const employerPlatform=$("#emp_platform");
+  const employerContactLabel=$("#emp_contact_label");
+  const employerContactInput=$("#emp_contact");
+  const updateEmployerContactLabel=()=>{
+    const isEitaa=employerPlatform.value==="eitaa";
+    employerContactLabel.textContent=isEitaa?"آیدی ایتا":"آیدی روبیکا";
+    employerContactInput.placeholder=isEitaa?"آیدی ایتا، مثلاً @username":"آیدی روبیکا، مثلاً @username";
+  };
+  employerPlatform.addEventListener("change",updateEmployerContactLabel);
+  updateEmployerContactLabel();
   let portfolioItemCount = 0;
   const portfolioHost = $("#m_portfolio_items");
   const updatePortfolioCount = () => {
@@ -2275,7 +2285,7 @@ function renderMembershipForm(){
         const displayName=$("#emp_display").value.trim(),firstName=$("#emp_first").value.trim(),lastName=$("#emp_last").value.trim();
         const age=Number($("#emp_age").value),phone=$("#emp_phone").value.trim(),platform=$("#emp_platform").value,contactId=$("#emp_contact").value.trim().replace(/^@/,""),city=$("#emp_city").value.trim(),gender=$("#emp_gender").value;
         if(password.length<7)throw new Error("رمز عبور باید حداقل ۷ کاراکتر باشد.");
-        if(!displayName||!firstName||!lastName||!phone||!contactId||!city||!Number.isInteger(age)||age<10||age>100)throw new Error("همه اطلاعات کارفرما را کامل و درست وارد کن.");
+        if(!displayName||!firstName||!lastName||!phone||!["rubika","eitaa"].includes(platform)||contactId.length<2||!city||!Number.isInteger(age)||age<10||age>100)throw new Error("همه اطلاعات کارفرما را کامل کن و آیدی روبیکا یا ایتا را وارد کن.");
         const signupClient=authClients.employer;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب کارفرما وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,member_type:"employer",display_name:displayName}}});
         if(authError)throw authError;if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد.");if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
         authUserId=authData.user.id;if(authData.session)await signupClient.auth.signOut({scope:"local"});
