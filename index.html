@@ -3098,8 +3098,15 @@ document.addEventListener("click", ev => {
 document.addEventListener("click",ev=>{
   const start=ev.target.closest("[data-order-offer-start]");
   if(start){ev.preventDefault();ev.stopPropagation();openEditorOrderOfferForm(start);return;}
-  const close=ev.target.closest("[data-order-offer-close]");
-  if(close){if(close===ev.target||close.tagName==="BUTTON"){$("#layer").innerHTML="";}return;}
+  // Only an actual backdrop click or an explicit close button closes the modal.
+  // Do not match the modal wrapper for clicks on its inner action buttons.
+  const closeBackdrop=ev.target.matches(".order-offer-modal[data-order-offer-close]");
+  const closeButton=ev.target.closest("button[data-order-offer-close]");
+  if(closeBackdrop||closeButton){
+    ev.preventDefault();
+    $("#layer").innerHTML="";
+    return;
+  }
   const view=ev.target.closest("[data-order-offer-view]");
   if(view){ev.preventDefault();ev.stopPropagation();(async()=>{
     const {error:readError}=await sb.from("employer_notifications").update({is_read:true}).eq("employer_id",MY_ID).eq("offer_id",view.dataset.orderOfferView);
