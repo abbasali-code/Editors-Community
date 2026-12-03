@@ -401,16 +401,20 @@ details.q summary::after{font-size:30px}
   .welc .mbox h3{font-size:40px}
 }
 
-/* Subtle scroll reveal: content fades in as it enters the viewport */
+/* Scroll reveal دوطرفه: هر بار ورود/خروج از محدوده دید اجرا می‌شود */
 [data-scroll-reveal]{
-  /* Content must remain visible even if IntersectionObserver is unavailable or delayed. */
-  opacity:1;
-  transform:none;
-  transition:opacity .36s ease,transform .36s cubic-bezier(.2,.7,.2,1);
+  opacity:0;
+  transform:translate3d(0,18px,0);
+  filter:blur(3px);
+  transition:
+    opacity .58s cubic-bezier(.22,.61,.36,1),
+    transform .58s cubic-bezier(.22,.61,.36,1),
+    filter .58s cubic-bezier(.22,.61,.36,1);
 }
 [data-scroll-reveal].is-visible{
   opacity:1;
-  transform:none;
+  transform:translate3d(0,0,0);
+  filter:blur(0);
 }
 @media(prefers-reduced-motion:reduce){
   [data-scroll-reveal],[data-scroll-reveal].is-visible{
@@ -420,14 +424,6 @@ details.q summary::after{font-size:30px}
     transition:none;
     will-change:auto;
   }
-}
-
-/* Keep the first-screen hero visible immediately; preserve reveal effects elsewhere. */
-.hero [data-scroll-reveal],
-.hero [data-scroll-reveal].is-visible{
-  opacity:1;
-  transform:none;
-  transition:none;
 }
 
 
@@ -2930,7 +2926,8 @@ async function runAction(name, btn){
 (function initScrollReveal(){
   const selector = [
     "#app h1","#app h2","#app h3","#app h4","#app p",
-    "#app .eyebrow","#app .stat","#app .erow","#app .srow",
+    "#app .eyebrow","#app .stat","#app .stats","#app .box","#app .card",
+    "#app .about > *","#app .grid2 > *","#app .erow","#app .srow",
     "#app .step","#app .tcard","#app details.q","#app .cta",
     "#app .ph","#app .blk","#app .pf","#app .pn","#app .arr-h",
     "#app .arow","#app .pill","#app .chip",
@@ -2943,7 +2940,7 @@ async function runAction(name, btn){
     entries.forEach(entry => {
       entry.target.classList.toggle("is-visible", entry.isIntersecting);
     });
-  }, { threshold: 0.04, rootMargin: "0px 0px -5% 0px" });
+  }, { threshold: 0, rootMargin: "-6% 0px -6% 0px" });
 
   function scan(root){
     if (!root || root.nodeType !== 1) return;
