@@ -2906,7 +2906,7 @@ document.addEventListener("click",ev=>{
   const start=ev.target.closest("[data-order-offer-start]");
   if(start){ev.preventDefault();ev.stopPropagation();openEditorOrderOfferForm(start);return;}
   const close=ev.target.closest("[data-order-offer-close]");
-  if(close){if(close.classList.contains("order-offer-modal")||close===ev.target||close.tagName==="BUTTON"){$("#layer").innerHTML="";}return;}
+  if(close){if(close===ev.target||close.tagName==="BUTTON"){$("#layer").innerHTML="";}return;}
   const view=ev.target.closest("[data-order-offer-view]");
   if(view){ev.preventDefault();ev.stopPropagation();openEmployerOrderOffer(view.dataset.orderOfferView).catch(error=>toast(error.message));return;}
   const decision=ev.target.closest("[data-order-offer-decision]");
