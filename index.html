@@ -1720,24 +1720,33 @@ async function openEmployerOrderOffer(offerId){
   const editor=Array.isArray(offer.editor)?offer.editor[0]:offer.editor;
   const request=Array.isArray(offer.request)?offer.request[0]:offer.request;
   const status=offer.status==="accepted"?"پذیرفته شده":offer.status==="rejected"?"رد شده":"در انتظار بررسی";
+  const responseTime=offer.responded_at
+    ?'<div><small>زمان پاسخ</small><b>'+esc(formatIranDateTime(offer.responded_at,{dateStyle:"medium",timeStyle:"short"}))+'</b></div>'
+    :"";
   const actions=offer.status==="pending"
-    ?'<div class="order-offer-dialog-actions"><button class="btn" type="button" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'">ثبت درخواست و قبول پیشنهاد</button><button class="btn dg" type="button" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'">رد درخواست</button></div>'
+    ?'<div class="order-offer-dialog-actions"><button class="btn" type="button" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'">ثبت درخواست</button><button class="btn dg" type="button" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'">رد درخواست</button></div><p class="community-note">با انتخاب «ثبت درخواست»، پیشنهاد ادیتور را می‌پذیری و اعلان تأیید برای او ارسال می‌شود.</p>'
     :'<p class="community-note">این پیشنهاد قبلاً '+esc(status)+' است.</p>';
-  $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="employerOfferTitle"><h2 id="employerOfferTitle">جزئیات پیشنهاد ادیتور</h2><p class="community-note">سفارش: '+esc(request?.title||"سفارش حذف‌شده")+'</p><div class="order-offer-detail-grid"><div><small>نام ادیتور</small><b>'+esc(editor?.name||"ادیتور")+'</b></div><div><small>قیمت پیشنهادی</small><b>'+esc(Number(offer.proposed_price).toLocaleString("fa-IR"))+' تومان</b></div><div><small>زمان پیشنهادی</small><b>'+esc(fa(offer.proposed_days)+" روز")+'</b></div><div><small>وضعیت</small><b>'+esc(status)+'</b></div></div><div class="order-offer-notice"><b>توضیحات سفارش</b><p>'+esc(request?.description||"—")+'</p></div>'+actions+'<div class="order-offer-dialog-actions"><button class="btn g" type="button" data-order-offer-close>بستن</button></div></section></div>';
+  $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="employerOfferTitle"><h2 id="employerOfferTitle">جزئیات پیشنهاد ادیتور</h2><p class="community-note">سفارش: '+esc(request?.title||"سفارش حذف‌شده")+'</p><div class="order-offer-detail-grid"><div><small>نام ادیتور</small><b>'+esc(editor?.name||"ادیتور")+'</b></div><div><small>قیمت پیشنهادی</small><b>'+esc(Number(offer.proposed_price).toLocaleString("fa-IR"))+' تومان</b></div><div><small>زمان پیشنهادی</small><b>'+esc(fa(offer.proposed_days)+" روز")+'</b></div><div><small>وضعیت</small><b>'+esc(status)+'</b></div>'+responseTime+'</div><div class="order-offer-notice"><b>توضیحات سفارش</b><p>'+esc(request?.description||"—")+'</p></div>'+actions+'<div class="order-offer-dialog-actions"><button class="btn g" type="button" data-order-offer-close>بستن</button></div></section></div>';
 }
 async function decideEmployerOrderOffer(button){
   if(ROLE!=="employer"||!MY_ID)throw new Error("دسترسی کارفرما لازم است.");
   const decision=button.dataset.orderOfferDecision,offerId=button.dataset.offerId;
-  const label=decision==="accepted"?"قبول پیشنهاد":"رد پیشنهاد";
+  if(!["accepted","rejected"].includes(decision))throw new Error("وضعیت انتخاب‌شده معتبر نیست.");
   if(!confirm(decision==="accepted"?"این پیشنهاد را قبول می‌کنی؟ پس از ثبت، ادیتور اعلان دریافت می‌کند.":"این پیشنهاد را رد می‌کنی؟"))return;
   button.disabled=true;button.textContent="در حال ثبت...";
-  const {data,error}=await sb.rpc("respond_to_employer_order_offer",{p_offer_id:offerId,p_decision:decision});
-  if(error)throw error;
-  $("#layer").innerHTML="";
-  if(decision==="accepted")toast("پیشنهاد پذیرفته شد؛ سیستم پرداخت به‌زودی اضافه می‌شود.");
-  else toast("پیشنهاد رد شد و ادیتور مطلع شد.");
-  await loadEmployerOrderNotifications();
-  await loadMyEmployerRequests();
+  try{
+    const {error}=await sb.rpc("respond_to_employer_order_offer",{p_offer_id:offerId,p_decision:decision});
+    if(error)throw error;
+    $("#layer").innerHTML="";
+    if(decision==="accepted")toast("پیشنهاد پذیرفته شد؛ سیستم پرداخت به‌زودی اضافه می‌شود.");
+    else toast("پیشنهاد رد شد و ادیتور مطلع شد.");
+    await loadEmployerOrderNotifications();
+    await loadMyEmployerRequests();
+  }catch(error){
+    button.disabled=false;
+    button.textContent=decision==="accepted"?"ثبت درخواست":"رد درخواست";
+    throw error;
+  }
 }
 
 function renderList(){
