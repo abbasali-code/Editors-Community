@@ -1048,6 +1048,15 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   .employer-order-review-head h2{font-size:25px}
 }
 
+ 
+.employer-order-card-actions{display:flex;align-items:stretch;gap:8px;margin-top:2px}
+.employer-order-card-actions .employer-order-review{flex:1;margin:0}
+.employer-order-card-actions .employer-order-delete{flex:0 0 auto;min-width:104px}
+@media(max-width:480px){
+  .employer-order-card-actions{flex-direction:column}
+  .employer-order-card-actions>*{width:100%;min-height:40px}
+}
+
 </style>
 </head>
 <body>
@@ -1643,7 +1652,10 @@ async function loadEmployerRequests(){
     // پیشنهادهای قبلی ادیتور را مشخص می‌کنیم تا برای یک سفارش دوباره پیشنهاد تکراری ثبت نکند.
     let existingOfferIds=new Set();
     if(ROLE==="editor"){
-      const {data:offers,error:offersError}=await sb.from("employer_order_offers").select("request_id").eq("editor_id",MY_ID);
+      const {data:offers,error:offersError}=await sb.from("employer_order_offers")
+        .select("request_id,status")
+        .eq("editor_id",MY_ID)
+        .in("status",["pending","accepted"]);
       if(offersError)throw offersError;
       existingOfferIds=new Set((offers||[]).map(offer=>offer.request_id));
     }
@@ -1734,7 +1746,7 @@ function employerOwnRequestCard(request,offers){
     (accepted?'<div class="employer-order-winner">پیشنهاد انتخاب‌شده: '+esc(Number(accepted.proposed_price).toLocaleString("fa-IR"))+' تومان · '+esc(fa(accepted.proposed_days))+' روز</div>':"")+
     acceptedEditor+
     '<div class="employer-request-footer"><span>مهلت سفارش: '+esc(formatIranDateTime(request.deadline,{dateStyle:"medium",timeStyle:"short"}))+'</span><span>'+esc(formatIranDateTime(request.created_at,{dateStyle:"medium"}))+'</span></div>'+
-    '<button type="button" class="btn sm employer-order-review" data-employer-request-offers="'+esc(request.id)+'">بررسی پیشنهادهای ادیتورها <span>›</span></button>'+
+    '<div class="employer-order-card-actions"><button type="button" class="btn sm employer-order-review" data-employer-request-offers="'+esc(request.id)+'">بررسی پیشنهادهای ادیتورها <span>›</span></button><button type="button" class="btn sm dg employer-order-delete" data-employer-request-delete="'+esc(request.id)+'">حذف سفارش</button></div>'+
   '</article>';
 }
 async function loadMyEmployerRequests(){
@@ -1763,6 +1775,36 @@ async function loadMyEmployerRequests(){
     host.innerHTML='<div class="empty">دریافت سفارش‌ها ناموفق بود: '+esc(error.message)+'</div>';
   }
 }
+async function deleteEmployerRequest(button){
+  if(ROLE!=="employer"||!MY_ID)throw new Error("فقط صاحب سفارش می‌تواند آن را حذف کند.");
+  const requestId=button.dataset.employerRequestDelete;
+  if(!requestId)throw new Error("شناسه سفارش معتبر نیست.");
+  const card=button.closest(".employer-order-card");
+  const title=card?.querySelector("h3")?.textContent?.trim()||"این سفارش";
+  if(!confirm("سفارش «"+title+"» برای همیشه حذف شود؟ تمام پیشنهادهای ثبت‌شده و اعلان‌های مرتبط با آن هم از دیتابیس پاک می‌شوند."))return;
+  const previousText=button.textContent;
+  button.disabled=true;
+  button.textContent="در حال حذف...";
+  try{
+    const {data,error}=await sb.from("employer_requests")
+      .delete()
+      .eq("id",requestId)
+      .eq("employer_id",MY_ID)
+      .select("id")
+      .maybeSingle();
+    if(error)throw error;
+    if(!data?.id)throw new Error("سفارش حذف نشد؛ ممکن است دیگر وجود نداشته باشد یا دسترسی کافی نداشته باشی.");
+    toast("سفارش و پیشنهادها و اعلان‌های وابسته از دیتابیس حذف شدند.");
+    await Promise.all([loadMyEmployerRequests(),loadEmployerOrderNotifications()]);
+    const openReview=$("#layer .employer-order-dialog");
+    if(openReview)$("#layer").innerHTML="";
+  }catch(error){
+    button.disabled=false;
+    button.textContent=previousText;
+    throw error;
+  }
+}
+
 async function openEmployerRequestOffers(requestId){
   if(ROLE!=="employer"||!MY_ID)throw new Error("فقط کارفرما می‌تواند پیشنهادهای سفارش را بررسی کند.");
   const [{data:request,error:requestError},{data:offers,error:offersError}]=await Promise.all([
@@ -3136,6 +3178,8 @@ document.addEventListener("click",ev=>{
     await loadEmployerOrderNotifications();
     await openEmployerRequestOffers(linkedOffer.request_id);
   })().catch(error=>toast(error.message));return;}
+  const deleteRequest=ev.target.closest("[data-employer-request-delete]");
+  if(deleteRequest){ev.preventDefault();ev.stopPropagation();deleteEmployerRequest(deleteRequest).catch(error=>toast(error.message));return;}
   const requestOffers=ev.target.closest("[data-employer-request-offers]");
   if(requestOffers){ev.preventDefault();ev.stopPropagation();openEmployerRequestOffers(requestOffers.dataset.employerRequestOffers).catch(error=>toast(error.message));return;}
   const decision=ev.target.closest("[data-order-offer-decision]");
