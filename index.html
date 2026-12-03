@@ -988,6 +988,66 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 .order-offer-notification p{margin:6px 0;color:var(--mu);font-size:13px;line-height:1.8}
 @media(max-width:520px){.order-offer-dialog{padding:17px}.order-offer-detail-grid{grid-template-columns:1fr}.order-offer-dialog-actions>*{flex:1}}
 
+
+/* مدیریت سفارش‌ها و مقایسه پیشنهادهای ادیتورها */
+.employer-orders-panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.employer-orders-panel-head h2{font-size:clamp(26px,3vw,34px)}
+.employer-orders-panel-head p{margin:5px 0 0;font-size:13px}
+.employer-order-card{gap:13px;transition:border-color .18s,transform .18s}
+.employer-order-card:hover{border-color:var(--pri2);transform:translateY(-2px)}
+.employer-order-meta{grid-template-columns:repeat(3,minmax(0,1fr))}
+.employer-order-state{display:inline-flex;align-items:center;padding:4px 10px;border:1px solid var(--ln);border-radius:8px;font-size:11px;white-space:nowrap}
+.employer-order-state.open{color:#86efac;border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08)}
+.employer-order-state.closed{color:var(--acc);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.employer-order-state.rejected{color:#fca5a5;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
+.employer-order-review{width:100%;margin-top:2px;justify-content:space-between}
+.employer-order-review span{font-size:24px;line-height:1}
+.employer-order-winner{padding:9px 11px;border:1px solid rgba(34,197,94,.28);border-radius:9px;background:rgba(34,197,94,.07);color:#86efac;font-size:12px}
+.employer-order-dialog{width:min(100%,820px);max-height:92vh}
+.employer-order-review-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.employer-order-review-head>div>small{color:var(--acc);font-size:12px}
+.employer-order-review-head h2{margin:3px 0 5px}
+.employer-order-review-head p{margin:0;color:var(--mu);font-size:13px}
+.employer-order-detail-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.employer-order-detail-summary>span{padding:11px;border:1px solid var(--ln);border-radius:10px;background:var(--s2);min-width:0}
+.employer-order-detail-summary small,.employer-order-detail-summary b{display:block}
+.employer-order-detail-summary small{color:var(--mu);font-size:11px}
+.employer-order-detail-summary b{margin-top:4px;font-size:13px;overflow-wrap:anywhere}
+.employer-order-recommendation{display:flex;align-items:center;gap:12px;padding:14px;margin:12px 0;border:1px solid rgba(251,146,60,.38);border-radius:13px;background:rgba(249,115,22,.07)}
+.employer-order-recommendation-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:rgba(249,115,22,.16);color:var(--acc);font-size:22px}
+.employer-order-recommendation small,.employer-order-recommendation b{display:block}
+.employer-order-recommendation small{color:var(--acc);font-size:11px}
+.employer-order-recommendation b{font-size:17px}
+.employer-order-recommendation p{margin:2px 0;color:var(--tx);font-size:13px}
+.employer-order-recommendation span{color:var(--mu);font-size:11px}
+.employer-order-ranking-note{padding:10px 12px;border-radius:9px;background:var(--s2);color:var(--mu);font-size:12px;line-height:1.9;margin-bottom:14px}
+.employer-offer-row{padding:14px;margin:9px 0;border:1px solid var(--ln);border-radius:13px;background:var(--s2)}
+.employer-offer-row.accepted{border-color:rgba(34,197,94,.42)}
+.employer-offer-row.rejected{opacity:.78}
+.employer-offer-row-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.employer-offer-row-top>div{display:grid;gap:2px}
+.employer-offer-row-top>div>small{color:var(--mu);font-size:10px}
+.employer-offer-row-top>div>b{font-size:18px}
+.employer-offer-row-top>div>span{color:var(--mu);font-size:11px}
+.employer-offer-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}
+.employer-offer-values>div{padding:9px 10px;border:1px solid var(--ln);border-radius:9px;background:var(--s1)}
+.employer-offer-values small,.employer-offer-values b{display:block}
+.employer-offer-values small{color:var(--mu);font-size:11px}
+.employer-offer-values b{margin-top:3px;font-size:14px}
+.employer-offer-tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.employer-offer-tag{padding:3px 8px;border-radius:7px;background:rgba(249,115,22,.13);color:var(--acc);font-size:10px}
+.employer-offer-tag.best{background:rgba(34,197,94,.12);color:#86efac}
+.employer-offer-date,.employer-offer-response{display:block;color:var(--mu);font-size:10px;margin-top:5px}
+.employer-offer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.employer-offer-actions .btn{flex:1}
+@media(max-width:560px){
+  .employer-order-meta{grid-template-columns:1fr 1fr}
+  .employer-order-detail-summary{grid-template-columns:1fr 1fr}
+  .employer-order-dialog{padding:15px}
+  .employer-offer-row{padding:11px}
+  .employer-order-review-head h2{font-size:25px}
+}
+
 </style>
 </head>
 <body>
@@ -1600,7 +1660,7 @@ async function loadEmployerRequests(){
 async function renderEmployerDashboard(){
   if(ROLE!=="employer"||!MY_ID){location.hash="#/employer-panel";return;}
   VIEW="employer-dashboard";
-  app().innerHTML='<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card"><span class="eyebrow">پنل اختصاصی کارفرما</span><h1>سلام '+esc(MY_EMPLOYER_NAME||"کارفرما")+' 👋</h1><p class="muted">از این بخش می‌توانی درخواست پروژه ثبت کنی تا در تابلو اعلانات نمایش داده شود.</p><div class="notification-dropdown-wrap"><details class="account-dropdown notifications-dropdown" id="employerNotifications"><summary>اعلان‌ها <span id="employerUnreadCount" class="notification-count"></span></summary><div class="account-dropdown-content" id="employerNotificationsContent"><p class="notification-empty">در حال دریافت اعلان‌ها...</p></div></details></div><form id="employerRequestForm" class="verification-form"><div class="field full"><label for="er_title">عنوان درخواست</label><input id="er_title" maxlength="120" minlength="5" required placeholder="مثلاً طراحی لوگو برای برند"></div><div class="field full"><label for="er_description">توضیحات تکمیلی درخواست</label><textarea id="er_description" rows="5" maxlength="4000" minlength="20" required placeholder="جزئیات پروژه و موارد موردنیاز را توضیح بده..."></textarea></div><div class="field"><label for="er_price">قیمت پیشنهادی (تومان)</label><input id="er_price" type="number" min="1" step="1" required placeholder="مثلاً ۵۰۰۰۰۰"></div><div class="field"><label for="er_deadline_days">مدت مهلت انجام (روز)</label><input id="er_deadline_days" type="number" min="1" max="3650" step="1" required placeholder="مثلاً ۱۰۰"><small class="muted" id="er_deadline_preview">مدت را به روز وارد کن؛ موعد نهایی با زمان ایران محاسبه می‌شود.</small></div><div class="field full"><label for="er_profession">حرفه موردنیاز</label><select id="er_profession" required><option value="">انتخاب حرفه</option>'+PROFESSIONS.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join("")+'</select></div><div class="field full"><button class="btn full" id="er_submit" type="submit">ثبت درخواست در تابلو اعلانات</button><div class="err" id="er_error"></div></div></form></div><div class="card" style="margin-top:18px"><h2>درخواست‌های ثبت‌شده من</h2><div id="myEmployerRequests" class="employer-board-grid"><div class="empty">در حال دریافت...</div></div></div></div>';
+  app().innerHTML='<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card"><span class="eyebrow">پنل اختصاصی کارفرما</span><h1>سلام '+esc(MY_EMPLOYER_NAME||"کارفرما")+' 👋</h1><p class="muted">از این بخش می‌توانی درخواست پروژه ثبت کنی تا در تابلو اعلانات نمایش داده شود.</p><div class="notification-dropdown-wrap"><details class="account-dropdown notifications-dropdown" id="employerNotifications"><summary>اعلان‌ها <span id="employerUnreadCount" class="notification-count"></span></summary><div class="account-dropdown-content" id="employerNotificationsContent"><p class="notification-empty">در حال دریافت اعلان‌ها...</p></div></details></div><form id="employerRequestForm" class="verification-form"><div class="field full"><label for="er_title">عنوان درخواست</label><input id="er_title" maxlength="120" minlength="5" required placeholder="مثلاً طراحی لوگو برای برند"></div><div class="field full"><label for="er_description">توضیحات تکمیلی درخواست</label><textarea id="er_description" rows="5" maxlength="4000" minlength="20" required placeholder="جزئیات پروژه و موارد موردنیاز را توضیح بده..."></textarea></div><div class="field"><label for="er_price">قیمت پیشنهادی (تومان)</label><input id="er_price" type="number" min="1" step="1" required placeholder="مثلاً ۵۰۰۰۰۰"></div><div class="field"><label for="er_deadline_days">مدت مهلت انجام (روز)</label><input id="er_deadline_days" type="number" min="1" max="3650" step="1" required placeholder="مثلاً ۱۰۰"><small class="muted" id="er_deadline_preview">مدت را به روز وارد کن؛ موعد نهایی با زمان ایران محاسبه می‌شود.</small></div><div class="field full"><label for="er_profession">حرفه موردنیاز</label><select id="er_profession" required><option value="">انتخاب حرفه</option>'+PROFESSIONS.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.label)+'</option>').join("")+'</select></div><div class="field full"><button class="btn full" id="er_submit" type="submit">ثبت درخواست در تابلو اعلانات</button><div class="err" id="er_error"></div></div></form></div><div class="card employer-orders-panel" style="margin-top:18px"><div class="employer-orders-panel-head"><div><h2>مدیریت سفارش‌ها و پیشنهادها</h2><p class="muted">هر سفارش را باز کن، همه پیشنهادهای ادیتورها را کنار هم ببین و بهترین گزینه را انتخاب کن.</p></div></div><div id="myEmployerRequests" class="employer-board-grid"><div class="empty">در حال دریافت...</div></div></div></div>';
   const form=$("#employerRequestForm");
   const deadlineDaysInput=$("#er_deadline_days"),deadlinePreview=$("#er_deadline_preview");
   const updateDeadlinePreview=()=>{
@@ -1633,14 +1693,138 @@ async function renderEmployerDashboard(){
   await loadEmployerOrderNotifications();
   startEmployerOrderRealtime();
 }
+function calculateOrderOfferRanking(offers){
+  const pending=(offers||[]).filter(offer=>offer.status==="pending");
+  if(!pending.length)return {ranked:[],cheapest:null,fastest:null,best:null};
+  const prices=pending.map(offer=>Number(offer.proposed_price));
+  const days=pending.map(offer=>Number(offer.proposed_days));
+  const minPrice=Math.min(...prices),maxPrice=Math.max(...prices);
+  const minDays=Math.min(...days),maxDays=Math.max(...days);
+  const ranked=pending.map(offer=>{
+    const price=Number(offer.proposed_price),duration=Number(offer.proposed_days);
+    const priceScore=(price-minPrice)/(maxPrice-minPrice||1);
+    const timeScore=(duration-minDays)/(maxDays-minDays||1);
+    return {...offer,recommendationScore:priceScore+timeScore};
+  }).sort((a,b)=>a.recommendationScore-b.recommendationScore||
+    Number(a.proposed_price)-Number(b.proposed_price)||
+    Number(a.proposed_days)-Number(b.proposed_days));
+  const cheapest=[...pending].sort((a,b)=>Number(a.proposed_price)-Number(b.proposed_price)||Number(a.proposed_days)-Number(b.proposed_days))[0];
+  const fastest=[...pending].sort((a,b)=>Number(a.proposed_days)-Number(b.proposed_days)||Number(a.proposed_price)-Number(b.proposed_price))[0];
+  return {ranked,cheapest,fastest,best:ranked[0]||null};
+}
+function employerOwnRequestCard(request,offers){
+  const list=offers||[];
+  const ranking=calculateOrderOfferRanking(list);
+  const isClosed=request.status==="closed";
+  const accepted=list.find(offer=>offer.status==="accepted");
+  const profession=PROFESSIONS.find(item=>item.id===request.profession_id)?.label||"حرفه نامشخص";
+  const state=isClosed?"سفارش بسته شده":"در انتظار انتخاب ادیتور";
+  const lowest=ranking.cheapest?Number(ranking.cheapest.proposed_price).toLocaleString("fa-IR")+" تومان":"هنوز پیشنهادی نیست";
+  const fastest=ranking.fastest?fa(ranking.fastest.proposed_days)+" روز":"—";
+  const acceptedEditor=accepted?"<small class=\"employer-order-winner\">انتخاب نهایی انجام شد</small>":"";
+  return '<article class="employer-request-card employer-order-card">'+
+    '<div class="employer-request-top"><span class="employer-request-profession">'+esc(profession)+'</span><span class="employer-order-state '+(isClosed?"closed":"open")+'">'+esc(state)+'</span></div>'+
+    '<h3>'+esc(request.title)+'</h3>'+
+    '<p class="employer-request-description">'+esc(request.description)+'</p>'+
+    '<div class="employer-request-meta employer-order-meta">'+
+      '<span><small>تعداد پیشنهادها</small><b>'+fa(list.length)+' پیشنهاد</b></span>'+
+      '<span><small>کمترین قیمت پیشنهادی</small><b>'+esc(lowest)+'</b></span>'+
+      '<span><small>سریع‌ترین زمان</small><b>'+esc(fastest)+'</b></span>'+
+    '</div>'+
+    (accepted?'<div class="employer-order-winner">پیشنهاد انتخاب‌شده: '+esc(Number(accepted.proposed_price).toLocaleString("fa-IR"))+' تومان · '+esc(fa(accepted.proposed_days))+' روز</div>':"")+
+    acceptedEditor+
+    '<div class="employer-request-footer"><span>مهلت سفارش: '+esc(formatIranDateTime(request.deadline,{dateStyle:"medium",timeStyle:"short"}))+'</span><span>'+esc(formatIranDateTime(request.created_at,{dateStyle:"medium"}))+'</span></div>'+
+    '<button type="button" class="btn sm employer-order-review" data-employer-request-offers="'+esc(request.id)+'">بررسی پیشنهادهای ادیتورها <span>›</span></button>'+
+  '</article>';
+}
 async function loadMyEmployerRequests(){
   const host=$("#myEmployerRequests");if(!host||ROLE!=="employer"||!MY_ID)return;
   try{
-    const {data,error}=await sb.from("employer_requests").select("id,title,description,price_amount,deadline,deadline_days,profession_id,created_at,employer_id,employers(display_name,city)").eq("employer_id",MY_ID).order("created_at",{ascending:false}).limit(100);
-    if(error)throw error;
-    host.innerHTML=data?.length?data.map(employerRequestCard).join(""):'<div class="empty">هنوز درخواستی ثبت نکرده‌ای.</div>';
-  }catch(error){host.innerHTML='<div class="empty">دریافت درخواست‌ها ناموفق بود: '+esc(error.message)+'</div>';}
+    const [requestResult,offerResult]=await Promise.all([
+      sb.from("employer_requests")
+        .select("id,title,description,price_amount,deadline,deadline_days,profession_id,created_at,employer_id,status")
+        .eq("employer_id",MY_ID).order("created_at",{ascending:false}).limit(100),
+      sb.from("employer_order_offers")
+        .select("id,request_id,proposed_price,proposed_days,status,created_at")
+        .eq("employer_id",MY_ID).order("created_at",{ascending:false}).limit(500)
+    ]);
+    if(requestResult.error)throw requestResult.error;
+    if(offerResult.error)throw offerResult.error;
+    const offersByRequest=new Map();
+    (offerResult.data||[]).forEach(offer=>{
+      if(!offersByRequest.has(offer.request_id))offersByRequest.set(offer.request_id,[]);
+      offersByRequest.get(offer.request_id).push(offer);
+    });
+    const requests=requestResult.data||[];
+    host.innerHTML=requests.length
+      ?requests.map(request=>employerOwnRequestCard(request,offersByRequest.get(request.id)||[])).join("")
+      :'<div class="empty">هنوز سفارشی ثبت نکرده‌ای.</div>';
+  }catch(error){
+    host.innerHTML='<div class="empty">دریافت سفارش‌ها ناموفق بود: '+esc(error.message)+'</div>';
+  }
 }
+async function openEmployerRequestOffers(requestId){
+  if(ROLE!=="employer"||!MY_ID)throw new Error("فقط کارفرما می‌تواند پیشنهادهای سفارش را بررسی کند.");
+  const [{data:request,error:requestError},{data:offers,error:offersError}]=await Promise.all([
+    sb.from("employer_requests")
+      .select("id,title,description,price_amount,deadline,deadline_days,profession_id,created_at,status")
+      .eq("id",requestId).eq("employer_id",MY_ID).single(),
+    sb.from("employer_order_offers")
+      .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,editor:editors(id,name,avatar_url,avatar_emoji,city)")
+      .eq("request_id",requestId).eq("employer_id",MY_ID).order("created_at",{ascending:true})
+  ]);
+  if(requestError)throw requestError;
+  if(offersError)throw offersError;
+  const list=(offers||[]).map(offer=>({...offer,editor:Array.isArray(offer.editor)?offer.editor[0]:offer.editor}));
+  const ranking=calculateOrderOfferRanking(list);
+  const isOpen=request.status==="published";
+  const accepted=list.find(offer=>offer.status==="accepted");
+  const statusText=isOpen?"این سفارش هنوز باز است و می‌تواند پیشنهاد جدید بگیرد.":"این سفارش پس از انتخاب ادیتور بسته شده است.";
+  const summary=ranking.best
+    ?'<div class="employer-order-recommendation"><div class="employer-order-recommendation-icon">✦</div><div><small>پیشنهاد متعادل سامانه</small><b>'+esc(ranking.best.editor?.name||"ادیتور")+'</b><p>'+esc(Number(ranking.best.proposed_price).toLocaleString("fa-IR"))+' تومان · '+esc(fa(ranking.best.proposed_days))+' روز</p><span>امتیاز با وزن برابر قیمت و زمان محاسبه شده؛ انتخاب نهایی با توست.</span></div></div>'
+    :(accepted?'<div class="employer-order-recommendation"><div class="employer-order-recommendation-icon">✓</div><div><small>ادیتور انتخاب‌شده</small><b>'+esc(accepted.editor?.name||"ادیتور")+'</b><p>'+esc(Number(accepted.proposed_price).toLocaleString("fa-IR"))+' تومان · '+esc(fa(accepted.proposed_days))+' روز</p><span>سفارش با انتخاب این پیشنهاد بسته شده است.</span></div></div>':"");
+  const ordered=[...list].sort((a,b)=>{
+    const aPending=a.status==="pending",bPending=b.status==="pending";
+    if(aPending!==bPending)return aPending?-1:1;
+    if(aPending&&bPending){
+      return (ranking.ranked.findIndex(item=>item.id===a.id))-(ranking.ranked.findIndex(item=>item.id===b.id));
+    }
+    if(a.status==="accepted")return -1;
+    if(b.status==="accepted")return 1;
+    return new Date(b.created_at)-new Date(a.created_at);
+  });
+  const cards=ordered.map((offer,index)=>{
+    const editor=offer.editor||{};
+    const price=Number(offer.proposed_price);
+    const duration=Number(offer.proposed_days);
+    const state=offer.status==="accepted"?"پذیرفته شده":offer.status==="rejected"?"رد شده":"در انتظار بررسی";
+    const tags=[];
+    if(offer.status==="pending"&&ranking.best?.id===offer.id)tags.push('<span class="employer-offer-tag best">پیشنهاد متعادل</span>');
+    if(offer.status==="pending"&&ranking.cheapest?.id===offer.id)tags.push('<span class="employer-offer-tag">کمترین قیمت</span>');
+    if(offer.status==="pending"&&ranking.fastest?.id===offer.id)tags.push('<span class="employer-offer-tag">سریع‌ترین زمان</span>');
+    const actions=offer.status==="pending"&&isOpen
+      ?'<div class="employer-offer-actions"><button type="button" class="btn sm" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'" data-request-id="'+esc(offer.request_id)+'" data-request-id="'+esc(request.id)+'">پذیرش پیشنهاد</button><button type="button" class="btn sm dg" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'" data-request-id="'+esc(request.id)+'">رد پیشنهاد</button></div>'
+      :"";
+    const response=offer.responded_at?'<small class="employer-offer-response">زمان پاسخ: '+esc(formatIranDateTime(offer.responded_at,{dateStyle:"medium",timeStyle:"short"}))+'</small>':"";
+    return '<article class="employer-offer-row '+(offer.status==="accepted"?"accepted":offer.status==="rejected"?"rejected":"")+'">'+
+      '<div class="employer-offer-row-top"><div><small>ادیتور '+fa(index+1)+'</small><b>'+esc(editor.name||"ادیتور انجمن")+'</b><span>'+esc(editor.city||"")+'</span></div><span class="employer-order-state '+(offer.status==="pending"?"open":offer.status==="accepted"?"closed":"rejected")+'">'+esc(state)+'</span></div>'+
+      '<div class="employer-offer-values"><div><small>قیمت پیشنهادی</small><b>'+esc(price.toLocaleString("fa-IR"))+' تومان</b></div><div><small>زمان تحویل</small><b>'+esc(fa(duration))+' روز</b></div></div>'+
+      '<div class="employer-offer-tags">'+tags.join("")+'</div>'+
+      '<small class="employer-offer-date">ارسال پیشنهاد: '+esc(formatIranDateTime(offer.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</small>'+
+      response+actions+
+    '</article>';
+  }).join("");
+  $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog employer-order-dialog" role="dialog" aria-modal="true" aria-labelledby="employerOrderReviewTitle">'+
+    '<div class="employer-order-review-head"><div><small>مدیریت سفارش</small><h2 id="employerOrderReviewTitle">'+esc(request.title)+'</h2><p>'+esc(statusText)+'</p></div><button type="button" class="leaderboard-close" data-order-offer-close aria-label="بستن">×</button></div>'+
+    '<div class="employer-order-detail-summary"><span><small>بودجه اعلام‌شده</small><b>'+esc(Number(request.price_amount||0).toLocaleString("fa-IR"))+' تومان</b></span><span><small>مهلت کل سفارش</small><b>'+esc(fa(request.deadline_days||0))+' روز</b></span><span><small>تعداد پیشنهادها</small><b>'+fa(list.length)+'</b></span></div>'+
+    summary+
+    '<div class="employer-order-ranking-note">نشان «کمترین قیمت» و «سریع‌ترین زمان» جداگانه مشخص می‌شوند. پیشنهاد متعادل نیز با وزن ۵۰٪ قیمت و ۵۰٪ زمان رتبه‌بندی شده است؛ این فقط پیشنهاد سامانه است و هیچ ادیتوری خودکار انتخاب نمی‌شود.</div>'+
+    '<div id="orderReviewError" class="err"></div>'+
+    (cards||'<div class="empty">هنوز هیچ ادیتوری برای این سفارش پیشنهادی ثبت نکرده است.</div>')+
+    '<div class="order-offer-dialog-actions"><button type="button" class="btn g" data-order-offer-close>بستن</button></div>'+
+  '</section></div>';
+}
+
 
 
 async function submitEditorOrderOffer(form){
@@ -1697,7 +1881,7 @@ async function loadEmployerOrderNotifications(){
       (items.length?items.map(item=>{
         const offer=offerMap.get(item.offer_id);
         const status=offer?.status==="accepted"?"پذیرفته شده":offer?.status==="rejected"?"رد شده":"در انتظار بررسی";
-        return '<article class="order-offer-notification '+(!item.is_read?"unread":"")+'"><b>'+esc(item.title)+'</b><p>'+esc(item.message)+'</p><small class="community-note">'+esc(formatIranDateTime(item.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</small>'+(item.offer_id?'<div class="notice-actions"><button type="button" class="btn sm" data-order-offer-view="'+esc(item.offer_id)+'">مشاهده پیشنهاد · '+esc(status)+'</button></div>':"")+'</article>';
+        return '<article class="order-offer-notification '+(!item.is_read?"unread":"")+'"><b>'+esc(item.title)+'</b><p>'+esc(item.message)+'</p><small class="community-note">'+esc(formatIranDateTime(item.created_at,{dateStyle:"medium",timeStyle:"short"}))+'</small>'+(item.offer_id?'<div class="notice-actions"><button type="button" class="btn sm" data-order-offer-view="'+esc(item.offer_id)+'">بررسی پیشنهادهای سفارش · '+esc(status)+'</button></div>':"")+'</article>';
       }).join(""):'<p class="notification-empty">هنوز اعلانی نداری.</p>');
     // اعلان فقط پس از مشاهده‌ی پیشنهاد خوانده‌شده محسوب می‌شود؛ badge تا آن زمان باقی می‌ماند.
   }catch(error){host.innerHTML='<p class="err">دریافت اعلان‌ها ناموفق بود: '+esc(error.message)+'</p>';}
@@ -1724,27 +1908,29 @@ async function openEmployerOrderOffer(offerId){
     ?'<div><small>زمان پاسخ</small><b>'+esc(formatIranDateTime(offer.responded_at,{dateStyle:"medium",timeStyle:"short"}))+'</b></div>'
     :"";
   const actions=offer.status==="pending"
-    ?'<div class="order-offer-dialog-actions"><button class="btn" type="button" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'">ثبت درخواست</button><button class="btn dg" type="button" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'">رد درخواست</button></div><p class="community-note">با انتخاب «ثبت درخواست»، پیشنهاد ادیتور را می‌پذیری و اعلان تأیید برای او ارسال می‌شود.</p>'
+    ?'<div class="order-offer-dialog-actions"><button class="btn" type="button" data-order-offer-decision="accepted" data-offer-id="'+esc(offer.id)+'">پذیرش پیشنهاد</button><button class="btn dg" type="button" data-order-offer-decision="rejected" data-offer-id="'+esc(offer.id)+'">رد پیشنهاد</button></div><p class="community-note">با انتخاب «پذیرش پیشنهاد»، پیشنهاد ادیتور را می‌پذیری و اعلان تأیید برای او ارسال می‌شود.</p>'
     :'<p class="community-note">این پیشنهاد قبلاً '+esc(status)+' است.</p>';
   $("#layer").innerHTML='<div class="order-offer-modal" data-order-offer-close><section class="order-offer-dialog" role="dialog" aria-modal="true" aria-labelledby="employerOfferTitle"><h2 id="employerOfferTitle">جزئیات پیشنهاد ادیتور</h2><p class="community-note">سفارش: '+esc(request?.title||"سفارش حذف‌شده")+'</p><div class="order-offer-detail-grid"><div><small>نام ادیتور</small><b>'+esc(editor?.name||"ادیتور")+'</b></div><div><small>قیمت پیشنهادی</small><b>'+esc(Number(offer.proposed_price).toLocaleString("fa-IR"))+' تومان</b></div><div><small>زمان پیشنهادی</small><b>'+esc(fa(offer.proposed_days)+" روز")+'</b></div><div><small>وضعیت</small><b>'+esc(status)+'</b></div>'+responseTime+'</div><div class="order-offer-notice"><b>توضیحات سفارش</b><p>'+esc(request?.description||"—")+'</p></div>'+actions+'<div class="order-offer-dialog-actions"><button class="btn g" type="button" data-order-offer-close>بستن</button></div></section></div>';
 }
 async function decideEmployerOrderOffer(button){
   if(ROLE!=="employer"||!MY_ID)throw new Error("دسترسی کارفرما لازم است.");
   const decision=button.dataset.orderOfferDecision,offerId=button.dataset.offerId;
+  const requestId=button.dataset.requestId||button.closest("[data-order-review-request]")?.dataset.orderReviewRequest||"";
   if(!["accepted","rejected"].includes(decision))throw new Error("وضعیت انتخاب‌شده معتبر نیست.");
-  if(!confirm(decision==="accepted"?"این پیشنهاد را قبول می‌کنی؟ پس از ثبت، ادیتور اعلان دریافت می‌کند.":"این پیشنهاد را رد می‌کنی؟"))return;
+  const previousText=button.textContent;
   button.disabled=true;button.textContent="در حال ثبت...";
   try{
-    const {error}=await sb.rpc("respond_to_employer_order_offer",{p_offer_id:offerId,p_decision:decision});
+    const {data,error}=await sb.rpc("respond_to_employer_order_offer",{p_offer_id:offerId,p_decision:decision});
     if(error)throw error;
-    $("#layer").innerHTML="";
-    if(decision==="accepted")toast("پیشنهاد پذیرفته شد؛ سیستم پرداخت به‌زودی اضافه می‌شود.");
-    else toast("پیشنهاد رد شد و ادیتور مطلع شد.");
-    await loadEmployerOrderNotifications();
-    await loadMyEmployerRequests();
+    if(data&&data.ok===false)throw new Error("ثبت تصمیم انجام نشد؛ وضعیت سفارش را دوباره بررسی کن.");
+    if(decision==="accepted")toast("پیشنهاد پذیرفته شد و سفارش برای ادیتورهای دیگر بسته شد.");
+    else toast("پیشنهاد رد شد؛ سفارش همچنان برای دریافت پیشنهادهای دیگر باز است.");
+    await Promise.all([loadEmployerOrderNotifications(),loadMyEmployerRequests()]);
+    if(requestId)await openEmployerRequestOffers(requestId);
+    else $("#layer").innerHTML="";
   }catch(error){
-    button.disabled=false;
-    button.textContent=decision==="accepted"?"ثبت درخواست":"رد درخواست";
+    button.disabled=false;button.textContent=previousText;
+    const errorBox=$("#orderReviewError");if(errorBox)errorBox.textContent=error.message||"ثبت تصمیم ناموفق بود.";
     throw error;
   }
 }
@@ -2915,7 +3101,16 @@ document.addEventListener("click",ev=>{
   const close=ev.target.closest("[data-order-offer-close]");
   if(close){if(close===ev.target||close.tagName==="BUTTON"){$("#layer").innerHTML="";}return;}
   const view=ev.target.closest("[data-order-offer-view]");
-  if(view){ev.preventDefault();ev.stopPropagation();(async()=>{await sb.from("employer_notifications").update({is_read:true}).eq("employer_id",MY_ID).eq("offer_id",view.dataset.orderOfferView);await loadEmployerOrderNotifications();await openEmployerOrderOffer(view.dataset.orderOfferView);})().catch(error=>toast(error.message));return;}
+  if(view){ev.preventDefault();ev.stopPropagation();(async()=>{
+    const {error:readError}=await sb.from("employer_notifications").update({is_read:true}).eq("employer_id",MY_ID).eq("offer_id",view.dataset.orderOfferView);
+    if(readError)throw readError;
+    const {data:linkedOffer,error:offerError}=await sb.from("employer_order_offers").select("request_id").eq("id",view.dataset.orderOfferView).eq("employer_id",MY_ID).single();
+    if(offerError)throw offerError;
+    await loadEmployerOrderNotifications();
+    await openEmployerRequestOffers(linkedOffer.request_id);
+  })().catch(error=>toast(error.message));return;}
+  const requestOffers=ev.target.closest("[data-employer-request-offers]");
+  if(requestOffers){ev.preventDefault();ev.stopPropagation();openEmployerRequestOffers(requestOffers.dataset.employerRequestOffers).catch(error=>toast(error.message));return;}
   const decision=ev.target.closest("[data-order-offer-decision]");
   if(decision){ev.preventDefault();ev.stopPropagation();decideEmployerOrderOffer(decision).catch(error=>toast(error.message));return;}
 });
