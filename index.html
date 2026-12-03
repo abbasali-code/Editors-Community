@@ -1354,10 +1354,10 @@ function renderNav(){
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
     + (ROLE === "employer" ? `<a href="#/employer-panel">${esc(MY_EMPLOYER_NAME || "پنل کارفرما")}</a><a href="#/" data-act="employerLogout">خروج از حساب کارفرما</a>` : "")
     + `<a class="admlink" href="#/admin">${ROLE === "admin" ? T("navAdminIn") : T("navAdmin")}</a>`
-    + (ROLE === "admin" ? `<a href="#/admin/members">درخواست‌های عضویت <span id="membershipMenuCount"></span></a><a href="#/admin/editors">مدیریت ادیتورها</a><a href="#/admin/content">مدیریت محتوا</a><a href="#/admin/look">ظاهر سایت</a><a href="#/admin/verification">درخواست‌های تیک آبی</a><a href="#/admin/reports">گزارش نظرات</a><a href="#/" data-act="logout">خروج مدیریت</a>` : "");
+    + (ROLE === "admin" ? `<a href="#/admin/members">درخواست‌های ادیتورها <span id="membershipMenuCount"></span></a><a href="#/admin/employer-requests">درخواست‌های کارفرما <span id="employerMenuCount"></span></a><a href="#/admin/editors">مدیریت ادیتورها</a><a href="#/admin/content">مدیریت محتوا</a><a href="#/admin/look">ظاهر سایت</a><a href="#/admin/verification">درخواست‌های تیک آبی</a><a href="#/admin/reports">گزارش نظرات</a><a href="#/" data-act="logout">خروج مدیریت</a>` : "");
   $("#fNav").innerHTML = SECS.filter(k => CFG[k] && CFG[k].show).map(k => `<a href="#${k}">${esc(CFG.nav[k] || k)}</a>`).join("");
   $("#banner").innerHTML = OFFLINE ? `<div class="notice err">${esc(T("connError"))}</div>` : "";
-  if(ROLE==="admin"){sb.from("membership_applications").select("id",{count:"exact",head:true}).eq("status","pending").then(({count,error})=>{const badge=$("#membershipMenuCount");if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});}
+  if(ROLE==="admin"){const refreshBadge=(type,selector)=>sb.from("membership_applications").select("id",{count:"exact",head:true}).eq("member_type",type).eq("status","pending").then(({count,error})=>{const badge=$(selector);if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});refreshBadge("editor","#membershipMenuCount");refreshBadge("employer","#employerMenuCount");}
 }
 
 /* ==================================================
@@ -1856,8 +1856,9 @@ function renderAdmin(initialTab="editors"){
       <button class="chip on" data-tab="editors">${esc(T("tabEditors"))} (${fa(EDS.length)})</button>
       <button class="chip" data-tab="content">${esc(T("tabContent"))}</button>
       <button class="chip" data-tab="look">${esc(T("tabLook"))}</button>
-      <button class="chip" data-tab="members">درخواست عضویت <span id="membershipCount"></span></button>
-      <button class="chip" data-tab="employers">مشاهده کارفرماها</button>
+      <button class="chip" data-tab="members">درخواست ادیتورها <span id="membershipCount"></span></button>
+      <button class="chip" data-tab="employer-requests">درخواست کارفرما <span id="employerRequestCount"></span></button>
+      <button class="chip" data-tab="employers">کارفرماهای تأییدشده</button>
       <button class="chip" data-tab="verification">تیک آبی <span id="verificationCount"></span></button>
       <button class="chip" data-tab="reports">گزارش نظرات</button>
       <button class="chip" data-tab="leaderboard"><i class="bi bi-trophy"></i> مدیریت ادیتوران برتر</button>
@@ -1903,6 +1904,9 @@ function setTab(name){
   } else if (name === "members") {
     if (bar) bar.classList.add("hide");
     loadMembershipApplications();
+  } else if (name === "employer-requests") {
+    if (bar) bar.classList.add("hide");
+    loadEmployerApplications();
   } else if (name === "employers") {
     if (bar) bar.classList.add("hide");
     loadEmployerAdmin();
@@ -2289,10 +2293,10 @@ function renderMembershipForm(){
         const signupClient=authClients.employer;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب کارفرما وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,member_type:"employer",display_name:displayName}}});
         if(authError)throw authError;if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد.");if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
         authUserId=authData.user.id;if(authData.session)await signupClient.auth.signOut({scope:"local"});
-        const {error}=await signupClient.from("membership_applications").insert({member_type:"employer",employer_display_name:displayName,first_name:firstName,last_name:lastName,full_name:firstName+" "+lastName,gender,age,phone,contact_platform:platform,contact_id:contactId,city,email,auth_user_id:authUserId,status:"pending",admin_note:"",username:displayName});
+        const {error}=await signupClient.from("membership_applications").insert({member_type:"employer",employer_display_name:displayName,first_name:firstName,last_name:lastName,full_name:firstName+" "+lastName,gender,age,phone,contact_platform:platform,contact_id:contactId,city,email,activity:"کارفرما",auth_user_id:authUserId,status:"pending",admin_note:"",username:displayName});
         if(error)throw error;
         $("#membershipForm").reset();result.innerHTML='<div class="verification-result"><b>درخواست کارفرمایی با موفقیت ثبت شد.</b><p class="muted">پس از بررسی مدیر، حساب و پروفایل عمومی‌ات فعال می‌شود.</p></div>';
-      }catch(error){if(authUserId)await authClients.employer.auth.signOut({scope:"local"}).catch(()=>{});err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود."; }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
+      }catch(error){if(authUserId)await authClients.employer.auth.signOut({scope:"local"}).catch(()=>{});err.textContent=error.message||"ثبت درخواست کارفرما ناموفق بود."; }finally{btn.disabled=false;btn.textContent="ثبت درخواست کارفرما";}
       return;
     }
     const avatarFile=$("#m_avatar").files[0];
@@ -2348,6 +2352,49 @@ function renderMembershipForm(){
     }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
   });
 }
+
+async function loadEmployerApplications(){
+  const panel=$("#panel");if(!panel)return;
+  panel.innerHTML='<div class="card"><h3>درخواست‌های کارفرما</h3><p>در حال دریافت درخواست‌ها...</p></div>';
+  try{
+    const {data,error}=await sb.from("membership_applications")
+      .select("id,member_type,status,created_at,email,full_name,phone,city,gender,age,contact_platform,contact_id,employer_display_name,auth_user_id,employer_id,admin_note,dismissed")
+      .eq("member_type","employer")
+      .eq("dismissed",false)
+      .order("created_at",{ascending:false})
+      .limit(100);
+    if(error)throw error;
+    const list=data||[];
+    const pending=list.filter(x=>x.status==="pending").length;
+    const count=$("#employerRequestCount");if(count)count.textContent="("+fa(pending)+" در انتظار)";
+    const labels={pending:"در انتظار بررسی",contact_requested:"تماس اولیه",portfolio_requested:"درخواست اطلاعات بیشتر",reviewing:"در حال بررسی",approved:"تأییدشده",rejected:"ردشده"};
+    panel.innerHTML='<div class="card"><h3>درخواست‌های کارفرما ('+fa(list.length)+')</h3><p class="community-note">درخواست‌ها تا زمان تأیید مدیر در فهرست عمومی کارفرماها نمایش داده نمی‌شوند.</p>'+
+      (list.length?list.map(x=>{
+        const platform=x.contact_platform==="eitaa"?"ایتا":"روبیکا";
+        const contactUrl=(x.contact_platform==="eitaa"?"https://eitaa.com/":"https://rubika.ir/")+encodeURIComponent(String(x.contact_id||"").replace(/^@/,""));
+        const isFinal=x.status==="approved"||x.status==="rejected";
+        return '<article class="vreq" data-employer-application="'+esc(x.id)+'">'+
+          '<div class="vreq-head"><b>'+esc(x.employer_display_name||x.full_name||"کارفرما")+'</b><small>'+new Date(x.created_at).toLocaleString("fa-IR")+'</small></div>'+
+          '<p><b>وضعیت:</b> '+esc(labels[x.status]||x.status)+'</p>'+
+          '<p><b>ایمیل:</b> '+esc(x.email||"—")+'</p>'+
+          '<p><b>نام و نام خانوادگی:</b> '+esc(x.full_name||"—")+'</p>'+
+          '<p><b>شماره تماس:</b> '+esc(x.phone||"—")+' · <b>شهر:</b> '+esc(x.city||"—")+'</p>'+
+          '<p><b>سن:</b> '+fa(x.age||"—")+' · <b>جنسیت:</b> '+(x.gender==="female"?"زن":"مرد")+'</p>'+
+          '<p><b>پیام‌رسان:</b> '+platform+' · <b>آیدی:</b> <a href="'+esc(contactUrl)+'" target="_blank" rel="noopener">@'+esc(x.contact_id||"—")+'</a></p>'+
+          '<label class="muted" style="display:block;margin-top:12px">یادداشت مدیر</label>'+
+          '<textarea data-employer-note maxlength="1000" placeholder="یادداشت داخلی مدیر">'+esc(x.admin_note||"")+'</textarea>'+
+          (isFinal
+            ? '<p class="community-note">'+(x.status==="approved"?"این کارفرما تأیید شده و در سایت نمایش داده می‌شود.":"این درخواست رد شده و در سایت نمایش داده نمی‌شود.")+'</p>'
+            : '<div class="vreq-actions"><button class="btn sm" type="button" data-act="approveEmployerApplication" data-id="'+esc(x.id)+'">تأیید و انتشار کارفرما</button><button class="btn sm dg" type="button" data-act="rejectEmployerApplication" data-id="'+esc(x.id)+'">رد درخواست</button></div>'
+          )+
+        '</article>';
+      }).join(""):'<p class="community-note">هنوز درخواست کارفرمایی ثبت نشده است.</p>')+
+    '</div>';
+  }catch(error){
+    panel.innerHTML='<div class="card"><h3>خطا در دریافت درخواست‌ها</h3><p class="err">'+esc(error.message||"دریافت درخواست‌ها ناموفق بود.")+'</p></div>';
+  }
+}
+
 async function loadEmployerAdmin(){
   const panel=$("#panel");if(!panel)return;
   panel.innerHTML='<div class="card"><h3>کارفرماها</h3><p>در حال دریافت...</p></div>';
@@ -2360,7 +2407,7 @@ async function loadEmployerAdmin(){
 }
 async function loadMembershipApplications(){
   const panel=$("#panel");if(!panel)return;panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت</h3><p>در حال دریافت...</p></div>';
-  try{const {data,error}=await sb.from("membership_applications").select("*").eq("dismissed",false).order("created_at",{ascending:false}).limit(100);if(error)throw error;const list=data||[],count=$("#membershipCount");if(count)count.textContent="("+fa(list.filter(x=>x.status==="pending").length)+" در انتظار)";
+  try{const {data,error}=await sb.from("membership_applications").select("*").eq("member_type","editor").eq("dismissed",false).order("created_at",{ascending:false}).limit(100);if(error)throw error;const list=data||[],count=$("#membershipCount");if(count)count.textContent="("+fa(list.filter(x=>x.status==="pending").length)+" در انتظار)";
     const labels={pending:"در انتظار بررسی",contact_requested:"تماس اولیه",portfolio_requested:"درخواست نمونه‌کار",reviewing:"در حال بررسی",approved:"تأیید عضویت",rejected:"رد درخواست"};
     panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت ('+fa(list.length)+')</h3><p class="community-note">پس از بررسی، از طریق روبیکا با متقاضی تماس بگیر و وضعیت را تغییر بده.</p>'+(list.length?list.map(x=>'<article class="vreq" data-membership="'+esc(x.id)+'"><div class="vreq-head"><b>'+esc(x.member_type==="employer"?(x.employer_display_name||x.full_name):x.full_name)+'</b><small>'+new Date(x.created_at).toLocaleString("fa-IR")+'</small>'+(x.status==="rejected"?'<button class="vreq-dismiss" type="button" title="حذف از فهرست" aria-label="حذف درخواست" data-act="dismissMembership" data-id="'+esc(x.id)+'">×</button>':"")+'</div><p>ایمیل: <input class="vreq-email" type="email" data-membership-email value="'+esc(x.email||"") +'" placeholder="email@example.com" autocomplete="off"></p><p>تلفن: <a href="tel:'+esc(String(x.phone||"").replace(/[^\\d+]/g,""))+'">'+esc(x.phone||"—")+'</a> · شهر: '+esc(x.city||"—")+'</p>'+(x.member_type==="employer"?'<p>نوع حساب: کارفرما · سن: '+fa(x.age||"—")+'</p><p>پیام‌رسان: '+(x.contact_platform==="eitaa"?"ایتا":"روبیکا")+' · آیدی: @'+esc(x.contact_id||"—")+'</p><p>نام نمایشی: <b>'+esc(x.employer_display_name||"—")+'</b></p>':'<p>روبیکا: <a href="https://rubika.ir/'+encodeURIComponent(String(x.rubika||"").replace(/^@/,""))+'" target="_blank" rel="noopener">@'+esc(x.rubika||"") +'</a></p><p>نام کاربری: <b>'+esc(x.username||"—")+'</b> · جنسیت: '+(x.gender==="female"?"زن":"مرد")+'</p>')+(x.avatar_url?'<p><a href="'+esc(x.avatar_url)+'" target="_blank" rel="noopener">مشاهده عکس پروفایل ↗</a></p>':'<p>آواتار: '+esc(x.avatar_emoji||(x.gender==="female"?"👩":"👨"))+'</p>')+'<p>حرفه‌ها: <b>'+esc(professionLabels(x.professions).join("، ")||x.activity||"ثبت نشده") + '</b></p>'+(Array.isArray(x.portfolio_items)&&x.portfolio_items.length?'<div class="membership-admin-portfolio"><b>نمونه‌کارها ('+fa(x.portfolio_items.length)+')</b>'+x.portfolio_items.map((item,i)=>'<p>نمونه‌کار '+fa(i+1)+': <a href="'+esc(item.url)+'" target="_blank" rel="noopener">'+(item.kind==="file"?"مشاهده فایل":"مشاهده لینک")+' ↗</a></p>').join("")+'</div>':(x.portfolio_url?'<p><a href="'+esc(x.portfolio_url)+'" target="_blank" rel="noopener">مشاهده لینک نمونه‌کار ↗</a></p>':'')+(x.portfolio_file_url?'<p><a href="'+esc(x.portfolio_file_url)+'" target="_blank" rel="noopener">مشاهده فایل نمونه‌کار ↗</a></p>':''))+'<p>'+esc(x.details||"بدون بیوگرافی")+'</p><div class="vreq-level"><label>سطح عضویت هنگام تأیید</label><select data-membership-level><option value="beginner" selected>مبتدی</option><option value="professional">حرفه‌ای</option></select></div><div class="vreq-actions"><select data-membership-status>'+Object.keys(labels).map(k=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+labels[k]+'</option>').join("")+'</select></div><textarea data-membership-note maxlength="1000" placeholder="یادداشت داخلی مدیر">'+esc(x.admin_note||"")+'</textarea><div class="vreq-actions"><button class="btn sm" data-act="membershipStatus" data-id="'+esc(x.id)+'">ذخیره وضعیت</button><a class="btn sm g" href="https://rubika.ir/'+encodeURIComponent(x.rubika.replace(/^@/,""))+'" target="_blank" rel="noopener">پیام در روبیکا</a></div></article>').join(""):'<p class="community-note">هنوز درخواستی ثبت نشده است.</p>')+'</div>';
   }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
@@ -2584,6 +2631,54 @@ async function runAction(name, btn){
       titleInput.value="";urlInput.value="";
       toast("لینک به فهرست نمونه‌کارها اضافه شد؛ برای ثبت نهایی ذخیره تغییرات را بزن.");return;
     }
+
+    if(name==="approveEmployerApplication"){
+      if(ROLE!=="admin")throw new Error("فقط مدیر می‌تواند درخواست کارفرما را تأیید کند.");
+      const card=btn.closest("[data-employer-application]");
+      const {data:application,error:appError}=await sb.from("membership_applications").select("*").eq("id",btn.dataset.id).single();
+      if(appError)throw appError;
+      if(application.member_type!=="employer")throw new Error("این درخواست مربوط به کارفرما نیست.");
+      if(application.status==="rejected")throw new Error("درخواست ردشده قابل تأیید نیست.");
+      if(application.status==="approved"&&application.employer_id){toast("این کارفرما قبلاً تأیید شده است.");await loadEmployerApplications();return;}
+      if(!application.auth_user_id)throw new Error("حساب ورود این درخواست پیدا نشد؛ قبل از تأیید باید مشکل ثبت اولیه بررسی شود.");
+      const email=String(application.email||"").trim().toLowerCase();
+      if(!email||!email.includes("@")||!email.includes("."))throw new Error("ایمیل معتبر برای این درخواست ثبت نشده است.");
+      const adminNote=String(card?.querySelector("[data-employer-note]")?.value||"").trim();
+      if(!confirm("درخواست «"+(application.employer_display_name||application.full_name)+"» تأیید و پروفایل کارفرما در سایت منتشر شود؟"))return;
+      btn.disabled=true;btn.textContent="در حال تأیید...";
+      const body={action:"create",email,name:application.full_name,applicationId:application.id,adminNote,pendingAuthUserId:application.auth_user_id};
+      const {data:created,error:createError}=await sb.functions.invoke("manage-editors",{body});
+      if(createError)throw createError;
+      if(!created?.success)throw new Error(created?.error||"تأیید و ساخت پروفایل کارفرما ناموفق بود.");
+      await loadEmployers();
+      renderNav();
+      toast("درخواست تأیید شد؛ پروفایل کارفرما اکنون در سایت نمایش داده می‌شود.");
+      await loadEmployerApplications();
+      return;
+    }
+    if(name==="rejectEmployerApplication"){
+      if(ROLE!=="admin")throw new Error("فقط مدیر می‌تواند درخواست کارفرما را رد کند.");
+      const card=btn.closest("[data-employer-application]");
+      const adminNote=String(card?.querySelector("[data-employer-note]")?.value||"").trim();
+      const {data:application,error:appError}=await sb.from("membership_applications").select("id,member_type,status").eq("id",btn.dataset.id).single();
+      if(appError)throw appError;
+      if(application.member_type!=="employer")throw new Error("این درخواست مربوط به کارفرما نیست.");
+      if(application.status==="approved")throw new Error("کارفرمای تأییدشده از این بخش قابل رد کردن نیست.");
+      if(!confirm("این درخواست کارفرمایی رد شود؟"))return;
+      const {data:updated,error:updateError}=await sb.from("membership_applications")
+        .update({status:"rejected",admin_note:adminNote,reviewed_at:new Date().toISOString()})
+        .eq("id",btn.dataset.id)
+        .neq("status","approved")
+        .select("id")
+        .maybeSingle();
+      if(updateError)throw updateError;
+      if(!updated)throw new Error("وضعیت درخواست تغییر نکرد؛ ممکن است هم‌زمان بررسی شده باشد.");
+      toast("درخواست کارفرما رد شد و در سایت منتشر نمی‌شود.");
+      renderNav();
+      await loadEmployerApplications();
+      return;
+    }
+
     if(name==="membershipStatus"){
       if(ROLE!=="admin")throw new Error("فقط مدیر دسترسی دارد.");
       const card=btn.closest("[data-membership]"),status=card?.querySelector("[data-membership-status]")?.value;
@@ -2831,13 +2926,13 @@ async function runAction(name, btn){
 async function route(){
   setMenuOpen(false);
   const h = location.hash || "#/";
-  if(ROLE==="admin"){sb.from("membership_applications").select("id",{count:"exact",head:true}).eq("status","pending").then(({count,error})=>{const badge=$("#membershipMenuCount");if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});}
+  if(ROLE==="admin"){const refreshBadge=(type,selector)=>sb.from("membership_applications").select("id",{count:"exact",head:true}).eq("member_type",type).eq("status","pending").then(({count,error})=>{const badge=$(selector);if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});refreshBadge("editor","#membershipMenuCount");refreshBadge("employer","#employerMenuCount");}
   if (h.startsWith("#/admin")) {
     if (ROLE !== "admin") await checkSession();
     if (ROLE !== "admin") { renderLogin(); return; }
     const editMatch = h.match(/^#\/admin\/edit\/(.+)$/);
     if (editMatch) { openEditor(decodeURIComponent(editMatch[1])); return; }
-    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|employers|verification|reports|leaderboard)$/);
+    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|employer-requests|employers|verification|reports|leaderboard)$/);
     const tabName = tabMatch ? tabMatch[1] : "editors";
     if (VIEW !== "admin") renderAdmin(tabName); else setTab(tabName);
     return;
