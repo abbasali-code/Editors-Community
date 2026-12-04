@@ -2123,7 +2123,7 @@ function renderHome(){
 
   ${c.editors.show ? `<section id="editors"><div class="wrap">
     <div class="sh"><div><span class="n">۰۲</span><h2 id="directoryTitle">${esc(c.editors.title)}</h2></div><p>${esc(c.editors.sub)}</p></div>
-    <div class="tools"><select class="srch" id="directoryType" aria-label="نوع فهرست" style="max-width:190px;flex:0 0 190px"><option value="editors">ادیتوران</option><option value="employers">کارفرمایان</option></select><div class="chips" id="chips">${professions.map(label => `<button class="chip ${label === FILTER.profession ? "on" : ""}" data-profession-filter="${esc(label)}">${esc(label)}</button>`).join("")}</div>
+    <div class="tools"><select class="srch" id="directoryType" aria-label="نوع فهرست" style="max-width:190px;flex:0 0 190px"><option value="editors">ادیتوران</option><option value="employers">کارفرمایان</option></select><div id="chips"><select class="srch profession-filter-select" id="directoryProfession" aria-label="فیلتر بر اساس حرفه" style="max-width:230px;min-width:190px"><option value="همه" ${FILTER.profession==="همه"?"selected":""}>همه حرفه‌ها</option>${professions.slice(1).map(label=>`<option value="${esc(label)}" ${label===FILTER.profession?"selected":""}>${esc(label)}</option>`).join("")}</select></div>
       <input class="srch" id="q" type="search" placeholder="${esc(T("searchPlaceholder"))}" value="${esc(FILTER.q)}"></div>
     <div id="elist"></div>
   </div></section>` : ""}
@@ -3204,8 +3204,6 @@ document.addEventListener("click", ev => {
   if (sw) { FCOLOR = sw.dataset.sw; $$("#sw [data-sw]").forEach(b => b.classList.toggle("on", b === sw)); return; }
   const adm = t.closest("[data-admin-edit]");
   if (adm) { ev.stopPropagation(); location.hash = "#/admin/edit/" + encodeURIComponent(adm.dataset.adminEdit); return; }
-  const professionFilter = t.closest("[data-profession-filter]");
-  if (professionFilter) { FILTER.profession = professionFilter.dataset.professionFilter; document.querySelectorAll("#chips [data-profession-filter]").forEach(b => b.classList.toggle("on", b === professionFilter)); renderList(); return; }
   const lbOpen = t.closest("[data-leaderboard]");
   if (lbOpen) { ev.preventDefault(); openLeaderboard(lbOpen.dataset.leaderboard); return; }
   const lbCategory = t.closest("[data-lb-category]");
@@ -3278,6 +3276,7 @@ document.addEventListener("input", ev => {
   }
 });
 document.addEventListener("change", ev => {
+  if (ev.target.id === "directoryProfession") { FILTER.profession = ev.target.value; renderList(); }
   if (ev.target.id === "p_upload") uploadEditorPortfolio(ev.target);
   if (ev.target.id === "avatar_upload") uploadEditorAvatar(ev.target);
   if (ev.target.matches("[data-profession-choice]")) { const picker=ev.target.closest(".profession-picker"); const checked=picker.querySelectorAll("[data-profession-choice]:checked").length; if(checked>4){ev.target.checked=false;toast("حداکثر ۴ حرفه می‌توانی انتخاب کنی.");} syncProfessionPicker(picker); }
