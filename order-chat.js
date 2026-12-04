@@ -148,18 +148,20 @@ async function sendOrderChatText(ev){
   finally{button.disabled=false;input?.focus();}
 }
 async function sendOrderChatFile(input){
-  const file=input.files?.[0];if(!file||!activeOrderChat||!MY_ID)return;
+  const file=input.files?.[0],chatId=activeOrderChat?.id;
+  if(!file||!chatId||!MY_ID)return;
+  const allowedExtensions=orderChatAllowedExtensions(activeOrderChat);
   const ext=(file.name.split(".").pop()||"").toLowerCase();
-  if(!orderChatAllowedExtensions(activeOrderChat).includes(ext)){toast("این نوع فایل برای حرفه‌ی این سفارش مجاز نیست.");input.value="";return;}
+  if(!allowedExtensions.includes(ext)){toast("این نوع فایل برای حرفه‌ی این سفارش مجاز نیست.");input.value="";return;}
   if(file.size<=0||file.size>CHAT_MAX_FILE_SIZE){toast("حجم فایل باید حداکثر ۲۰ مگابایت باشد.");input.value="";return;}
   const errorBox=$("#orderChatError");if(errorBox)errorBox.textContent="در حال بارگذاری فایل...";
   const id=crypto.randomUUID();
-  const path=activeOrderChat.id+"/"+MY_ID+"/"+id+"."+ext;
+  const path=chatId+"/"+MY_ID+"/"+id+"."+ext;
   try{
     const {error:uploadError}=await sb.storage.from(CHAT_BUCKET).upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
     if(uploadError)throw uploadError;
     const {error:insertError}=await sb.from("order_chat_messages").insert({
-      chat_id:activeOrderChat.id,sender_id:MY_ID,body:"",message_type:"file",
+      chat_id:chatId,sender_id:MY_ID,body:"",message_type:"file",
       file_path:path,file_name:file.name,file_mime:file.type||"application/octet-stream",file_size:file.size
     });
     if(insertError){await sb.storage.from(CHAT_BUCKET).remove([path]);throw insertError;}
@@ -173,7 +175,7 @@ async function downloadOrderChatFile(messageId){
   if(!message?.file_path)throw new Error("فایل پیدا نشد.");
   const {data,error}=await sb.storage.from(CHAT_BUCKET).createSignedUrl(message.file_path,300,{download:message.file_name||true});
   if(error)throw error;
-  window.open(data.signedUrl,"_blank","noopener");
+  const link=document.createElement("a");link.href=data.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.download=message.file_name||"";document.body.appendChild(link);link.click();link.remove();
 }
 function closeOrderChat(){
   if(orderChatTypingTimer)clearTimeout(orderChatTypingTimer);
