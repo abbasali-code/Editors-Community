@@ -60,6 +60,7 @@ function updateOrderChatPresence(){
   const state=orderChatChannel.presenceState();
   const all=Object.values(state||{}).flat();
   const partner=all.find(item=>item.user_id===orderChatPartner(activeOrderChat).id);
+  if(!partner)orderChatPartnerTyping=false;
   const dot=$("#orderChatPresenceDot"),label=$("#orderChatPresenceText");
   if(dot)dot.classList.toggle("online",!!partner);
   if(label)label.textContent=orderChatPartner(activeOrderChat).name+" · "+(orderChatPartnerTyping?"در حال تایپ...":partner?"آنلاین":"آفلاین");
@@ -166,7 +167,12 @@ async function sendOrderChatText(ev){
     const {error}=await sb.from("order_chat_messages").insert({chat_id:activeOrderChat.id,sender_id:MY_ID,body,message_type:"text"});
     if(error)throw error;
     input.value="";
-    if(orderChatTypingActive){orderChatTypingActive=false;await orderChatChannel?.send({type:"broadcast",event:"typing",payload:{user_id:MY_ID,typing:false}});}
+    if(orderChatTypingActive){
+      orderChatTypingActive=false;
+      if(orderChatTypingTimer)clearTimeout(orderChatTypingTimer);
+      orderChatTypingTimer=null;
+      await orderChatChannel?.send({type:"broadcast",event:"typing",payload:{user_id:MY_ID,typing:false}});
+    }
   }catch(error){const box=$("#orderChatError");if(box)box.textContent=error.message||"ارسال پیام ناموفق بود.";}
   finally{button.disabled=false;input?.focus();}
 }
