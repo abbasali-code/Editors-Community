@@ -3,6 +3,7 @@ let activeOrderChat = null;
 let orderChatChannel = null;
 let orderChatListChannel = null;
 let orderChatListRole = "";
+let orderChatListKey = "";
 let orderChatMessages = new Map();
 let orderChatTypingTimer = null;
 let orderChatTypingActive = false;
@@ -78,14 +79,22 @@ function renderOrderChat(chat,messages,showSummary=true){
   updateOrderChatPresence();
 }
 function startOrderChatListRealtime(){
-  if(!MY_ID||!["editor","employer"].includes(ROLE))return;
-  if(orderChatListChannel&&orderChatListRole===ROLE)return;
+  if(!MY_ID||!["editor","employer"].includes(ROLE)){
+    if(orderChatListChannel)sb.removeChannel(orderChatListChannel);
+    orderChatListChannel=null;orderChatListRole="";orderChatListKey="";
+    return;
+  }
+  const key=ROLE+":"+MY_ID;
+  if(orderChatListChannel&&orderChatListKey===key)return;
   if(orderChatListChannel)sb.removeChannel(orderChatListChannel);
-  orderChatListRole=ROLE;
+  orderChatListRole=ROLE;orderChatListKey=key;
   const filter=(ROLE==="editor"?"editor_id":"employer_id")+"=eq."+MY_ID;
   orderChatListChannel=sb.channel("order-chat-list:"+MY_ID)
-    .on("postgres_changes",{event:"*",schema:"public",table:"order_chats",filter},()=>{
+    .on("postgres_changes",{event:"*",schema:"public",table:"order_chats",filter},payload=>{
       if($("#myOrderChats"))loadMyOrderChats();
+      if(ROLE==="editor"&&payload.eventType==="INSERT"&&payload.new?.editor_id===MY_ID&&!activeOrderChat){
+        openOrderChat(payload.new.id,true).catch(error=>toast("باز کردن گفت‌وگوی سفارش ناموفق بود: "+error.message));
+      }
     }).subscribe();
 }
 async function loadMyOrderChats(){
@@ -207,7 +216,7 @@ function renderEditorOrdersDashboard(){
 }
 function installOrderChatUI(){
   const baseNav=renderNav;
-  renderNav=function(){baseNav();const nav=$("#nav");if(!nav||!MY_ID)return;if(ROLE==="editor")nav.insertAdjacentHTML("beforeend",'<a href="#/editor-panel">سفارش‌ها</a><a href="#/chat-latest">چت آنلاین مستقیم</a>');if(ROLE==="employer")nav.insertAdjacentHTML("beforeend",'<a href="#/employer-panel">سفارش‌ها</a><a href="#/chat-latest">چت آنلاین مستقیم</a>');};
+  renderNav=function(){baseNav();startOrderChatListRealtime();const nav=$("#nav");if(!nav||!MY_ID)return;if(ROLE==="editor")nav.insertAdjacentHTML("beforeend",'<a href="#/editor-panel">سفارش‌ها</a><a href="#/chat-latest">چت آنلاین مستقیم</a>');if(ROLE==="employer")nav.insertAdjacentHTML("beforeend",'<a href="#/employer-panel">سفارش‌ها</a><a href="#/chat-latest">چت آنلاین مستقیم</a>');};
   const baseEmployerDashboard=renderEmployerDashboard;
   renderEmployerDashboard=async function(){
     await baseEmployerDashboard();
