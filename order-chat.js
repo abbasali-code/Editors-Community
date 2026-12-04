@@ -1,6 +1,8 @@
 /* Editors Community — accepted-order chat */
 let activeOrderChat = null;
 let orderChatChannel = null;
+let orderChatListChannel = null;
+let orderChatListRole = "";
 let orderChatMessages = new Map();
 let orderChatTypingTimer = null;
 let orderChatTypingActive = false;
@@ -75,9 +77,21 @@ function renderOrderChat(chat,messages,showSummary=true){
   if(!showSummary)$("#orderChatSummary")?.remove();
   updateOrderChatPresence();
 }
+function startOrderChatListRealtime(){
+  if(!MY_ID||!["editor","employer"].includes(ROLE))return;
+  if(orderChatListChannel&&orderChatListRole===ROLE)return;
+  if(orderChatListChannel)sb.removeChannel(orderChatListChannel);
+  orderChatListRole=ROLE;
+  const filter=(ROLE==="editor"?"editor_id":"employer_id")+"=eq."+MY_ID;
+  orderChatListChannel=sb.channel("order-chat-list:"+MY_ID)
+    .on("postgres_changes",{event:"*",schema:"public",table:"order_chats",filter},()=>{
+      if($("#myOrderChats"))loadMyOrderChats();
+    }).subscribe();
+}
 async function loadMyOrderChats(){
   const host=$("#myOrderChats");
   if(!host||!MY_ID||!["editor","employer"].includes(ROLE))return;
+  startOrderChatListRealtime();
   host.innerHTML='<div class="empty">در حال دریافت سفارش‌های پذیرفته‌شده...</div>';
   try{
     let query=sb.from("order_chats").select("id,request_id,offer_id,editor_id,employer_id,order_title,profession_id,order_price,order_days,editor_price,editor_days,editor_name,editor_city,editor_role,editor_avatar_url,editor_avatar_emoji,employer_name,employer_city,last_message_at,created_at");
@@ -208,6 +222,7 @@ function installOrderChatUI(){
     const decision=button?.dataset?.orderOfferDecision,offerId=button?.dataset?.offerId;
     await baseDecision(button);
     if(decision==="accepted"&&offerId){
+      await loadMyOrderChats();
       const {data,error}=await sb.from("order_chats").select("id").eq("offer_id",offerId).maybeSingle();
       if(error)throw error;
       if(data?.id)await openOrderChat(data.id,true);
