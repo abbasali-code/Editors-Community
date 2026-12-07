@@ -37,7 +37,7 @@
     instructor:null, application:null, courses:[], instructors:{},
     query:'', category:'all', tag:'', page:'home',
     course:null, lessons:[], selectedLesson:null, lessonFiles:[],
-    votes:[], reactions:[], comments:[], saved:false, bookmarked:false
+    likes:0, dislikes:0, myVote:0, reactions:[], comments:[], saved:false, bookmarked:false
   };
 
   function esc(value) {
@@ -170,10 +170,12 @@
   function syncAccount() {
     const host = $('#academyAccount');
     const mineLink = $('#myAreaNav');
+    const savedLink = $('#savedNav');
     if (!host) return;
     if (!state.user) {
       host.innerHTML = '<button type="button" class="btn small" data-action="google-login"><i class="bi bi-google"></i> ورود با گوگل</button>';
       if (mineLink) mineLink.hidden = true;
+      if (savedLink) savedLink.hidden = true;
       return;
     }
     const avatar = state.user.avatar
@@ -182,10 +184,14 @@
     host.innerHTML = '<div class="account-pill"><span class="account-avatar">' + avatar + '</span><span>' +
       esc(state.user.name) + '</span></div>';
     if (mineLink) mineLink.hidden = !state.isInstructor;
+    if (savedLink) savedLink.hidden = false;
   }
 
   async function signInGoogle() {
     setActiveRole('community');
+    clients.community = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+      auth:{storageKey:'ec-auth-v1-community',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    });
     const client = clientFor('community');
     const redirectTo = window.location.origin + window.location.pathname;
     const result = await client.auth.signInWithOAuth({
@@ -619,8 +625,7 @@
   async function loadCourseInteractions(courseId) {
     const client = clientFor(state.activeRole);
     const requests = [
-      client.from('academy_course_votes').select('user_id,vote').eq('course_id',courseId),
-      client.from('academy_reactions').select('user_id,emoji').eq('course_id',courseId),
+      client.rpc('academy_get_course_feedback',{p_course_id:courseId}),
       client.from('academy_comments').select('*').eq('course_id',courseId).order('created_at',{ascending:true})
     ];
     if (state.user) {
@@ -631,11 +636,14 @@
     for (let index = 0; index < results.length; index++) {
       if (results[index].error) throw results[index].error;
     }
-    state.votes = results[0].data || [];
-    state.reactions = results[1].data || [];
-    state.comments = results[2].data || [];
-    state.saved = state.user ? !!results[3].data : false;
-    state.bookmarked = state.user ? !!results[4].data : false;
+    const feedback = results[0].data || {};
+    state.likes = Number(feedback.likes || 0);
+    state.dislikes = Number(feedback.dislikes || 0);
+    state.myVote = Number(feedback.my_vote || 0);
+    state.reactions = Array.isArray(feedback.reactions) ? feedback.reactions : [];
+    state.comments = results[1].data || [];
+    state.saved = state.user ? !!results[2]?.data : false;
+    state.bookmarked = state.user ? !!results[3]?.data : false;
   }
 
   function renderFileList(files) {
@@ -673,15 +681,13 @@
       file.signedUrl = await signedFileUrl(file.storage_path);
       return file;
     }));
-    const totalLikes = state.votes.filter(item => item.vote === 1).length;
-    const totalDislikes = state.votes.filter(item => item.vote === -1).length;
-    const myVote = state.user ? (state.votes.find(item => item.user_id === state.user.id) || {}).vote || 0 : 0;
-    const reactionCounts = {};
-    state.reactions.forEach(item => { reactionCounts[item.emoji] = (reactionCounts[item.emoji] || 0) + 1; });
-    const myReactions = new Set(state.reactions.filter(item => state.user && item.user_id === state.user.id).map(item => item.emoji));
-    const reactionMarkup = Object.keys(reactionCounts).map(emoji =>
-      '<button class="reaction-pill ' + (myReactions.has(emoji) ? 'active' : '') + '" data-action="toggle-reaction" data-emoji="' + esc(emoji) + '">' +
-        '<span>' + esc(emoji) + '</span><b>' + fa(reactionCounts[emoji]) + '</b></button>'
+    const totalLikes = state.likes;
+    const totalDislikes = state.dislikes;
+    const myVote = state.myVote;
+    const myReactions = new Set(state.reactions.filter(item => item.mine).map(item => item.emoji));
+    const reactionMarkup = state.reactions.map(item =>
+      '<button class="reaction-pill ' + (myReactions.has(item.emoji) ? 'active' : '') + '" data-action="toggle-reaction" data-emoji="' + esc(item.emoji) + '">' +
+        '<span>' + esc(item.emoji) + '</span><b>' + fa(item.count) + '</b></button>'
     ).join('');
     const lessonList = lessons.map((item,index) =>
       '<button class="lesson-item ' + (lesson && lesson.id === item.id ? 'active' : '') + '" data-action="select-lesson" data-lesson-id="' + esc(item.id) + '">' +
@@ -742,14 +748,15 @@
   async function toggleVote(value) {
     if (!await requireUser()) return;
     const client = clientFor(state.activeRole);
-    const current = state.votes.find(item => item.user_id === state.user.id);
     let result;
-    if (current && Number(current.vote) === Number(value)) {
+    if (Number(state.myVote) === Number(value)) {
       result = await client.from('academy_course_votes').delete().eq('course_id',state.course.id).eq('user_id',state.user.id);
+    } else if (state.myVote) {
+      result = await client.from('academy_course_votes').update({vote:Number(value)}).eq('course_id',state.course.id).eq('user_id',state.user.id);
     } else {
-      result = await client.from('academy_course_votes').upsert({
+      result = await client.from('academy_course_votes').insert({
         course_id:state.course.id,user_id:state.user.id,vote:Number(value)
-      },{onConflict:'course_id,user_id'});
+      });
     }
     if (result.error) throw result.error;
     await refreshCourse();
@@ -760,7 +767,7 @@
     emoji = String(emoji || '').trim();
     if (!emoji || emoji.length > 16) throw new Error('ایموجی معتبر وارد کن.');
     const client = clientFor(state.activeRole);
-    const existing = state.reactions.find(item => item.user_id === state.user.id && item.emoji === emoji);
+    const existing = state.reactions.find(item => item.mine && item.emoji === emoji);
     const result = existing
       ? await client.from('academy_reactions').delete().eq('course_id',state.course.id).eq('user_id',state.user.id).eq('emoji',emoji)
       : await client.from('academy_reactions').insert({course_id:state.course.id,user_id:state.user.id,emoji:emoji});
