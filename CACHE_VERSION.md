@@ -4,16 +4,17 @@ Current cache version: `20261207.1`
 
 ## Release rule
 
-Whenever a change to the website is published, increase the shared version (for example, `20261207.1` → `20261207.2`).
+Whenever a website change is published, increase `APP_VERSION` in `sw.js` (for example, `20261207.1` → `20261207.2`).
 
-Keep the version synchronized in these places:
+The service worker uses that value to create a fresh cache. During installation, it downloads the app shell, scripts, stylesheets and fonts again while bypassing the browser's older HTTP cache. After the new worker activates, older `ec-static-*` caches are removed.
 
-- `sw.js`: `APP_VERSION` and the cache name derived from it.
-- `sw.js`: version query parameters in `PRECACHE_URLS`.
-- `index.html`: version query parameters for local fonts, `order-chat.css`, `order-chat.js`, and `cache.js`.
-- `academy.html`: version query parameters for `academy.css`, `academy.js`, and `cache.js`.
-- `academy.css`: version query parameters for local fonts.
+Keep `PRECACHE_URLS` in `sw.js` updated whenever a new local static asset is added.
 
-The service worker checks for an updated worker when a page loads. It fetches HTML from the network first, caches static assets by their versioned URL, and uses cached files when the network is unavailable.
+## Cache behavior
 
-Do not cache Supabase API responses or user-specific data.
+- HTML pages: network-first, with an offline fallback.
+- Local CSS, JavaScript and fonts: cache-first after the current release has been precached.
+- Supabase requests and user-specific data: never cached.
+- Service worker updates: checked on every page load.
+
+No `?v=` query parameters are required for local assets.
