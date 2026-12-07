@@ -1591,6 +1591,7 @@ function renderNav(){
   $("#nav").innerHTML = `<div class="nav-head"><strong>منوی انجمن</strong><button class="menu-close" type="button" aria-label="بستن منو" data-menu-close>×</button></div>` + SECS.filter(k => k !== "contact" && CFG[k] && CFG[k].show).map(k => `<a href="#${k}" data-sec="${k}">${esc(CFG.nav[k] || k)}</a>`).join("") + `<a href="#/join">درخواست عضویت در انجمن</a>`
     + `<a href="#/verification">درخواست تیک آبی</a>`
     + `<a href="#announcements">تابلو اعلانات</a>`
+    + `<a href="academy.html"><i class="bi bi-mortarboard"></i> آموزش‌های انجمن</a>`
     + (ROLE === "employer" ? "" : `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`)
     + (ROLE === "community_user" ? `<a href="#/" data-act="communityLogout">خروج</a>` : "")
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
