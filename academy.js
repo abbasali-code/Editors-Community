@@ -272,7 +272,8 @@
         state.instructors[course.instructor_id] || '',
         (course.tags || []).join(' ')
       ].join(' ').toLocaleLowerCase();
-      return searchable.includes(query.replace(/^#/,''));
+      const terms = query.replace(/^#/,'').split(/\s+/).filter(Boolean);
+      return terms.every(term => searchable.includes(term));
     });
   }
 
@@ -287,7 +288,7 @@
       return;
     }
     host.innerHTML = items.map(course => {
-      const tags = (course.tags || []).slice(0,4).map(tag => '<span>#' + esc(tag) + '</span>').join('');
+      const tags = (course.tags || []).slice(0,4).map(tag => '<button type="button" data-action="filter-tag" data-tag="' + esc(tag) + '">#' + esc(tag) + '</button>').join('');
       return '<article class="course-card">' +
         '<button type="button" class="course-card-cover" data-action="open-course" data-course-id="' + esc(course.id) + '" aria-label="مشاهده آموزش ' + esc(course.title) + '">' +
           '<i class="bi ' + categoryIcon(course.category) + '"></i><span class="course-card-type">' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span>' +
@@ -743,7 +744,7 @@
         '<div class="course-main">' +
           '<section class="course-intro"><h1>' + esc(course.title) + '</h1><p>' + esc(course.description || 'توضیحی برای این آموزش ثبت نشده است.') + '</p>' +
           '<div class="course-meta"><span><i class="bi bi-person-video3"></i> ' + esc(state.instructor && state.instructor.display_name || state.instructors[course.instructor_id] || 'مدرس انجمن') + '</span><span>' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span><span>' + esc(formatDate(course.created_at)) + '</span></div>' +
-          '<div class="course-tags">' + (course.tags || []).map(tag => '<span>#' + esc(tag) + '</span>').join('') + '</div></section>' +
+          '<div class="course-tags">' + (course.tags || []).map(tag => '<button type="button" data-action="filter-tag" data-tag="' + esc(tag) + '">#' + esc(tag) + '</button>').join('') + '</div></section>' +
           '<section id="currentLesson">' +
             '<div class="course-player-frame">' + (embed
               ? '<iframe src="' + esc(embed) + '" title="' + esc(lesson.title) + '" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
@@ -922,6 +923,7 @@
       loadLanding().catch(console.error);
     });
     else if (action === 'clear-tag') { state.tag=''; renderHome(); }
+    else if (action === 'filter-tag') { state.tag=button.dataset.tag||''; state.category='all'; state.query=''; renderHome(); }
     else if (action === 'add-lesson') addLessonModal(button.dataset.courseId);
     else if (action === 'toggle-publish') toggleCoursePublish(button).catch(showError);
     else if (action === 'delete-course') deleteCourse(button.dataset.courseId).catch(showError);
