@@ -1,11 +1,14 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261207.2';
+const APP_VERSION = '20261207.3';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './manifest.json',
+  './offline.html',
+  './assets/icons/app-icon.svg',
   './academy.html',
   './cache.js',
   './order-chat.css',
@@ -59,7 +62,7 @@ async function networkFirst(request) {
     const cached = await cache.match(request);
     if (cached) return cached;
 
-    const fallbackUrl = new URL('./index.html', self.registration.scope).href;
+    const fallbackUrl = new URL('./offline.html', self.registration.scope).href;
     const fallback = await cache.match(fallbackUrl);
     if (fallback) return fallback;
 
