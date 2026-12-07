@@ -527,6 +527,49 @@
       '</section>';
   }
 
+
+  async function showSavedList() {
+    if (!state.user) {
+      await signInGoogle();
+      return;
+    }
+    state.page = 'saved';
+    main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت فهرست شخصی...</p></section>';
+    const client = clientFor(state.activeRole);
+    const [savedResult, bookmarkResult] = await Promise.all([
+      client.from('academy_saved_courses').select('course_id').eq('user_id',state.user.id),
+      client.from('academy_bookmarks').select('course_id').eq('user_id',state.user.id)
+    ]);
+    if (savedResult.error) throw savedResult.error;
+    if (bookmarkResult.error) throw bookmarkResult.error;
+    const savedIds = Array.from(new Set((savedResult.data || []).map(item => item.course_id)));
+    const bookmarkIds = Array.from(new Set((bookmarkResult.data || []).map(item => item.course_id)));
+    const allIds = Array.from(new Set(savedIds.concat(bookmarkIds)));
+    let courses = [];
+    if (allIds.length) {
+      const result = await client.from('academy_courses').select('*').in('id',allIds).eq('status','published').order('created_at',{ascending:false});
+      if (result.error) throw result.error;
+      courses = result.data || [];
+    }
+    const ids = Array.from(new Set(courses.map(course => course.instructor_id)));
+    if (ids.length) {
+      const teachers = await client.from('academy_instructors').select('user_id,display_name').in('user_id',ids);
+      if (teachers.error) throw teachers.error;
+      (teachers.data || []).forEach(item => { state.instructors[item.user_id] = item.display_name; });
+    }
+    const courseMap = new Map(courses.map(course => [course.id,course]));
+    const cardList = list => list.map(course => {
+      const tags = (course.tags || []).slice(0,3).map(tag => '<span>#' + esc(tag) + '</span>').join('');
+      return '<article class="mine-course-row"><div><h3>' + esc(course.title) + '</h3><p>' + esc(categoryLabel(course.category)) + ' · ' + esc(state.instructors[course.instructor_id] || 'مدرس انجمن') + '</p><div class="course-tags">' + tags + '</div></div><div class="mine-course-actions"><button class="btn secondary small" data-action="open-course" data-course-id="' + esc(course.id) + '">بازکردن آموزش</button></div></article>';
+    }).join('') || '<div class="empty-state"><b>موردی در این فهرست نیست</b><span>از صفحه آموزش‌ها، موارد دلخواهت را ذخیره یا نشان‌دار کن.</span></div>';
+    const savedCourses = savedIds.map(id => courseMap.get(id)).filter(Boolean).sort((a,b) => new Date(b.created_at)-new Date(a.created_at));
+    const bookmarkedCourses = bookmarkIds.map(id => courseMap.get(id)).filter(Boolean).sort((a,b) => new Date(b.created_at)-new Date(a.created_at));
+    main.innerHTML =
+      '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-bookmark-star"></i> فهرست شخصی</span><h2>ذخیره‌ها و نشان‌ها</h2><p>فقط پیوند آموزش‌ها در حساب تو ثبت می‌شود؛ ویدیوها کپی نمی‌شوند.</p></div><button class="btn secondary" data-action="home"><i class="bi bi-arrow-right"></i> بازگشت به آموزش‌ها</button></div>' +
+      '<section class="panel"><div class="panel-head"><h2>آموزش‌های ذخیره‌شده</h2><span class="panel-note">' + fa(savedCourses.length) + ' مورد</span></div>' + cardList(savedCourses) + '</section>' +
+      '<section class="panel"><div class="panel-head"><h2>آموزش‌های نشان‌شده</h2><span class="panel-note">' + fa(bookmarkedCourses.length) + ' مورد</span></div>' + cardList(bookmarkedCourses) + '</section>';
+  }
+
   function addLessonModal(courseId) {
     modalHost.innerHTML = '<div class="academy-modal-backdrop" data-modal-backdrop><section class="academy-modal" role="dialog" aria-modal="true" aria-labelledby="addLessonTitle">' +
       '<div class="academy-modal-head"><h2 id="addLessonTitle">افزودن جلسه جدید</h2><button class="modal-close" type="button" data-action="close-modal">×</button></div>' +
@@ -873,6 +916,7 @@
     } else if (action === 'close-modal') closeModal();
     else if (action === 'home') loadLanding().catch(showError);
     else if (action === 'my-area') showMyArea().catch(showError);
+    else if (action === 'saved-list') showSavedList().catch(showError);
     else if (action === 'open-course') openCourse(button.dataset.courseId).catch(error => {
       showError(error,'باز کردن آموزش ممکن نشد.');
       loadLanding().catch(console.error);
