@@ -180,7 +180,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select case when exists (
     select 1
     from public.academy_courses c
@@ -220,7 +220,7 @@ as $
       ) q
     ), '[]'::jsonb)
   ) else '{}'::jsonb end;
-$;
+$$;
 revoke all on function public.academy_get_course_feedback(uuid) from public;
 grant execute on function public.academy_get_course_feedback(uuid) to anon, authenticated;
 
