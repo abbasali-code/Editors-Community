@@ -326,7 +326,7 @@
   function applicationFormMarkup() {
     return '<div class="academy-modal-backdrop" data-modal-backdrop><section class="academy-modal" role="dialog" aria-modal="true" aria-labelledby="applyTeacherTitle">' +
       '<div class="academy-modal-head"><h2 id="applyTeacherTitle">درخواست مدرس‌شدن</h2><button class="modal-close" type="button" data-action="close-modal" aria-label="بستن">×</button></div>' +
-      '<p class="panel-note">برای شروع، حداقل دو نمونه آموزشی معتبر ارسال کن. ویدیوها باید لینک آپارات باشند و برای جزوه می‌توانی لینک فایل یا صفحه آنلاین را وارد کنی.</p>' +
+      '<p class="panel-note">برای شروع، حداقل دو نمونه آموزشی معتبر ارسال کن. برای هر دو نمونه می‌توانی لینک معتبر اینترنتی وارد کنی؛ لازم نیست ویدیو حتماً از آپارات باشد.</p>' +
       '<form id="teacherApplicationForm">' +
         '<div class="form-grid">' +
           '<div class="form-field"><label for="appDisplayName">نام نمایشی مدرس</label><input class="academy-input" id="appDisplayName" name="display_name" maxlength="100" required value="' + esc(state.user.name) + '"></div>' +
@@ -338,9 +338,9 @@
           '<div class="sample-box">' +
             '<h4>نمونه ' + fa(number) + '</h4>' +
             '<div class="form-grid">' +
-              '<div class="form-field"><label>نوع نمونه</label><select class="academy-select" name="sample_type_' + number + '"><option value="video">ویدیوی آپارات</option><option value="document">جزوه یا آموزش آنلاین</option></select></div>' +
+              '<div class="form-field"><label>نوع نمونه</label><select class="academy-select" name="sample_type_' + number + '"><option value="video">ویدیوی آنلاین (هر سایت معتبر)</option><option value="document">جزوه یا آموزش آنلاین</option></select></div>' +
               '<div class="form-field"><label>عنوان نمونه</label><input class="academy-input" name="sample_title_' + number + '" required maxlength="120" placeholder="عنوان نمونه آموزشی"></div>' +
-              '<div class="form-field full"><label>لینک نمونه</label><input class="academy-input" name="sample_url_' + number + '" type="url" required placeholder="https://www.aparat.com/v/..."></div>' +
+              '<div class="form-field full"><label>لینک نمونه</label><input class="academy-input" name="sample_url_' + number + '" type="url" required placeholder="https://example.com/your-video"></div>' +
             '</div>' +
           '</div>'
         ).join('') +
@@ -358,7 +358,7 @@
       const title = String(data.get('sample_title_' + number) || '').trim();
       const url = String(data.get('sample_url_' + number) || '').trim();
       if (!title || !url) throw new Error('عنوان و لینک هر دو نمونه را کامل کن.');
-      if (type === 'video' && !aparatEmbed(url)) throw new Error('لینک ویدیو باید از آپارات باشد؛ لینک نمونه ' + fa(number) + ' را بررسی کن.');
+      if (type === 'video' && !validHttpUrl(url)) throw new Error('لینک ویدیویی نمونه ' + fa(number) + ' معتبر نیست؛ یک آدرس کامل با http یا https وارد کن.');
       if (type === 'document' && !validHttpUrl(url)) throw new Error('لینک جزوه معتبر نیست.');
       samples.push({type:type,title:title,url:url});
     }
@@ -901,7 +901,7 @@
       return '<article class="admin-application" data-application-id="' + esc(item.id) + '">' +
         '<h3>' + esc(item.display_name) + '</h3><p>' + esc(item.expertise) + '</p><p>' + esc(item.bio) + '</p>' +
         '<div class="application-samples">' + samples.map(sample =>
-          '<div class="sample-box"><h4>' + esc(sample.title || 'نمونه آموزشی') + '</h4><small>' + (sample.type === 'video' ? 'ویدیوی آپارات' : 'جزوه / آموزش آنلاین') + '</small><br><a href="' + esc(sample.url) + '" target="_blank" rel="noopener noreferrer">مشاهده نمونه ↗</a></div>'
+          '<div class="sample-box"><h4>' + esc(sample.title || 'نمونه آموزشی') + '</h4><small>' + (sample.type === 'video' ? 'ویدیوی آنلاین' : 'جزوه / آموزش آنلاین') + '</small><br><a href="' + esc(sample.url) + '" target="_blank" rel="noopener noreferrer">مشاهده نمونه ↗</a></div>'
         ).join('') + '</div>' +
         '<div class="admin-application-actions"><button class="btn small" data-action="review-application" data-application-id="' + esc(item.id) + '" data-status="approved">تأیید مدرس</button><button class="btn danger small" data-action="review-application" data-application-id="' + esc(item.id) + '" data-status="rejected">رد درخواست</button></div>' +
       '</article>';
