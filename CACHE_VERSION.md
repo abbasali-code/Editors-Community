@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261207.4`
+Current cache version: `20261207.5`
 
 ## Release rule
 
@@ -10,7 +10,7 @@ The service worker uses that value to create a fresh cache. During installation,
 
 Keep `PRECACHE_URLS` in `sw.js` updated whenever a new local static asset is added.
 
-External dependency loading uses a primary CDN and a secondary CDN fallback. Supabase JS is pinned to `2.120.0`; Bootstrap Icons `1.11.3` falls back from jsDelivr to cdnjs. These dependencies are not self-hosted and still require an internet connection.
+Supabase JS `2.120.0` and Bootstrap Icons `1.11.3` are stored locally under `assets/vendor/`. Both are included in the service-worker precache, so the libraries themselves do not require a third-party CDN or an internet connection after the first successful site load.
 
 ## Cache behavior
 
