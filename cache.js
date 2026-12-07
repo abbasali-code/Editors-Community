@@ -1,26 +1,25 @@
-/* Editors Community — automatic cache updates */
+/* Editors Community — shared service worker registration */
 (function () {
   'use strict';
 
   if (!('serviceWorker' in navigator)) return;
 
-  function registerWorker() {
-    navigator.serviceWorker.register('./sw.js', {
-      scope: './',
-      updateViaCache: 'none'
-    }).then(function (registration) {
-      // Check for a newer worker on each page load.
-      return registration.update().catch(function (error) {
-        console.info('Service worker update check skipped:', error);
-      });
-    }).catch(function (error) {
-      console.warn('Service worker registration failed:', error);
-    });
-  }
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
 
-  if (document.readyState === 'complete') {
-    registerWorker();
-  } else {
-    window.addEventListener('load', registerWorker, { once: true });
-  }
+  navigator.serviceWorker.register('./sw.js', {
+    scope: './',
+    updateViaCache: 'none'
+  }).then(function (registration) {
+    // Check for a newer worker as soon as the shared loader runs.
+    return registration.update().catch(function (error) {
+      console.info('Service worker update check skipped:', error);
+    });
+  }).catch(function (error) {
+    console.warn('Service worker registration failed:', error);
+  });
 })();
