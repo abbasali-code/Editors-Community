@@ -172,6 +172,58 @@ create table if not exists public.academy_bookmarks (
   primary key(course_id, user_id)
 );
 
+
+-- Public aggregates only: never expose the user IDs behind votes or emoji reactions.
+create or replace function public.academy_get_course_feedback(p_course_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select case when exists (
+    select 1
+    from public.academy_courses c
+    where c.id = p_course_id
+      and (
+        c.status = 'published'
+        or c.instructor_id = (select auth.uid())
+        or public.academy_is_admin()
+      )
+  ) then jsonb_build_object(
+    'likes', (
+      select count(*) from public.academy_course_votes v
+      where v.course_id = p_course_id and v.vote = 1
+    ),
+    'dislikes', (
+      select count(*) from public.academy_course_votes v
+      where v.course_id = p_course_id and v.vote = -1
+    ),
+    'my_vote', coalesce((
+      select v.vote from public.academy_course_votes v
+      where v.course_id = p_course_id and v.user_id = (select auth.uid())
+      limit 1
+    ), 0),
+    'reactions', coalesce((
+      select jsonb_agg(
+        jsonb_build_object('emoji', q.emoji, 'count', q.amount, 'mine', q.mine)
+        order by q.amount desc, q.emoji
+      )
+      from (
+        select
+          r.emoji,
+          count(*)::integer as amount,
+          coalesce(bool_or(r.user_id = (select auth.uid())), false) as mine
+        from public.academy_reactions r
+        where r.course_id = p_course_id
+        group by r.emoji
+      ) q
+    ), '[]'::jsonb)
+  ) else '{}'::jsonb end;
+$;
+revoke all on function public.academy_get_course_feedback(uuid) from public;
+grant execute on function public.academy_get_course_feedback(uuid) to anon, authenticated;
+
 alter table public.academy_instructor_applications enable row level security;
 alter table public.academy_instructors enable row level security;
 alter table public.academy_courses enable row level security;
@@ -319,8 +371,10 @@ using (
 );
 
 drop policy if exists "academy votes public read" on public.academy_course_votes;
-create policy "academy votes public read"
-on public.academy_course_votes for select to anon, authenticated using (true);
+drop policy if exists "academy users read own votes" on public.academy_course_votes;
+create policy "academy users read own votes"
+on public.academy_course_votes for select to authenticated
+using (user_id = (select auth.uid()));
 drop policy if exists "academy users create own votes" on public.academy_course_votes;
 create policy "academy users create own votes"
 on public.academy_course_votes for insert to authenticated
@@ -338,8 +392,10 @@ on public.academy_course_votes for delete to authenticated
 using (user_id = (select auth.uid()));
 
 drop policy if exists "academy reactions public read" on public.academy_reactions;
-create policy "academy reactions public read"
-on public.academy_reactions for select to anon, authenticated using (true);
+drop policy if exists "academy users read own reactions" on public.academy_reactions;
+create policy "academy users read own reactions"
+on public.academy_reactions for select to authenticated
+using (user_id = (select auth.uid()));
 drop policy if exists "academy users add own reactions" on public.academy_reactions;
 create policy "academy users add own reactions"
 on public.academy_reactions for insert to authenticated
@@ -369,8 +425,8 @@ grant select, insert, update, delete on public.academy_courses to anon, authenti
 grant select, insert, update, delete on public.academy_lessons to anon, authenticated;
 grant select, insert, delete on public.academy_lesson_files to anon, authenticated;
 grant select, insert, delete on public.academy_comments to anon, authenticated;
-grant select, insert, update, delete on public.academy_course_votes to anon, authenticated;
-grant select, insert, delete on public.academy_reactions to anon, authenticated;
+grant select, insert, update, delete on public.academy_course_votes to authenticated;
+grant select, insert, delete on public.academy_reactions to authenticated;
 grant select, insert, delete on public.academy_saved_courses to authenticated;
 grant select, insert, delete on public.academy_bookmarks to authenticated;
 
