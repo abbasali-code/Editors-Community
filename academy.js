@@ -1,0 +1,978 @@
+/* Editors Community Academy — standalone academy experience */
+(function () {
+  'use strict';
+
+  const SUPABASE_URL = 'https://vtjgszcsmlwjtmebwqnp.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_veS_CVztSF6t5f1b-TaLwQ_9nXFaHz1';
+  const ACTIVE_KEY = 'ec_active_auth_role_v1';
+  const ROLES = ['admin', 'editor', 'employer', 'community'];
+  const CATEGORY_LIST = [
+    {id:'thumbnail',label:'تامنیل',icon:'bi-image'},
+    {id:'trading-profile',label:'پروفایل معاملاتی',icon:'bi-person-badge'},
+    {id:'ad-poster',label:'پوستر تبلیغات',icon:'bi-megaphone'},
+    {id:'logo',label:'طراحی لوگو',icon:'bi-bezier2'},
+    {id:'typography',label:'تایپوگرافی',icon:'bi-type'},
+    {id:'motion-graphics',label:'موشن گرافیک',icon:'bi-film'},
+    {id:'web-developer',label:'توسعه‌دهنده وب',icon:'bi-code-slash'},
+    {id:'programmer',label:'برنامه‌نویسی',icon:'bi-terminal'},
+    {id:'game-developer',label:'توسعه‌دهنده بازی',icon:'bi-controller'},
+    {id:'ui-ux',label:'طراحی رابط کاربری',icon:'bi-window'}
+  ];
+  const QUICK_EMOJIS = ['👍','❤️','🔥','👏','😍','😂','🤩','💡','🙏','🎉','💯','✨'];
+  const ALLOWED_MIME = [
+    'application/pdf','image/jpeg','image/png','image/webp','image/gif',
+    'text/plain','text/markdown','application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  ];
+  const MAX_FILE_SIZE = 20 * 1024 * 1024;
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+  const main = $('#academyMain');
+  const modalHost = $('#academyModalHost');
+  const toastHost = $('#academyToast');
+  const clients = {};
+  const state = {
+    user:null, activeRole:'community', isAdmin:false, isInstructor:false,
+    instructor:null, application:null, courses:[], instructors:{},
+    query:'', category:'all', tag:'', page:'home',
+    course:null, lessons:[], selectedLesson:null, lessonFiles:[],
+    votes:[], reactions:[], comments:[], saved:false, bookmarked:false
+  };
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function toast(message) {
+    if (!toastHost) return;
+    toastHost.textContent = message;
+    toastHost.classList.add('show');
+    clearTimeout(toastHost._timer);
+    toastHost._timer = setTimeout(() => toastHost.classList.remove('show'), 3000);
+  }
+  function showError(error, fallback) {
+    console.error(error);
+    toast((error && error.message) || fallback || 'انجام این عملیات ممکن نشد.');
+  }
+  function fa(value) {
+    return String(value == null ? '' : value).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  }
+  function formatDate(value) {
+    try {
+      return new Date(value).toLocaleDateString('fa-IR', {year:'numeric',month:'short',day:'numeric'});
+    } catch (_) { return ''; }
+  }
+  function categoryLabel(id) {
+    return (CATEGORY_LIST.find(item => item.id === id) || {}).label || 'سایر';
+  }
+  function categoryIcon(id) {
+    return (CATEGORY_LIST.find(item => item.id === id) || {}).icon || 'bi-book';
+  }
+  function activeRoleFromStorage() {
+    try {
+      const role = localStorage.getItem(ACTIVE_KEY);
+      return ROLES.includes(role) ? role : 'community';
+    } catch (_) { return 'community'; }
+  }
+  function setActiveRole(role) {
+    state.activeRole = role;
+    try { localStorage.setItem(ACTIVE_KEY, role); } catch (_) {}
+  }
+  function clientFor(role) { return clients[role] || clients.community; }
+
+  async function inspectRole(role) {
+    const client = clientFor(role);
+    const result = await client.auth.getUser();
+    const user = result && result.data && result.data.user;
+    if (result.error || !user) return null;
+
+    if (role === 'community') {
+      let rowResult = await client.from('community_users')
+        .select('first_name,last_name').eq('id', user.id).maybeSingle();
+      if (rowResult.error) throw rowResult.error;
+      let row = rowResult.data;
+      if (!row) {
+        const providers = user.app_metadata && user.app_metadata.providers || [];
+        const isGoogle = user.app_metadata && user.app_metadata.provider === 'google' || providers.includes('google');
+        if (!isGoogle) return null;
+        const meta = user.user_metadata || {};
+        const fullName = String(meta.full_name || meta.name || user.email || 'کاربر انجمن').trim();
+        const parts = fullName.split(/\s+/);
+        const firstName = parts.shift() || 'کاربر';
+        const lastName = parts.join(' ') || 'انجمن';
+        const saved = await client.from('community_users').upsert({
+          id:user.id, first_name:firstName, last_name:lastName, city:'ثبت نشده'
+        }, {onConflict:'id'});
+        if (saved.error) throw saved.error;
+        row = {first_name:firstName,last_name:lastName};
+      }
+      return {
+        id:user.id, email:user.email || '', name:[row.first_name,row.last_name].filter(Boolean).join(' ') || 'کاربر انجمن',
+        role:'community_user', avatar:user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture) || '',
+        client:client, raw:user
+      };
+    }
+
+    const profileResult = await client.from('profiles').select('role').eq('id', user.id).maybeSingle();
+    if (profileResult.error) throw profileResult.error;
+    if (!profileResult.data || profileResult.data.role !== role) return null;
+
+    let name = user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name) || 'عضو انجمن';
+    let avatar = user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture) || '';
+    if (role === 'editor') {
+      const row = await client.from('editors').select('name,avatar_url').eq('id',user.id).maybeSingle();
+      if (row.error) throw row.error;
+      if (!row.data) return null;
+      name = row.data.name || name;
+      avatar = row.data.avatar_url || avatar;
+    } else if (role === 'employer') {
+      const row = await client.from('employers').select('display_name').eq('id',user.id).maybeSingle();
+      if (row.error) throw row.error;
+      if (!row.data) return null;
+      name = row.data.display_name || 'کارفرما';
+    } else if (role === 'admin') {
+      name = 'مدیریت انجمن';
+    }
+    return {id:user.id,email:user.email || '',name:name,role:role,avatar:avatar,client:client,raw:user};
+  }
+
+  async function initializeAuth() {
+    const preferred = activeRoleFromStorage();
+    for (const role of [preferred].concat(ROLES.filter(item => item !== preferred))) {
+      try {
+        const account = await inspectRole(role);
+        if (account) {
+          state.user = account;
+          state.isAdmin = role === 'admin';
+          setActiveRole(role);
+          break;
+        }
+      } catch (error) {
+        console.warn('Academy auth slot check failed:', role, error);
+      }
+    }
+    syncAccount();
+    if (state.user) {
+      const [instructorResult, applicationResult] = await Promise.all([
+        clientFor(state.activeRole).from('academy_instructors').select('*').eq('user_id',state.user.id).maybeSingle(),
+        clientFor(state.activeRole).from('academy_instructor_applications').select('*').eq('user_id',state.user.id).order('created_at',{ascending:false}).limit(1)
+      ]);
+      if (instructorResult.error) console.warn(instructorResult.error);
+      if (applicationResult.error) console.warn(applicationResult.error);
+      state.instructor = instructorResult.data || null;
+      state.isInstructor = !!state.instructor;
+      state.application = applicationResult.data && applicationResult.data[0] || null;
+    }
+  }
+
+  function syncAccount() {
+    const host = $('#academyAccount');
+    const mineLink = $('#myAreaNav');
+    if (!host) return;
+    if (!state.user) {
+      host.innerHTML = '<button type="button" class="btn small" data-action="google-login"><i class="bi bi-google"></i> ورود با گوگل</button>';
+      if (mineLink) mineLink.hidden = true;
+      return;
+    }
+    const avatar = state.user.avatar
+      ? '<img src="' + esc(state.user.avatar) + '" alt="" referrerpolicy="no-referrer">'
+      : '<i class="bi bi-person"></i>';
+    host.innerHTML = '<div class="account-pill"><span class="account-avatar">' + avatar + '</span><span>' +
+      esc(state.user.name) + '</span></div>';
+    if (mineLink) mineLink.hidden = !state.isInstructor;
+  }
+
+  async function signInGoogle() {
+    setActiveRole('community');
+    const client = clientFor('community');
+    const redirectTo = window.location.origin + window.location.pathname;
+    const result = await client.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:redirectTo}
+    });
+    if (result.error) throw result.error;
+  }
+
+  async function loadCourses() {
+    const client = clientFor(state.activeRole);
+    const result = await client.from('academy_courses').select('*')
+      .eq('status','published').order('created_at',{ascending:false}).limit(100);
+    if (result.error) throw result.error;
+    state.courses = result.data || [];
+    const ids = Array.from(new Set(state.courses.map(course => course.instructor_id)));
+    state.instructors = {};
+    if (ids.length) {
+      const teachers = await client.from('academy_instructors').select('user_id,display_name').in('user_id',ids);
+      if (teachers.error) throw teachers.error;
+      (teachers.data || []).forEach(item => { state.instructors[item.user_id] = item.display_name; });
+    }
+  }
+
+  function renderHome() {
+    state.page = 'home';
+    const actionArea = !state.user
+      ? '<button class="btn" data-action="google-login"><i class="bi bi-google"></i> ورود برای تعامل و تدریس</button>'
+      : state.isInstructor
+        ? '<button class="btn" data-action="my-area"><i class="bi bi-easel2"></i> آموزش‌های من</button>'
+        : state.application && state.application.status === 'pending'
+          ? '<span class="status-label pending"><i class="bi bi-clock"></i> درخواست تدریس در انتظار بررسی</span>'
+          : state.application && state.application.status === 'rejected'
+            ? '<button class="btn" data-action="apply-teacher">ثبت دوباره درخواست تدریس</button>'
+            : '<button class="btn" data-action="apply-teacher"><i class="bi bi-person-video3"></i> درخواست مدرس شدن</button>';
+
+    main.innerHTML =
+      '<section class="academy-hero" id="academyHome">' +
+        '<span class="eyebrow"><i class="bi bi-stars"></i> یادگیری از تجربه اعضای انجمن</span>' +
+        '<h1>مهارتت رو یاد بگیر،<br>تجربه‌ات رو به اشتراک بذار.</h1>' +
+        '<p>آموزش‌های کاربردی اعضای انجمن؛ از ویدیو و جزوه تا دوره‌های چندجلسه‌ای. ساده، قابل دسترس و با امکان گفت‌وگو با مدرس.</p>' +
+        '<div class="hero-actions">' + actionArea +
+        '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a></div>' +
+      '</section>' +
+      '<div class="academy-toolbar">' +
+        '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجوی عنوان، مدرس، مهارت یا #هشتگ..." value="' + esc(state.query) + '"></label>' +
+        '<select id="academyCategory" class="academy-select" aria-label="فیلتر دسته‌بندی">' +
+          '<option value="all">همه دسته‌بندی‌ها</option>' +
+          CATEGORY_LIST.map(item => '<option value="' + item.id + '"' + (state.category === item.id ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="category-chips">' +
+        '<button class="chip ' + (state.category === 'all' ? 'active' : '') + '" data-category="all">همه</button>' +
+        CATEGORY_LIST.map(item => '<button class="chip ' + (state.category === item.id ? 'active' : '') + '" data-category="' + item.id + '">' + esc(item.label) + '</button>').join('') +
+      '</div>' +
+      (state.tag ? '<div class="tag-cloud"><span class="chip active">#' + esc(state.tag) + ' <button type="button" data-action="clear-tag" aria-label="حذف فیلتر">×</button></span></div>' : '') +
+      '<section aria-labelledby="latestCoursesTitle">' +
+        '<div class="section-heading"><div><h2 id="latestCoursesTitle">تازه‌ترین آموزش‌ها</h2><p>آموزش‌ها به ترتیب زمان انتشار نمایش داده می‌شوند.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
+        '<div class="course-grid" id="academyCourseGrid"></div>' +
+      '</section>' +
+      (state.user && state.application && state.application.status !== 'approved' && !state.isInstructor
+        ? '<section class="panel"><div class="panel-head"><h2>وضعیت درخواست تدریس</h2><span class="status-label ' + esc(state.application.status) + '">' + (state.application.status === 'pending' ? 'در انتظار بررسی' : 'نیازمند اصلاح') + '</span></div><p class="panel-note">' + (state.application.status === 'pending' ? 'درخواستت ثبت شده و پس از بررسی مدیریت نتیجه در همین بخش نمایش داده می‌شود.' : 'درخواست قبلی تأیید نشده است. می‌توانی اطلاعات و نمونه‌ها را اصلاح و دوباره ارسال کنی.') + (state.application.review_note ? '<br>توضیح مدیریت: ' + esc(state.application.review_note) : '') + '</p></section>'
+        : '') +
+      (state.isAdmin ? '<section class="panel" id="academyAdminPanel"><div class="panel-head"><h2>درخواست‌های مدرس‌شدن</h2><span class="panel-note">بررسی و تأیید درخواست اعضا</span></div><div id="academyAdminApplications"><p class="panel-note">در حال دریافت درخواست‌ها...</p></div></section>' : '');
+
+    renderCourseGrid();
+    if (state.isAdmin) loadAdminApplications().catch(error => showError(error));
+  }
+
+  function filteredCourses() {
+    const query = state.query.trim().toLocaleLowerCase();
+    return state.courses.filter(course => {
+      if (state.category !== 'all' && course.category !== state.category) return false;
+      if (state.tag && !(course.tags || []).some(tag => String(tag).toLowerCase() === state.tag.toLowerCase())) return false;
+      if (!query) return true;
+      const searchable = [
+        course.title, course.description, categoryLabel(course.category),
+        state.instructors[course.instructor_id] || '',
+        (course.tags || []).join(' ')
+      ].join(' ').toLocaleLowerCase();
+      return searchable.includes(query.replace(/^#/,''));
+    });
+  }
+
+  function renderCourseGrid() {
+    const host = $('#academyCourseGrid');
+    if (!host) return;
+    const items = filteredCourses();
+    const count = $('#academyResultCount');
+    if (count) count.textContent = fa(items.length) + ' آموزش';
+    if (!items.length) {
+      host.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="bi bi-search"></i><b>آموزشی پیدا نشد</b><span>عبارت جست‌وجو یا فیلتر دسته‌بندی را تغییر بده.</span></div>';
+      return;
+    }
+    host.innerHTML = items.map(course => {
+      const tags = (course.tags || []).slice(0,4).map(tag => '<span>#' + esc(tag) + '</span>').join('');
+      return '<article class="course-card">' +
+        '<button type="button" class="course-card-cover" data-action="open-course" data-course-id="' + esc(course.id) + '" aria-label="مشاهده آموزش ' + esc(course.title) + '">' +
+          '<i class="bi ' + categoryIcon(course.category) + '"></i><span class="course-card-type">' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span>' +
+        '</button>' +
+        '<div class="course-card-body">' +
+          '<h3><button type="button" data-action="open-course" data-course-id="' + esc(course.id) + '">' + esc(course.title) + '</button></h3>' +
+          '<div class="course-card-description">' + esc(course.description || 'توضیحی برای این آموزش ثبت نشده است.') + '</div>' +
+          '<div class="course-tags">' + tags + '</div>' +
+          '<div class="course-meta"><span><i class="bi bi-person"></i> ' + esc(state.instructors[course.instructor_id] || 'مدرس انجمن') + '</span><span>' + esc(formatDate(course.created_at)) + '</span></div>' +
+          '<button type="button" class="btn secondary small full" data-action="open-course" data-course-id="' + esc(course.id) + '">مشاهده آموزش <i class="bi bi-arrow-left"></i></button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function applicationFormMarkup() {
+    return '<div class="academy-modal-backdrop" data-modal-backdrop><section class="academy-modal" role="dialog" aria-modal="true" aria-labelledby="applyTeacherTitle">' +
+      '<div class="academy-modal-head"><h2 id="applyTeacherTitle">درخواست مدرس‌شدن</h2><button class="modal-close" type="button" data-action="close-modal" aria-label="بستن">×</button></div>' +
+      '<p class="panel-note">برای شروع، حداقل دو نمونه آموزشی معتبر ارسال کن. ویدیوها باید لینک آپارات باشند و برای جزوه می‌توانی لینک فایل یا صفحه آنلاین را وارد کنی.</p>' +
+      '<form id="teacherApplicationForm">' +
+        '<div class="form-grid">' +
+          '<div class="form-field"><label for="appDisplayName">نام نمایشی مدرس</label><input class="academy-input" id="appDisplayName" name="display_name" maxlength="100" required value="' + esc(state.user.name) + '"></div>' +
+          '<div class="form-field"><label for="appExpertise">مهارت‌هایی که آموزش می‌دهی</label><input class="academy-input" id="appExpertise" name="expertise" maxlength="300" required placeholder="مثلاً رتوش، تایپوگرافی، پریمیر"></div>' +
+          '<div class="form-field full"><label for="appBio">معرفی کوتاه و روش آموزش</label><textarea class="academy-textarea" id="appBio" name="bio" minlength="20" maxlength="1800" required placeholder="از تجربه و سبک آموزش خودت بنویس..."></textarea></div>' +
+        '</div>' +
+        '<div class="section-heading"><div><h2>نمونه‌های آموزشی</h2><p>حداقل دو نمونه لازم است.</p></div></div>' +
+        [1,2].map(number =>
+          '<div class="sample-box">' +
+            '<h4>نمونه ' + fa(number) + '</h4>' +
+            '<div class="form-grid">' +
+              '<div class="form-field"><label>نوع نمونه</label><select class="academy-select" name="sample_type_' + number + '"><option value="video">ویدیوی آپارات</option><option value="document">جزوه یا آموزش آنلاین</option></select></div>' +
+              '<div class="form-field"><label>عنوان نمونه</label><input class="academy-input" name="sample_title_' + number + '" required maxlength="120" placeholder="عنوان نمونه آموزشی"></div>' +
+              '<div class="form-field full"><label>لینک نمونه</label><input class="academy-input" name="sample_url_' + number + '" type="url" required placeholder="https://www.aparat.com/v/..."></div>' +
+            '</div>' +
+          '</div>'
+        ).join('') +
+        '<div class="academy-error" id="applicationError"></div>' +
+        '<div class="form-actions"><button class="btn" type="submit">ارسال درخواست برای مدیریت</button><button class="btn ghost" type="button" data-action="close-modal">انصراف</button></div>' +
+      '</form></section></div>';
+  }
+
+  async function submitApplication(form) {
+    if (!state.user) return signInGoogle();
+    const data = new FormData(form);
+    const samples = [];
+    for (const number of [1,2]) {
+      const type = String(data.get('sample_type_' + number) || 'video');
+      const title = String(data.get('sample_title_' + number) || '').trim();
+      const url = String(data.get('sample_url_' + number) || '').trim();
+      if (!title || !url) throw new Error('عنوان و لینک هر دو نمونه را کامل کن.');
+      if (type === 'video' && !aparatEmbed(url)) throw new Error('لینک ویدیو باید از آپارات باشد؛ لینک نمونه ' + fa(number) + ' را بررسی کن.');
+      if (type === 'document' && !validHttpUrl(url)) throw new Error('لینک جزوه معتبر نیست.');
+      samples.push({type:type,title:title,url:url});
+    }
+    const client = clientFor(state.activeRole);
+    const result = await client.from('academy_instructor_applications').insert({
+      user_id:state.user.id,
+      display_name:String(data.get('display_name') || '').trim(),
+      bio:String(data.get('bio') || '').trim(),
+      expertise:String(data.get('expertise') || '').trim(),
+      samples:samples,
+      status:'pending'
+    });
+    if (result.error) throw result.error;
+    closeModal();
+    toast('درخواست مدرس‌شدن ثبت شد.');
+    await reloadHome();
+  }
+
+  function validHttpUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' || url.protocol === 'http:';
+    } catch (_) { return false; }
+  }
+
+  function aparatEmbed(value) {
+    try {
+      const url = new URL(String(value || '').trim());
+      const host = url.hostname.toLowerCase().replace(/^www\./,'');
+      if (host !== 'aparat.com' && !host.endsWith('.aparat.com')) return '';
+      let match = url.pathname.match(/videohash\/([a-z0-9_-]+)/i);
+      if (!match) match = url.pathname.match(/\/v\/([a-z0-9_-]+)/i);
+      if (!match) match = url.pathname.match(/\/video\/([a-z0-9_-]+)/i);
+      if (!match) return '';
+      return 'https://www.aparat.com/video/video/embed/videohash/' + encodeURIComponent(match[1]) + '/vt/frame';
+    } catch (_) { return ''; }
+  }
+
+  function tagsFromInput(value) {
+    const tags = String(value || '').split(/[\s,،]+/)
+      .map(tag => tag.replace(/^#+/,'').replace(/[^\p{L}\p{N}_-]/gu,'').trim())
+      .filter(Boolean).map(tag => tag.slice(0,32));
+    return Array.from(new Set(tags)).slice(0,12);
+  }
+
+  function fileIsAllowed(file) {
+    if (!file) return false;
+    if (file.size <= 0 || file.size > MAX_FILE_SIZE) return false;
+    if (ALLOWED_MIME.includes(file.type)) return true;
+    const extension = (file.name.split('.').pop() || '').toLowerCase();
+    return ['pdf','jpg','jpeg','png','webp','gif','txt','md','doc','docx','pptx'].includes(extension);
+  }
+
+  function safeFileName(name) {
+    return String(name || 'file').normalize('NFKD').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'').slice(-90) || 'file';
+  }
+
+  async function uploadAcademyFile(file, courseId, lessonId, kind) {
+    if (!fileIsAllowed(file)) throw new Error('این فایل پشتیبانی نمی‌شود یا حجم آن بیشتر از ۲۰ مگابایت است.');
+    const path = state.user.id + '/' + courseId + '/' + (lessonId || 'course') + '/' +
+      (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '_' + Math.random().toString(16).slice(2)) +
+      '_' + safeFileName(file.name);
+    const client = clientFor(state.activeRole);
+    const uploaded = await client.storage.from('academy-files').upload(path,file,{
+      contentType:file.type || 'application/octet-stream',
+      upsert:false
+    });
+    if (uploaded.error) throw uploaded.error;
+    if (kind === 'cover') return path;
+    const saved = await client.from('academy_lesson_files').insert({
+      course_id:courseId,lesson_id:lessonId,uploader_id:state.user.id,
+      storage_path:path,file_name:file.name,mime_type:file.type || 'application/octet-stream',size_bytes:file.size
+    });
+    if (saved.error) throw saved.error;
+    return path;
+  }
+
+  async function saveFiles(fileList, courseId, lessonId) {
+    const files = Array.from(fileList || []).filter(file => file && file.size);
+    for (const file of files) await uploadAcademyFile(file, courseId, lessonId, 'lesson');
+  }
+
+  function courseFormMarkup() {
+    return '<section class="panel">' +
+      '<div class="panel-head"><h2>ساخت آموزش جدید</h2><span class="panel-note">عنوان، دسته‌بندی و حداقل یک جلسه</span></div>' +
+      '<form id="academyCourseForm">' +
+        '<div class="form-grid">' +
+          '<div class="form-field"><label for="courseTitle">عنوان آموزش</label><input class="academy-input" id="courseTitle" name="title" maxlength="140" required placeholder="مثلاً روتوش حرفه‌ای پرتره"></div>' +
+          '<div class="form-field"><label for="courseType">نوع آموزش</label><select class="academy-select" id="courseType" name="course_type"><option value="single">آموزش مستقل / تک‌جلسه‌ای</option><option value="series">دوره چندجلسه‌ای</option></select></div>' +
+          '<div class="form-field"><label for="courseCategory">دسته‌بندی اصلی</label><select class="academy-select" id="courseCategory" name="category" required><option value="">انتخاب دسته‌بندی</option>' +
+            CATEGORY_LIST.map(item => '<option value="' + item.id + '">' + esc(item.label) + '</option>').join('') +
+          '</select><small class="form-hint">انتخاب حداقل یک دسته‌بندی از ۱۰ تخصص انجمن اجباری است.</small></div>' +
+          '<div class="form-field"><label for="courseTags">هشتگ‌ها</label><input class="academy-input" id="courseTags" name="tags" maxlength="240" placeholder="#روتوش #فتوشاپ #مبتدی"><small class="form-hint">هشتگ‌ها را با فاصله از هم جدا کن.</small></div>' +
+          '<div class="form-field full"><label for="courseDescription">توضیحات کل آموزش / دوره</label><textarea class="academy-textarea" id="courseDescription" name="description" maxlength="4000" placeholder="این آموزش چه چیزی یاد می‌دهد و برای چه سطحی مناسب است؟"></textarea></div>' +
+          '<div class="form-field full"><label>تصویر کاور (اختیاری)</label><div class="file-picker"><span class="form-hint">تصویر JPG، PNG یا WebP · حداکثر ۲۰ مگابایت</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp,image/gif"></div></div>' +
+        '</div>' +
+        '<div class="panel" style="margin:8px 0 15px;background:rgba(16,11,7,.42)">' +
+          '<div class="panel-head"><h2>جلسه اول / محتوای آموزش</h2></div>' +
+          '<div class="form-grid">' +
+            '<div class="form-field full"><label for="lessonTitle">عنوان جلسه</label><input class="academy-input" id="lessonTitle" name="lesson_title" required maxlength="140" placeholder="مثلاً آشنایی با ابزارهای اصلی"></div>' +
+            '<div class="form-field full"><label for="lessonVideo">لینک ویدیوی آپارات (اختیاری)</label><input class="academy-input" id="lessonVideo" name="video_url" type="url" placeholder="https://www.aparat.com/v/..."><small class="form-hint">ویدیو روی آپارات می‌ماند و با پلیر Embed داخل قاب اختصاصی انجمن نمایش داده می‌شود.</small></div>' +
+            '<div class="form-field full"><label for="lessonNotes">جزوه و توضیحات دستی جلسه</label><textarea class="academy-textarea tall" id="lessonNotes" name="notes" maxlength="12000" placeholder="نکته‌ها، مراحل کار، توضیحات و تمرین جلسه را اینجا بنویس..."></textarea></div>' +
+            '<div class="form-field full"><label>فایل‌های جلسه (اختیاری)</label><div class="file-picker"><span class="form-hint">PDF، تصویر، متن یا فایل Word/PowerPoint · هر فایل حداکثر ۲۰ مگابایت</span><input type="file" name="lesson_files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.txt,.md,.doc,.docx,.pptx"></div></div>' +
+          '</div>' +
+        '</div>' +
+        '<label class="inline-check"><input type="checkbox" name="publish_now" checked> بعد از ذخیره، آموزش منتشر شود.</label>' +
+        '<div class="academy-error" id="courseCreateError"></div>' +
+        '<div class="form-actions"><button class="btn" type="submit">ساخت و ذخیره آموزش</button></div>' +
+      '</form>' +
+    '</section>';
+  }
+
+  async function createCourse(form) {
+    if (!state.user || !state.isInstructor) throw new Error('برای ساخت آموزش باید مدرس تأییدشده باشی.');
+    const data = new FormData(form);
+    const title = String(data.get('title') || '').trim();
+    const category = String(data.get('category') || '');
+    const type = String(data.get('course_type') || 'single');
+    const videoUrl = String(data.get('video_url') || '').trim();
+    const notes = String(data.get('notes') || '').trim();
+    const files = Array.from(form.elements.lesson_files.files || []);
+    if (!title || !CATEGORY_LIST.some(item => item.id === category)) throw new Error('عنوان و دسته‌بندی آموزش را کامل کن.');
+    if (videoUrl && !aparatEmbed(videoUrl)) throw new Error('لینک ویدیو معتبر نیست؛ لینک آپارات وارد کن.');
+    if (!videoUrl && !notes && !files.length) throw new Error('برای جلسه اول حداقل ویدیو، جزوه یا فایل آموزشی اضافه کن.');
+    files.forEach(file => { if (!fileIsAllowed(file)) throw new Error('یکی از فایل‌ها پشتیبانی نمی‌شود یا بیش از ۲۰ مگابایت است.'); });
+
+    const client = clientFor(state.activeRole);
+    const created = await client.from('academy_courses').insert({
+      instructor_id:state.user.id,title:title,
+      description:String(data.get('description') || '').trim(),
+      course_type:type,category:category,tags:tagsFromInput(data.get('tags')),
+      status:'draft'
+    }).select('*').single();
+    if (created.error) throw created.error;
+    const course = created.data;
+    const cover = form.elements.cover.files && form.elements.cover.files[0];
+    if (cover) {
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(cover.type)) throw new Error('کاور باید تصویر باشد.');
+      const path = await uploadAcademyFile(cover,course.id,null,'cover');
+      const updateCover = await client.from('academy_courses').update({cover_path:path}).eq('id',course.id);
+      if (updateCover.error) throw updateCover.error;
+    }
+    const lesson = await client.from('academy_lessons').insert({
+      course_id:course.id,title:String(data.get('lesson_title') || '').trim(),
+      video_url:videoUrl || null,notes:notes,sort_order:1
+    }).select('*').single();
+    if (lesson.error) throw lesson.error;
+    await saveFiles(files,course.id,lesson.data.id);
+    if (form.elements.publish_now.checked) {
+      const published = await client.from('academy_courses').update({status:'published',updated_at:new Date().toISOString()}).eq('id',course.id);
+      if (published.error) throw published.error;
+    }
+    toast(form.elements.publish_now.checked ? 'آموزش ساخته و منتشر شد.' : 'آموزش به‌صورت پیش‌نویس ذخیره شد.');
+    await showMyArea();
+  }
+
+  async function loadMyCourses() {
+    const result = await clientFor(state.activeRole).from('academy_courses').select('*')
+      .eq('instructor_id',state.user.id).order('created_at',{ascending:false});
+    if (result.error) throw result.error;
+    return result.data || [];
+  }
+
+  async function showMyArea() {
+    if (!state.user || !state.isInstructor) {
+      toast('این بخش برای مدرس‌های تأییدشده است.');
+      return;
+    }
+    state.page = 'mine';
+    main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آموزش‌های تو...</p></section>';
+    const courses = await loadMyCourses();
+    main.innerHTML =
+      '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-easel2"></i> پنل مدرس</span><h2>آموزش‌های من</h2><p>دوره‌ها و آموزش‌هایی که ساخته‌ای را مدیریت کن.</p></div><button class="btn secondary" data-action="home"><i class="bi bi-arrow-right"></i> بازگشت به آموزش‌ها</button></div>' +
+      courseFormMarkup() +
+      '<section class="panel"><div class="panel-head"><h2>آموزش‌های منتشرشده و پیش‌نویس‌ها</h2><span class="panel-note">' + fa(courses.length) + ' آموزش</span></div>' +
+      (courses.length ? courses.map(course =>
+        '<article class="mine-course-row"><div><h3>' + esc(course.title) + '</h3><p>' + esc(categoryLabel(course.category)) + ' · ' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + ' · ' + formatDate(course.created_at) + '</p>' +
+        '<span class="status-label ' + (course.status === 'published' ? 'approved' : 'pending') + '">' + (course.status === 'published' ? 'منتشرشده' : 'پیش‌نویس') + '</span></div>' +
+        '<div class="mine-course-actions">' +
+          '<button class="btn secondary small" data-action="open-course" data-course-id="' + esc(course.id) + '">مشاهده</button>' +
+          (course.course_type === 'series' ? '<button class="btn secondary small" data-action="add-lesson" data-course-id="' + esc(course.id) + '">افزودن جلسه</button>' : '') +
+          '<button class="btn small ' + (course.status === 'published' ? 'ghost' : '') + '" data-action="toggle-publish" data-course-id="' + esc(course.id) + '" data-next-status="' + (course.status === 'published' ? 'draft' : 'published') + '">' + (course.status === 'published' ? 'بردن به پیش‌نویس' : 'انتشار') + '</button>' +
+          '<button class="btn danger small" data-action="delete-course" data-course-id="' + esc(course.id) + '">حذف</button>' +
+        '</div></article>'
+      ).join('') : '<div class="empty-state"><i class="bi bi-journal-plus"></i><b>هنوز آموزشی نساختی</b><span>از فرم بالا اولین آموزش انجمن را ایجاد کن.</span></div>') +
+      '</section>';
+  }
+
+  function addLessonModal(courseId) {
+    modalHost.innerHTML = '<div class="academy-modal-backdrop" data-modal-backdrop><section class="academy-modal" role="dialog" aria-modal="true" aria-labelledby="addLessonTitle">' +
+      '<div class="academy-modal-head"><h2 id="addLessonTitle">افزودن جلسه جدید</h2><button class="modal-close" type="button" data-action="close-modal">×</button></div>' +
+      '<form id="academyAddLessonForm" data-course-id="' + esc(courseId) + '">' +
+        '<div class="form-field"><label for="newLessonTitle">عنوان جلسه</label><input class="academy-input" id="newLessonTitle" name="title" required maxlength="140"></div>' +
+        '<div class="form-field"><label for="newLessonVideo">لینک آپارات (اختیاری)</label><input class="academy-input" id="newLessonVideo" name="video_url" type="url" placeholder="https://www.aparat.com/v/..."></div>' +
+        '<div class="form-field"><label for="newLessonNotes">جزوه و توضیحات دستی</label><textarea class="academy-textarea tall" id="newLessonNotes" name="notes" maxlength="12000"></textarea></div>' +
+        '<div class="form-field"><label>فایل‌های جلسه</label><div class="file-picker"><input type="file" name="lesson_files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.txt,.md,.doc,.docx,.pptx"></div></div>' +
+        '<div class="academy-error" id="addLessonError"></div><div class="form-actions"><button class="btn" type="submit">ذخیره جلسه</button></div>' +
+      '</form></section></div>';
+  }
+
+  async function createLesson(form) {
+    const courseId = form.dataset.courseId;
+    const data = new FormData(form);
+    const videoUrl = String(data.get('video_url') || '').trim();
+    const notes = String(data.get('notes') || '').trim();
+    const files = Array.from(form.elements.lesson_files.files || []);
+    if (videoUrl && !aparatEmbed(videoUrl)) throw new Error('لینک ویدیو باید لینک معتبر آپارات باشد.');
+    if (!videoUrl && !notes && !files.length) throw new Error('برای جلسه حداقل یک ویدیو، جزوه یا فایل اضافه کن.');
+    files.forEach(file => { if (!fileIsAllowed(file)) throw new Error('یکی از فایل‌ها پشتیبانی نمی‌شود یا بیش از ۲۰ مگابایت است.'); });
+    const client = clientFor(state.activeRole);
+    const count = await client.from('academy_lessons').select('id',{count:'exact',head:true}).eq('course_id',courseId);
+    if (count.error) throw count.error;
+    const lesson = await client.from('academy_lessons').insert({
+      course_id:courseId,title:String(data.get('title') || '').trim(),
+      video_url:videoUrl || null,notes:notes,sort_order:(count.count || 0) + 1
+    }).select('*').single();
+    if (lesson.error) throw lesson.error;
+    await saveFiles(files,courseId,lesson.data.id);
+    closeModal();
+    toast('جلسه جدید اضافه شد.');
+    await showMyArea();
+  }
+
+  async function toggleCoursePublish(button) {
+    const id = button.dataset.courseId;
+    const next = button.dataset.nextStatus;
+    const result = await clientFor(state.activeRole).from('academy_courses')
+      .update({status:next,updated_at:new Date().toISOString()})
+      .eq('id',id).eq('instructor_id',state.user.id);
+    if (result.error) throw result.error;
+    toast(next === 'published' ? 'آموزش منتشر شد.' : 'آموزش به پیش‌نویس منتقل شد.');
+    await showMyArea();
+  }
+
+  async function deleteCourse(id) {
+    if (!window.confirm('این آموزش و تمام جلسه‌ها، فایل‌ها و نظرهای وابسته حذف شوند؟')) return;
+    const result = await clientFor(state.activeRole).from('academy_courses')
+      .delete().eq('id',id).eq('instructor_id',state.user.id);
+    if (result.error) throw result.error;
+    toast('آموزش حذف شد.');
+    await showMyArea();
+  }
+
+  async function signedFileUrl(path) {
+    const result = await clientFor(state.activeRole).storage.from('academy-files').createSignedUrl(path,3600);
+    if (result.error) {
+      console.warn('Could not sign academy file:',result.error);
+      return '';
+    }
+    return result.data && result.data.signedUrl || '';
+  }
+
+  async function openCourse(courseId, lessonId) {
+    state.page = 'course';
+    main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال باز کردن آموزش...</p></section>';
+    const client = clientFor(state.activeRole);
+    const courseResult = await client.from('academy_courses').select('*').eq('id',courseId).single();
+    if (courseResult.error) throw courseResult.error;
+    const course = courseResult.data;
+    if (course.status !== 'published' && (!state.user || course.instructor_id !== state.user.id) && !state.isAdmin) {
+      throw new Error('این آموزش هنوز منتشر نشده است.');
+    }
+    const [lessonsResult, teacherResult, filesResult] = await Promise.all([
+      client.from('academy_lessons').select('*').eq('course_id',courseId).order('sort_order',{ascending:true}).order('created_at',{ascending:true}),
+      client.from('academy_instructors').select('display_name,bio,expertise').eq('user_id',course.instructor_id).maybeSingle(),
+      client.from('academy_lesson_files').select('*').eq('course_id',courseId).order('created_at',{ascending:true})
+    ]);
+    if (lessonsResult.error) throw lessonsResult.error;
+    if (teacherResult.error) throw teacherResult.error;
+    if (filesResult.error) throw filesResult.error;
+    state.course = course;
+    state.lessons = lessonsResult.data || [];
+    state.selectedLesson = state.lessons.find(item => item.id === lessonId) || state.lessons[0] || null;
+    state.lessonFiles = filesResult.data || [];
+    state.instructor = teacherResult.data || state.instructor;
+    await loadCourseInteractions(courseId);
+    await renderCoursePage();
+    if (lessonId && state.selectedLesson) {
+      const target = $('#currentLesson');
+      if (target) target.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  }
+
+  async function loadCourseInteractions(courseId) {
+    const client = clientFor(state.activeRole);
+    const requests = [
+      client.from('academy_course_votes').select('user_id,vote').eq('course_id',courseId),
+      client.from('academy_reactions').select('user_id,emoji').eq('course_id',courseId),
+      client.from('academy_comments').select('*').eq('course_id',courseId).order('created_at',{ascending:true})
+    ];
+    if (state.user) {
+      requests.push(client.from('academy_saved_courses').select('course_id').eq('course_id',courseId).eq('user_id',state.user.id).maybeSingle());
+      requests.push(client.from('academy_bookmarks').select('course_id').eq('course_id',courseId).eq('user_id',state.user.id).maybeSingle());
+    }
+    const results = await Promise.all(requests);
+    for (let index = 0; index < results.length; index++) {
+      if (results[index].error) throw results[index].error;
+    }
+    state.votes = results[0].data || [];
+    state.reactions = results[1].data || [];
+    state.comments = results[2].data || [];
+    state.saved = state.user ? !!results[3].data : false;
+    state.bookmarked = state.user ? !!results[4].data : false;
+  }
+
+  function renderFileList(files) {
+    return files.map(file => {
+      const url = file.signedUrl || '';
+      const image = String(file.mime_type || '').startsWith('image/');
+      if (image && url) return '<a class="lesson-file" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="bi bi-image"></i><span>' + esc(file.file_name) + '</span><small>مشاهده تصویر</small></a>';
+      return '<div class="lesson-file"><i class="bi bi-file-earmark-pdf"></i><a href="' + esc(url || '#') + '" target="_blank" rel="noopener" ' + (!url ? 'aria-disabled="true"' : '') + '>' + esc(file.file_name) + '</a><small>' + fa((Number(file.size_bytes || 0)/1024/1024).toFixed(1)) + ' مگابایت</small></div>';
+    }).join('');
+  }
+
+  function commentMarkup(comment, replies) {
+    const teacherCanReply = state.user && state.user.id === state.course.instructor_id && !comment.parent_id;
+    const replyMarkup = teacherCanReply
+      ? '<form class="comment-reply-form" data-reply-form data-parent-id="' + esc(comment.id) + '"><textarea class="academy-textarea" name="body" maxlength="2000" required placeholder="پاسخ مدرس..."></textarea><button class="btn small secondary" type="submit">ارسال پاسخ</button></form>'
+      : '';
+    return '<article class="comment-item"><div class="comment-head"><b>' + esc(comment.author_name || 'عضو انجمن') + (teacherCanReply ? ' <span class="status-label approved">مدرس</span>' : '') + '</b><time>' + esc(formatDate(comment.created_at)) + '</time></div>' +
+      '<div class="comment-body">' + esc(comment.body) + '</div>' +
+      (replies || []).map(reply => '<div class="comment-reply"><div class="comment-head"><b>' + esc(reply.author_name || 'مدرس') + ' <span class="status-label approved">پاسخ مدرس</span></b><time>' + esc(formatDate(reply.created_at)) + '</time></div><div class="comment-body">' + esc(reply.body) + '</div></div>').join('') +
+      replyMarkup + '</article>';
+  }
+
+  function renderComments() {
+    const roots = state.comments.filter(comment => !comment.parent_id);
+    return roots.map(root => commentMarkup(root,state.comments.filter(comment => comment.parent_id === root.id))).join('') ||
+      '<div class="empty-state"><b>هنوز نظری ثبت نشده</b><span>اولین نفری باش که درباره این آموزش نظر می‌دهد.</span></div>';
+  }
+
+  function renderCoursePage() {
+    const course = state.course;
+    const lesson = state.selectedLesson;
+    const lessons = state.lessons;
+    const currentFiles = lesson ? state.lessonFiles.filter(file => file.lesson_id === lesson.id) : [];
+    const filesForCurrent = Promise.all(currentFiles.map(async file => {
+      file.signedUrl = await signedFileUrl(file.storage_path);
+      return file;
+    }));
+    const totalLikes = state.votes.filter(item => item.vote === 1).length;
+    const totalDislikes = state.votes.filter(item => item.vote === -1).length;
+    const myVote = state.user ? (state.votes.find(item => item.user_id === state.user.id) || {}).vote || 0 : 0;
+    const reactionCounts = {};
+    state.reactions.forEach(item => { reactionCounts[item.emoji] = (reactionCounts[item.emoji] || 0) + 1; });
+    const myReactions = new Set(state.reactions.filter(item => state.user && item.user_id === state.user.id).map(item => item.emoji));
+    const reactionMarkup = Object.keys(reactionCounts).map(emoji =>
+      '<button class="reaction-pill ' + (myReactions.has(emoji) ? 'active' : '') + '" data-action="toggle-reaction" data-emoji="' + esc(emoji) + '">' +
+        '<span>' + esc(emoji) + '</span><b>' + fa(reactionCounts[emoji]) + '</b></button>'
+    ).join('');
+    const lessonList = lessons.map((item,index) =>
+      '<button class="lesson-item ' + (lesson && lesson.id === item.id ? 'active' : '') + '" data-action="select-lesson" data-lesson-id="' + esc(item.id) + '">' +
+        '<i class="bi bi-play-circle"></i><span><b>' + fa(index+1) + '. ' + esc(item.title) + '</b><small>' + (item.video_url ? 'ویدیو و جزوه' : 'جزوه و فایل آموزشی') + '</small></span></button>'
+    ).join('');
+    const embed = lesson && lesson.video_url ? aparatEmbed(lesson.video_url) : '';
+    main.innerHTML =
+      '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-mortarboard"></i> آموزش انجمن</span><h2>' + esc(categoryLabel(course.category)) + '</h2></div><button class="btn ghost small" data-action="home"><i class="bi bi-arrow-right"></i> بازگشت به فهرست</button></div>' +
+      '<div class="course-layout">' +
+        '<div class="course-main">' +
+          '<section class="course-intro"><h1>' + esc(course.title) + '</h1><p>' + esc(course.description || 'توضیحی برای این آموزش ثبت نشده است.') + '</p>' +
+          '<div class="course-meta"><span><i class="bi bi-person-video3"></i> ' + esc(state.instructor && state.instructor.display_name || state.instructors[course.instructor_id] || 'مدرس انجمن') + '</span><span>' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span><span>' + esc(formatDate(course.created_at)) + '</span></div>' +
+          '<div class="course-tags">' + (course.tags || []).map(tag => '<span>#' + esc(tag) + '</span>').join('') + '</div></section>' +
+          '<section id="currentLesson">' +
+            '<div class="course-player-frame">' + (embed
+              ? '<iframe src="' + esc(embed) + '" title="' + esc(lesson.title) + '" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+              : '<div class="course-no-video"><div><i class="bi bi-journal-richtext"></i><p>' + (lesson ? 'برای این جلسه ویدیویی ثبت نشده است.' : 'هنوز جلسه‌ای برای این آموزش ساخته نشده است.') + '</p></div></div>') + '</div>' +
+            (lesson ? '<article class="lesson-content"><h2>' + esc(lesson.title) + '</h2><div class="lesson-notes">' + esc(lesson.notes || 'برای این جلسه جزوه متنی ثبت نشده است.') + '</div><div class="lesson-files" id="lessonFiles">' + (currentFiles.length ? '<span class="panel-note">در حال آماده‌سازی فایل‌ها...</span>' : '') + '</div></article>' : '') +
+          '</section>' +
+          '<section class="panel">' +
+            '<div class="panel-head"><h2>تعامل با آموزش</h2><span class="panel-note">' + fa(totalLikes) + ' پسند · ' + fa(totalDislikes) + ' نپسند</span></div>' +
+            '<div class="course-tools">' +
+              '<button class="btn ' + (myVote === 1 ? '' : 'secondary') + '" data-action="vote" data-vote="1"><i class="bi bi-hand-thumbs-up"></i> پسندیدن ' + fa(totalLikes) + '</button>' +
+              '<button class="btn ' + (myVote === -1 ? '' : 'secondary') + '" data-action="vote" data-vote="-1"><i class="bi bi-hand-thumbs-down"></i> نپسندیدن ' + fa(totalDislikes) + '</button>' +
+              '<button class="btn ' + (state.saved ? '' : 'secondary') + '" data-action="toggle-saved"><i class="bi bi-bookmark-plus"></i> ' + (state.saved ? 'ذخیره‌شده' : 'ذخیره آموزش') + '</button>' +
+              '<button class="btn ' + (state.bookmarked ? '' : 'secondary') + '" data-action="toggle-bookmark"><i class="bi bi-star"></i> ' + (state.bookmarked ? 'نشان‌شده' : 'نشان‌کردن') + '</button>' +
+            '</div>' +
+            '<div class="panel-note">ذخیره و نشان‌کردن فقط لینک آموزش را به فهرست شخصی تو اضافه می‌کند؛ فایل ویدیویی کپی یا دانلود نمی‌شود.</div>' +
+            '<div class="reaction-row">' + reactionMarkup + '</div>' +
+            '<div class="reaction-row">' + QUICK_EMOJIS.map(emoji => '<button class="reaction-pill" data-action="toggle-reaction" data-emoji="' + esc(emoji) + '">' + esc(emoji) + '</button>').join('') + '</div>' +
+            '<div class="reaction-add"><input class="academy-input" id="customReaction" maxlength="16" placeholder="😀" aria-label="ایموجی دلخواه"><button class="btn small secondary" data-action="custom-reaction">افزودن ایموجی</button></div>' +
+          '</section>' +
+          '<section class="comments-section"><h2>گفت‌وگو درباره آموزش</h2>' +
+            (state.user ? '<form class="comment-form" id="academyCommentForm"><textarea class="academy-textarea" name="body" maxlength="2000" required placeholder="نظرت یا سوالت درباره این آموزش را بنویس..."></textarea><button class="btn small" type="submit">ثبت نظر</button></form>' : '<button class="btn secondary full" data-action="google-login">برای ثبت نظر وارد حساب انجمن شو</button>') +
+            '<div class="comment-list" id="academyCommentList">' + renderComments() + '</div>' +
+          '</section>' +
+        '</div>' +
+        '<aside class="course-sidebar"><h3>جلسات آموزش</h3><div class="lesson-list">' + (lessonList || '<p class="panel-note">جلسه‌ای ثبت نشده است.</p>') + '</div>' +
+          '<div class="course-stats" style="margin-top:13px"><span><i class="bi bi-collection-play"></i> ' + fa(lessons.length) + ' جلسه</span><span><i class="bi bi-hash"></i> ' + esc(categoryLabel(course.category)) + '</span></div>' +
+        '</aside>' +
+      '</div>';
+
+    filesForCurrent.then(files => {
+      const host = $('#lessonFiles');
+      if (host && state.page === 'course' && state.selectedLesson && state.selectedLesson.id === lesson.id) {
+        host.innerHTML = renderFileList(files) || '';
+      }
+    }).catch(error => console.warn('Lesson file signing:',error));
+  }
+
+  async function requireUser() {
+    if (state.user) return true;
+    toast('برای این کار ابتدا وارد حساب انجمن شو.');
+    await signInGoogle();
+    return false;
+  }
+
+  async function toggleVote(value) {
+    if (!await requireUser()) return;
+    const client = clientFor(state.activeRole);
+    const current = state.votes.find(item => item.user_id === state.user.id);
+    let result;
+    if (current && Number(current.vote) === Number(value)) {
+      result = await client.from('academy_course_votes').delete().eq('course_id',state.course.id).eq('user_id',state.user.id);
+    } else {
+      result = await client.from('academy_course_votes').upsert({
+        course_id:state.course.id,user_id:state.user.id,vote:Number(value)
+      },{onConflict:'course_id,user_id'});
+    }
+    if (result.error) throw result.error;
+    await refreshCourse();
+  }
+
+  async function toggleReaction(emoji) {
+    if (!await requireUser()) return;
+    emoji = String(emoji || '').trim();
+    if (!emoji || emoji.length > 16) throw new Error('ایموجی معتبر وارد کن.');
+    const client = clientFor(state.activeRole);
+    const existing = state.reactions.find(item => item.user_id === state.user.id && item.emoji === emoji);
+    const result = existing
+      ? await client.from('academy_reactions').delete().eq('course_id',state.course.id).eq('user_id',state.user.id).eq('emoji',emoji)
+      : await client.from('academy_reactions').insert({course_id:state.course.id,user_id:state.user.id,emoji:emoji});
+    if (result.error) throw result.error;
+    await refreshCourse();
+  }
+
+  async function togglePrivateList(table, key) {
+    if (!await requireUser()) return;
+    const active = key === 'saved' ? state.saved : state.bookmarked;
+    const client = clientFor(state.activeRole);
+    const result = active
+      ? await client.from(table).delete().eq('course_id',state.course.id).eq('user_id',state.user.id)
+      : await client.from(table).insert({course_id:state.course.id,user_id:state.user.id});
+    if (result.error) throw result.error;
+    if (key === 'saved') state.saved = !active;
+    else state.bookmarked = !active;
+    await renderCoursePage();
+    toast(active ? 'از فهرست شخصی حذف شد.' : 'به فهرست شخصی اضافه شد.');
+  }
+
+  async function postComment(form, parentId) {
+    if (!await requireUser()) return;
+    const body = String(new FormData(form).get('body') || '').trim();
+    if (!body) throw new Error('متن نظر را بنویس.');
+    if (parentId && state.user.id !== state.course.instructor_id) throw new Error('فقط مدرس می‌تواند به نظرها پاسخ بدهد.');
+    const result = await clientFor(state.activeRole).from('academy_comments').insert({
+      course_id:state.course.id,parent_id:parentId || null,user_id:state.user.id,
+      author_name:state.user.name || 'عضو انجمن',body:body
+    });
+    if (result.error) throw result.error;
+    await refreshCourse();
+    toast(parentId ? 'پاسخ مدرس ثبت شد.' : 'نظر ثبت شد.');
+  }
+
+  async function refreshCourse() {
+    const courseId = state.course.id;
+    const lessonId = state.selectedLesson && state.selectedLesson.id;
+    await openCourse(courseId,lessonId);
+  }
+
+  async function loadAdminApplications() {
+    const host = $('#academyAdminApplications');
+    if (!host || !state.isAdmin) return;
+    const result = await clientFor(state.activeRole).from('academy_instructor_applications')
+      .select('*').eq('status','pending').order('created_at',{ascending:true});
+    if (result.error) throw result.error;
+    if (!result.data || !result.data.length) {
+      host.innerHTML = '<div class="empty-state"><b>درخواست در انتظاری وجود ندارد</b><span>درخواست‌های جدید اینجا نمایش داده می‌شوند.</span></div>';
+      return;
+    }
+    host.innerHTML = result.data.map(item => {
+      const samples = Array.isArray(item.samples) ? item.samples : [];
+      return '<article class="admin-application" data-application-id="' + esc(item.id) + '">' +
+        '<h3>' + esc(item.display_name) + '</h3><p>' + esc(item.expertise) + '</p><p>' + esc(item.bio) + '</p>' +
+        '<div class="application-samples">' + samples.map(sample =>
+          '<div class="sample-box"><h4>' + esc(sample.title || 'نمونه آموزشی') + '</h4><small>' + (sample.type === 'video' ? 'ویدیوی آپارات' : 'جزوه / آموزش آنلاین') + '</small><br><a href="' + esc(sample.url) + '" target="_blank" rel="noopener noreferrer">مشاهده نمونه ↗</a></div>'
+        ).join('') + '</div>' +
+        '<div class="admin-application-actions"><button class="btn small" data-action="review-application" data-application-id="' + esc(item.id) + '" data-status="approved">تأیید مدرس</button><button class="btn danger small" data-action="review-application" data-application-id="' + esc(item.id) + '" data-status="rejected">رد درخواست</button></div>' +
+      '</article>';
+    }).join('');
+  }
+
+  async function reviewApplication(id, status) {
+    if (!state.isAdmin) throw new Error('فقط مدیریت می‌تواند درخواست مدرس را بررسی کند.');
+    const note = status === 'rejected' ? (window.prompt('دلیل رد درخواست (اختیاری):') || '') : '';
+    const result = await clientFor(state.activeRole).from('academy_instructor_applications')
+      .update({status:status,review_note:note,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()})
+      .eq('id',id).eq('status','pending');
+    if (result.error) throw result.error;
+    toast(status === 'approved' ? 'مدرس تأیید شد.' : 'درخواست رد شد.');
+    await loadAdminApplications();
+  }
+
+  function closeModal() { modalHost.innerHTML = ''; }
+  async function reloadHome() {
+    await initializeAuth();
+    await loadCourses();
+    syncAccount();
+    renderHome();
+  }
+
+  async function loadLanding() {
+    main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
+    await loadCourses();
+    renderHome();
+  }
+
+  function handleClick(event) {
+    const button = event.target.closest('[data-action],[data-category]');
+    if (!button) return;
+    if (button.hasAttribute('data-category')) {
+      state.category = button.dataset.category || 'all';
+      state.tag = '';
+      renderHome();
+      return;
+    }
+    const action = button.dataset.action;
+    if (action === 'google-login') signInGoogle().catch(error => showError(error,'ورود با گوگل انجام نشد.'));
+    else if (action === 'apply-teacher') {
+      if (!state.user) signInGoogle().catch(showError);
+      else modalHost.innerHTML = applicationFormMarkup();
+    } else if (action === 'close-modal') closeModal();
+    else if (action === 'home') loadLanding().catch(showError);
+    else if (action === 'my-area') showMyArea().catch(showError);
+    else if (action === 'open-course') openCourse(button.dataset.courseId).catch(error => {
+      showError(error,'باز کردن آموزش ممکن نشد.');
+      loadLanding().catch(console.error);
+    });
+    else if (action === 'clear-tag') { state.tag=''; renderHome(); }
+    else if (action === 'add-lesson') addLessonModal(button.dataset.courseId);
+    else if (action === 'toggle-publish') toggleCoursePublish(button).catch(showError);
+    else if (action === 'delete-course') deleteCourse(button.dataset.courseId).catch(showError);
+    else if (action === 'review-application') reviewApplication(button.dataset.applicationId,button.dataset.status).catch(showError);
+    else if (action === 'select-lesson') openCourse(state.course.id,button.dataset.lessonId).catch(showError);
+    else if (action === 'vote') toggleVote(Number(button.dataset.vote)).catch(showError);
+    else if (action === 'toggle-reaction') toggleReaction(button.dataset.emoji).catch(showError);
+    else if (action === 'custom-reaction') {
+      const value = $('#customReaction') && $('#customReaction').value;
+      toggleReaction(value).catch(showError);
+    } else if (action === 'toggle-saved') togglePrivateList('academy_saved_courses','saved').catch(showError);
+    else if (action === 'toggle-bookmark') togglePrivateList('academy_bookmarks','bookmark').catch(showError);
+  }
+
+  document.addEventListener('click', event => {
+    handleClick(event);
+    if (event.target.matches('[data-modal-backdrop]')) closeModal();
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id === 'academySearch') {
+      state.query = event.target.value || '';
+      renderCourseGrid();
+    }
+  });
+
+  document.addEventListener('change', event => {
+    if (event.target.id === 'academyCategory') {
+      state.category = event.target.value || 'all';
+      state.tag = '';
+      renderHome();
+    }
+  });
+
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (form.id === 'teacherApplicationForm') {
+      event.preventDefault();
+      const submit = form.querySelector('[type=submit]');
+      if (submit) submit.disabled = true;
+      submitApplication(form).catch(error => {
+        const host = $('#applicationError');
+        if (host) host.textContent = error.message || 'ثبت درخواست ناموفق بود.';
+        if (submit) submit.disabled = false;
+      });
+    } else if (form.id === 'academyCourseForm') {
+      event.preventDefault();
+      const submit = form.querySelector('[type=submit]');
+      if (submit) submit.disabled = true;
+      createCourse(form).catch(error => {
+        const host = $('#courseCreateError');
+        if (host) host.textContent = error.message || 'ساخت آموزش ناموفق بود.';
+        if (submit) submit.disabled = false;
+      });
+    } else if (form.id === 'academyAddLessonForm') {
+      event.preventDefault();
+      const submit = form.querySelector('[type=submit]');
+      if (submit) submit.disabled = true;
+      createLesson(form).catch(error => {
+        const host = $('#addLessonError');
+        if (host) host.textContent = error.message || 'افزودن جلسه ناموفق بود.';
+        if (submit) submit.disabled = false;
+      });
+    } else if (form.id === 'academyCommentForm') {
+      event.preventDefault();
+      const submit = form.querySelector('[type=submit]');
+      if (submit) submit.disabled = true;
+      postComment(form,null).catch(error => { showError(error); if (submit) submit.disabled = false; });
+    } else if (form.matches('[data-reply-form]')) {
+      event.preventDefault();
+      const submit = form.querySelector('[type=submit]');
+      if (submit) submit.disabled = true;
+      postComment(form,form.dataset.parentId).catch(error => { showError(error); if (submit) submit.disabled = false; });
+    }
+  });
+
+  async function init() {
+    if (!window.supabase || !window.supabase.createClient) {
+      main.innerHTML = '<div class="empty-state"><b>کتابخانه اتصال بارگذاری نشد</b><span>صفحه را دوباره بارگذاری کن.</span></div>';
+      return;
+    }
+    const preferred = activeRoleFromStorage();
+    ROLES.forEach(role => {
+      clients[role] = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+        auth:{
+          storageKey:'ec-auth-v1-' + role,
+          persistSession:true,
+          autoRefreshToken:true,
+          detectSessionInUrl:role === preferred
+        }
+      });
+    });
+    try {
+      await initializeAuth();
+      await loadLanding();
+    } catch (error) {
+      console.error(error);
+      main.innerHTML = '<div class="empty-state"><i class="bi bi-cloud-slash"></i><b>دریافت اطلاعات آموزش‌ها ممکن نشد</b><span>' +
+        esc(error.message || 'ابتدا فایل database/academy.sql را در SQL Editor سوپابیس اجرا کن.') +
+        '</span><p class="panel-note">برای فعال‌شدن این بخش، ابتدا migration آموزش‌ها و Storage را در Supabase اجرا کن.</p><a class="btn secondary" href="index.html">بازگشت به انجمن</a></div>';
+    }
+  }
+
+  init();
+})();
