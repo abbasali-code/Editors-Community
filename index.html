@@ -1609,10 +1609,10 @@ function renderNav(){
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
     + (ROLE === "employer" ? `<a href="#/employer-panel">${esc(MY_EMPLOYER_NAME || "پنل کارفرما")}</a><a href="#/" data-act="employerLogout">خروج از حساب کارفرما</a>` : "")
     + `<a class="admlink" href="#/admin">${ROLE === "admin" ? T("navAdminIn") : T("navAdmin")}</a>`
-    + (ROLE === "admin" ? `<a href="#/admin/members">درخواست‌های ادیتورها <span id="membershipMenuCount"></span></a><a href="#/admin/employer-requests">درخواست‌های کارفرما <span id="employerMenuCount"></span></a><a href="#/admin/editors">مدیریت ادیتورها</a><a href="#/admin/content">مدیریت محتوا</a><a href="#/admin/look">ظاهر سایت</a><a href="#/admin/verification">درخواست‌های تیک آبی</a><a href="#/admin/reports">گزارش نظرات</a><a href="#/" data-act="logout">خروج مدیریت</a>` : "");
+    + (ROLE === "admin" ? `<a href="#/admin/members">درخواست‌های ادیتورها <span id="membershipMenuCount"></span></a><a href="#/admin/employer-requests">درخواست‌های کارفرما <span id="employerMenuCount"></span></a><a href="#/admin/academy-instructors">درخواست‌های مدرسی <span id="academyInstructorMenuCount"></span></a><a href="#/admin/editors">مدیریت ادیتورها</a><a href="#/admin/content">مدیریت محتوا</a><a href="#/admin/look">ظاهر سایت</a><a href="#/admin/verification">درخواست‌های تیک آبی</a><a href="#/admin/reports">گزارش نظرات</a><a href="#/" data-act="logout">خروج مدیریت</a>` : "");
   $("#fNav").innerHTML = SECS.filter(k => CFG[k] && CFG[k].show).map(k => `<a href="#${k}">${esc(CFG.nav[k] || k)}</a>`).join("");
   $("#banner").innerHTML = OFFLINE ? `<div class="notice err">${esc(T("connError"))}</div>` : "";
-  if(ROLE==="admin"){const refreshBadge=(type,selector)=>sb.from("membership_applications").select("id",{count:"exact",head:true}).eq("member_type",type).eq("status","pending").then(({count,error})=>{const badge=$(selector);if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});refreshBadge("editor","#membershipMenuCount");refreshBadge("employer","#employerMenuCount");}
+  if(ROLE==="admin"){const refreshBadge=(type,selector)=>sb.from("membership_applications").select("id",{count:"exact",head:true}).eq("member_type",type).eq("status","pending").then(({count,error})=>{const badge=$(selector);if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});refreshBadge("editor","#membershipMenuCount");refreshBadge("employer","#employerMenuCount");sb.from("academy_instructor_applications").select("id",{count:"exact",head:true}).eq("status","pending").then(({count,error})=>{const badge=$("#academyInstructorMenuCount");if(badge&&!error)badge.textContent=count?"("+fa(count)+")":"";});}
 }
 
 /* ==================================================
@@ -2470,6 +2470,7 @@ function renderAdmin(initialTab="editors"){
       <button class="chip" data-tab="look">${esc(T("tabLook"))}</button>
       <button class="chip" data-tab="members">درخواست ادیتورها <span id="membershipCount"></span></button>
       <button class="chip" data-tab="employer-requests">درخواست کارفرما <span id="employerRequestCount"></span></button>
+      <button class="chip" data-tab="academy-instructors">درخواست مدرسی <span id="academyInstructorCount"></span></button>
       <button class="chip" data-tab="employers">کارفرماهای تأییدشده</button>
       <button class="chip" data-tab="verification">تیک آبی <span id="verificationCount"></span></button>
       <button class="chip" data-tab="reports">گزارش نظرات</button>
@@ -2519,6 +2520,9 @@ function setTab(name){
   } else if (name === "employer-requests") {
     if (bar) bar.classList.add("hide");
     loadEmployerApplications();
+  } else if (name === "academy-instructors") {
+    if (bar) bar.classList.add("hide");
+    loadAcademyInstructorApplications();
   } else if (name === "employers") {
     if (bar) bar.classList.add("hide");
     loadEmployerAdmin();
@@ -3048,6 +3052,38 @@ async function loadEmployerAdmin(){
       (list.length?list.map(e=>'<article class="vreq"><div class="vreq-head"><b>'+esc(e.display_name)+'</b><small>'+esc(e.city||"") +'</small></div><p>پیام‌رسان: '+(e.contact_platform==="eitaa"?"ایتا":"روبیکا")+' · آیدی: @'+esc(e.contact_id||"") +'</p><a class="btn sm g" href="#/employer/'+encodeURIComponent(e.id)+'">مشاهده پروفایل عمومی</a></article>').join(""):'<p class="community-note">هنوز کارفرمای تأییدشده‌ای وجود ندارد.</p>')+'</div>';
   }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
 }
+
+async function loadAcademyInstructorApplications(){
+  const panel=$("#panel");if(!panel)return;
+  panel.innerHTML='<div class="card"><h3>درخواست‌های مدرسی</h3><p>در حال دریافت درخواست‌ها...</p></div>';
+  try{
+    if(ROLE!=="admin")throw new Error("دسترسی مدیر لازم است.");
+    const {data,error}=await sb.from("academy_instructor_applications")
+      .select("id,user_id,display_name,bio,expertise,samples,status,review_note,reviewed_at,created_at")
+      .order("created_at",{ascending:false}).limit(100);
+    if(error)throw error;
+    const list=data||[],pending=list.filter(x=>x.status==="pending").length;
+    const count=$("#academyInstructorCount"),menuCount=$("#academyInstructorMenuCount");
+    if(count)count.textContent="("+fa(pending)+" در انتظار)";
+    if(menuCount)menuCount.textContent=pending?"("+fa(pending)+")":"";
+    const labels={pending:"در انتظار بررسی",approved:"تأییدشده",rejected:"ردشده"};
+    const cards=list.map(x=>{
+      const samples=Array.isArray(x.samples)?x.samples:[];
+      const sampleHtml=samples.map((sample,index)=>{
+        const url=String(sample?.url||"").trim(),title=String(sample?.title||("نمونه‌کار "+(index+1)));
+        let safe="";
+        try{const parsed=new URL(url);if(parsed.protocol==="https:"||parsed.protocol==="http:")safe=parsed.href;}catch(_){}
+        return '<li>'+esc(title)+(safe?' — <a href="'+esc(safe)+'" target="_blank" rel="noopener noreferrer">مشاهده نمونه‌کار</a>':' <small>(لینک نامعتبر)</small>')+'</li>';
+      }).join("");
+      const actions=x.status==="pending"
+        ? '<label style="display:block;margin-top:12px">یادداشت مدیر<textarea data-academy-review-note rows="2" placeholder="اختیاری؛ دلیل رد یا توضیح بررسی"></textarea></label><div class="vreq-actions"><button class="btn sm" type="button" data-academy-review="approved" data-id="'+esc(x.id)+'">تأیید مدرس</button><button class="btn sm dg" type="button" data-academy-review="rejected" data-id="'+esc(x.id)+'">رد درخواست</button></div>'
+        : '<p class="community-note">وضعیت: '+esc(labels[x.status]||x.status)+(x.reviewed_at?' · بررسی‌شده در '+esc(new Date(x.reviewed_at).toLocaleString("fa-IR")):'')+'</p>';
+      return '<article class="vreq" data-academy-application="'+esc(x.id)+'"><div class="vreq-head"><b>'+esc(x.display_name||"بدون نام")+'</b><small>'+esc(new Date(x.created_at).toLocaleString("fa-IR"))+'</small></div><p><b>تخصص:</b> '+esc(x.expertise||"—")+'</p><p><b>معرفی:</b><br>'+esc(x.bio||"—").replace(/\n/g,"<br>")+'</p><p><b>نمونه‌کارها:</b></p><ul>'+sampleHtml+'</ul>'+(x.review_note?'<p><b>یادداشت قبلی:</b> '+esc(x.review_note)+'</p>':'')+actions+'</article>';
+    }).join("");
+    panel.innerHTML='<div class="card"><h3>درخواست‌های مدرسی ('+fa(list.length)+')</h3><p class="community-note">درخواست‌های آکادمی در این بخش بررسی می‌شوند. تأیید درخواست، حساب مدرس را در آکادمی فعال می‌کند.</p>'+(cards||'<div class="empty">هنوز درخواستی ثبت نشده است.</div>')+'</div>';
+  }catch(error){panel.innerHTML='<div class="card"><h3>خطا در دریافت درخواست‌ها</h3><p class="err">'+esc(error.message||"خطای نامشخص")+'</p></div>';}
+}
+
 async function loadMembershipApplications(){
   const panel=$("#panel");if(!panel)return;panel.innerHTML='<div class="card"><h3>درخواست‌های عضویت</h3><p>در حال دریافت...</p></div>';
   try{const {data,error}=await sb.from("membership_applications").select("*").eq("member_type","editor").eq("dismissed",false).order("created_at",{ascending:false}).limit(100);if(error)throw error;const list=data||[],count=$("#membershipCount");if(count)count.textContent="("+fa(list.filter(x=>x.status==="pending").length)+" در انتظار)";
@@ -3165,6 +3201,29 @@ async function loadVerificationRequests(){
 }
 
 function setMenuOpen(open){const menu=$("#nav"),toggle=$("#menuToggle"),backdrop=$("#menuBackdrop");if(!menu)return;menu.classList.toggle("open",!!open);backdrop?.classList.toggle("show",!!open);document.body.classList.toggle("menu-open",!!open);toggle?.setAttribute("aria-expanded",String(!!open));toggle?.setAttribute("aria-label",open?"بستن منو":"باز کردن منو");}
+
+
+document.addEventListener("click",async ev=>{
+  const button=ev.target.closest("[data-academy-review]");
+  if(!button)return;
+  ev.preventDefault();ev.stopPropagation();
+  if(ROLE!=="admin"){toast("دسترسی مدیر لازم است.");return;}
+  const card=button.closest("[data-academy-application]");
+  const id=button.dataset.id,status=button.dataset.academyReview;
+  if(!card||!id||!["approved","rejected"].includes(status))return;
+  const note=String(card.querySelector("[data-academy-review-note]")?.value||"").trim();
+  if(status==="approved"&&!confirm("این درخواست تأیید و متقاضی به مدرس آکادمی تبدیل شود؟"))return;
+  if(status==="rejected"&&!confirm("این درخواست رد شود؟"))return;
+  const oldText=button.textContent;button.disabled=true;button.textContent="در حال ثبت...";
+  try{
+    const {error}=await sb.from("academy_instructor_applications").update({
+      status:status,review_note:note,reviewed_at:new Date().toISOString()
+    }).eq("id",id).eq("status","pending");
+    if(error)throw error;
+    toast(status==="approved"?"درخواست تأیید شد و دسترسی مدرس فعال شد.":"درخواست رد شد.");
+    await loadAcademyInstructorApplications();
+  }catch(error){toast("ثبت تصمیم ناموفق بود: "+(error.message||"خطای نامشخص"));button.disabled=false;button.textContent=oldText;}
+});
 
 document.addEventListener("click", ev => {
   const t = ev.target;
@@ -3609,7 +3668,7 @@ async function route(){
     if (ROLE !== "admin") { renderLogin(); return; }
     const editMatch = h.match(/^#\/admin\/edit\/(.+)$/);
     if (editMatch) { openEditor(decodeURIComponent(editMatch[1])); return; }
-    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|employer-requests|employers|verification|reports|leaderboard)$/);
+    const tabMatch = h.match(/^#\/admin\/(editors|content|look|members|employer-requests|academy-instructors|employers|verification|reports|leaderboard)$/);
     const tabName = tabMatch ? tabMatch[1] : "editors";
     if (VIEW !== "admin") renderAdmin(tabName); else setTab(tabName);
     return;
