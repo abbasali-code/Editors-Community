@@ -290,7 +290,7 @@
     host.innerHTML = items.map(course => {
       const tags = (course.tags || []).slice(0,4).map(tag => '<button type="button" data-action="filter-tag" data-tag="' + esc(tag) + '">#' + esc(tag) + '</button>').join('');
       return '<article class="course-card">' +
-        '<button type="button" class="course-card-cover" data-action="open-course" data-course-id="' + esc(course.id) + '" aria-label="مشاهده آموزش ' + esc(course.title) + '">' +
+        '<button type="button" class="course-card-cover" data-action="open-course" data-course-id="' + esc(course.id) + '" data-cover-path="' + esc(course.cover_path || '') + '" aria-label="مشاهده آموزش ' + esc(course.title) + '">' +
           '<i class="bi ' + categoryIcon(course.category) + '"></i><span class="course-card-type">' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span>' +
         '</button>' +
         '<div class="course-card-body">' +
@@ -302,6 +302,20 @@
         '</div>' +
       '</article>';
     }).join('');
+    $('.course-card-cover[data-cover-path]',host).forEach(button => {
+      const path = button.dataset.coverPath;
+      if (!path) return;
+      clientFor(state.activeRole).storage.from('academy-files').createSignedUrl(path,3600)
+        .then(({data,error}) => {
+          if (error || !data || !data.signedUrl || !button.isConnected) return;
+          const image = document.createElement('img');
+          image.src = data.signedUrl;
+          image.alt = '';
+          image.loading = 'lazy';
+          button.prepend(image);
+        })
+        .catch(error => console.warn('Academy cover image:',error));
+    });
   }
 
   function applicationFormMarkup() {
@@ -619,10 +633,24 @@
 
   async function deleteCourse(id) {
     if (!window.confirm('این آموزش و تمام جلسه‌ها، فایل‌ها و نظرهای وابسته حذف شوند؟')) return;
-    const result = await clientFor(state.activeRole).from('academy_courses')
-      .delete().eq('id',id).eq('instructor_id',state.user.id);
+    const client = clientFor(state.activeRole);
+    const [courseResult, filesResult] = await Promise.all([
+      client.from('academy_courses').select('cover_path').eq('id',id).eq('instructor_id',state.user.id).maybeSingle(),
+      client.from('academy_lesson_files').select('storage_path').eq('course_id',id)
+    ]);
+    if (courseResult.error) throw courseResult.error;
+    if (filesResult.error) throw filesResult.error;
+    if (!courseResult.data) throw new Error('آموزش موردنظر پیدا نشد یا اجازه حذف آن را نداری.');
+    const paths = (filesResult.data || []).map(file => file.storage_path);
+    if (courseResult.data.cover_path) paths.push(courseResult.data.cover_path);
+    if (paths.length) {
+      const removed = await client.storage.from('academy-files').remove(paths);
+      if (removed.error) throw removed.error;
+    }
+    const result = await client.from('academy_courses').delete()
+      .eq('id',id).eq('instructor_id',state.user.id);
     if (result.error) throw result.error;
-    toast('آموزش حذف شد.');
+    toast('آموزش و فایل‌های وابسته حذف شدند.');
     await showMyArea();
   }
 
