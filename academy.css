@@ -1,6 +1,6 @@
-@font-face{font-family:"Doran";src:url("assets/fonts/Doran-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Doran";src:url("assets/fonts/Doran-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"AdobeArabic";src:url("assets/fonts/AdobeArabic-Bold.otf") format("opentype");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Doran";src:url("assets/fonts/Doran-Bold.woff2?v=20261207.1") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Doran";src:url("assets/fonts/Doran-Medium.woff2?v=20261207.1") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"AdobeArabic";src:url("assets/fonts/AdobeArabic-Bold.otf?v=20261207.1") format("opentype");font-weight:400 900;font-display:swap}
 :root{color-scheme:dark;--bg:#100b07;--surface:#1c130d;--surface-2:#2a1a10;--primary:#f97316;--primary-2:#fb923c;--accent:#fdba74;--text:#fff7ed;--muted:#c4a995;--line:rgba(251,146,60,.18);--danger:#f87171;--success:#86efac;--display:"Doran",Arial,sans-serif;--body:"AdobeArabic",Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
