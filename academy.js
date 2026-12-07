@@ -2,6 +2,13 @@
 (function () {
   'use strict';
 
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    const main = document.querySelector('#academyMain');
+    if (main) main.innerHTML = '<section class="academy-loading-state"><h2>بارگذاری سرویس ناموفق بود</h2><p>کتابخانه موردنیاز از سرورهای توزیع دریافت نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.</p><button type="button" onclick="location.reload()">تلاش دوباره</button></section>';
+    console.error('Supabase SDK failed to load from available CDNs.');
+    return;
+  }
+
   const SUPABASE_URL = 'https://vtjgszcsmlwjtmebwqnp.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_veS_CVztSF6t5f1b-TaLwQ_9nXFaHz1';
   const ACTIVE_KEY = 'ec_active_auth_role_v1';
