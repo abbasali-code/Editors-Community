@@ -1,10 +1,10 @@
 # Cache versioning
 
-Current cache version: `20261207.2`
+Current cache version: `20261207.3`
 
 ## Release rule
 
-Whenever a website change is published, increase `APP_VERSION` in `sw.js` (for example, `20261207.2` → `20261207.2`).
+Whenever a website change is published, increase `APP_VERSION` in `sw.js` (for example, `20261207.3` → `20261207.4`).
 
 The service worker uses that value to create a fresh cache. During installation, it downloads the app shell, scripts, stylesheets and fonts again while bypassing the browser's older HTTP cache. After the new worker activates, older `ec-static-*` caches are removed.
 
