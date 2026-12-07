@@ -1,0 +1,56 @@
+name: Vendor frontend dependencies
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/vendor-dependencies.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download pinned browser distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/supabase-package /tmp/bootstrap-icons-package assets/vendor/bootstrap-icons
+          cd /tmp/supabase-package
+          npm pack @supabase/supabase-js@2.120.0 --silent
+          tar -xzf ./*.tgz
+          cd /tmp/bootstrap-icons-package
+          npm pack bootstrap-icons@1.11.3 --silent
+          tar -xzf ./*.tgz
+          cd "$GITHUB_WORKSPACE"
+          cp /tmp/supabase-package/package/dist/umd/supabase.min.js assets/vendor/supabase.min.js
+          cp /tmp/bootstrap-icons-package/package/font/bootstrap-icons.min.css assets/vendor/bootstrap-icons/bootstrap-icons.min.css
+          mkdir -p assets/vendor/bootstrap-icons/fonts
+          cp /tmp/bootstrap-icons-package/package/font/fonts/bootstrap-icons.woff2 assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2
+          cp /tmp/bootstrap-icons-package/package/LICENSE assets/vendor/bootstrap-icons/LICENSE
+          cp /tmp/supabase-package/package/LICENSE assets/vendor/SUPABASE-LICENSE
+
+      - name: Commit vendored files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/vendor
+          if git diff --cached --quiet; then
+            echo "Vendor assets are already up to date."
+            exit 0
+          fi
+          git commit -m "[vendor-assets] Add self-hosted frontend dependencies"
+          git push
