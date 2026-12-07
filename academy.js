@@ -310,7 +310,7 @@
         '</div>' +
       '</article>';
     }).join('');
-    $('.course-card-cover[data-cover-path]',host).forEach(button => {
+    $$('.course-card-cover[data-cover-path]',host).forEach(button => {
       const path = button.dataset.coverPath;
       if (!path || state.coverUrls[path] || state.coverLoading.has(path)) return;
       state.coverLoading.add(path);
