@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "انجمن ادیتوران",
+  "short_name": "انجمن ادیتوران",
+  "description": "انجمن ادیتوران؛ جامعه‌ای برای معرفی، یادگیری و همکاری طراحان و توسعه‌دهندگان.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#100b07",
+  "theme_color": "#f97316",
+  "categories": ["education", "social", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "آموزش‌های انجمن",
+      "short_name": "آموزش‌ها",
+      "url": "./academy.html",
+      "icons": [{ "src": "./assets/icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
