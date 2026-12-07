@@ -34,7 +34,7 @@ jobs:
           npm pack bootstrap-icons@1.11.3 --silent
           tar -xzf ./*.tgz
           cd "$GITHUB_WORKSPACE"
-          cp /tmp/supabase-package/package/dist/umd/supabase.min.js assets/vendor/supabase.min.js
+          cp /tmp/supabase-package/package/dist/umd/supabase.js assets/vendor/supabase.min.js
           cp /tmp/bootstrap-icons-package/package/font/bootstrap-icons.min.css assets/vendor/bootstrap-icons/bootstrap-icons.min.css
           mkdir -p assets/vendor/bootstrap-icons/fonts
           cp /tmp/bootstrap-icons-package/package/font/fonts/bootstrap-icons.woff2 assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2
