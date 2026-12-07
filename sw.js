@@ -7,21 +7,31 @@ const PRECACHE_URLS = [
   './',
   './index.html',
   './academy.html',
-  './cache.js?v=' + APP_VERSION,
-  './order-chat.css?v=' + APP_VERSION,
-  './order-chat.js?v=' + APP_VERSION,
-  './academy.css?v=' + APP_VERSION,
-  './academy.js?v=' + APP_VERSION,
-  './assets/fonts/Doran-Bold.woff2?v=' + APP_VERSION,
-  './assets/fonts/Doran-Medium.woff2?v=' + APP_VERSION,
-  './assets/fonts/AdobeArabic-Bold.otf?v=' + APP_VERSION
+  './cache.js',
+  './order-chat.css',
+  './order-chat.js',
+  './academy.css',
+  './academy.js',
+  './assets/fonts/Doran-Bold.woff2',
+  './assets/fonts/Doran-Medium.woff2',
+  './assets/fonts/AdobeArabic-Bold.otf'
 ];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Install only after the current app shell is cached successfully.
-    await cache.addAll(PRECACHE_URLS);
+
+    // Fetch every app asset without using the browser's older HTTP cache.
+    await Promise.all(PRECACHE_URLS.map(async path => {
+      const url = new URL(path, self.registration.scope).href;
+      const request = new Request(url, { cache: 'reload' });
+      const response = await fetch(request);
+      if (!response.ok) {
+        throw new Error('Could not cache app asset: ' + path + ' (' + response.status + ')');
+      }
+      await cache.put(url, response);
+    }));
+
     await self.skipWaiting();
   })());
 });
@@ -66,13 +76,13 @@ async function cacheFirst(request) {
   if (cached) return cached;
 
   try {
-    const response = await fetch(request);
+    // On a cache miss, bypass the browser HTTP cache and store the fresh file.
+    const response = await fetch(request, { cache: 'reload' });
     if (response && response.ok) {
       await cache.put(request, response.clone());
     }
     return response;
   } catch (error) {
-    // Last-resort offline fallback: an older cached copy of the same file.
     const olderCopy = await cache.match(request, { ignoreSearch: true });
     if (olderCopy) return olderCopy;
     throw error;
