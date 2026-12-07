@@ -37,7 +37,8 @@
     instructor:null, application:null, courses:[], instructors:{},
     query:'', category:'all', tag:'', page:'home',
     course:null, lessons:[], selectedLesson:null, lessonFiles:[],
-    likes:0, dislikes:0, myVote:0, reactions:[], comments:[], saved:false, bookmarked:false
+    likes:0, dislikes:0, myVote:0, reactions:[], comments:[], saved:false, bookmarked:false,
+    coverUrls:{}, coverLoading:new Set()
   };
 
   function esc(value) {
@@ -291,7 +292,7 @@
       const tags = (course.tags || []).slice(0,4).map(tag => '<button type="button" data-action="filter-tag" data-tag="' + esc(tag) + '">#' + esc(tag) + '</button>').join('');
       return '<article class="course-card">' +
         '<button type="button" class="course-card-cover" data-action="open-course" data-course-id="' + esc(course.id) + '" data-cover-path="' + esc(course.cover_path || '') + '" aria-label="مشاهده آموزش ' + esc(course.title) + '">' +
-          '<i class="bi ' + categoryIcon(course.category) + '"></i><span class="course-card-type">' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span>' +
+          (state.coverUrls[course.cover_path] ? '<img src="' + esc(state.coverUrls[course.cover_path]) + '" alt="" loading="lazy">' : '<i class="bi ' + categoryIcon(course.category) + '"></i>') + '<span class="course-card-type">' + (course.course_type === 'series' ? 'دوره چندجلسه‌ای' : 'آموزش مستقل') + '</span>' +
         '</button>' +
         '<div class="course-card-body">' +
           '<h3><button type="button" data-action="open-course" data-course-id="' + esc(course.id) + '">' + esc(course.title) + '</button></h3>' +
@@ -304,17 +305,21 @@
     }).join('');
     $('.course-card-cover[data-cover-path]',host).forEach(button => {
       const path = button.dataset.coverPath;
-      if (!path) return;
+      if (!path || state.coverUrls[path] || state.coverLoading.has(path)) return;
+      state.coverLoading.add(path);
       clientFor(state.activeRole).storage.from('academy-files').createSignedUrl(path,3600)
         .then(({data,error}) => {
-          if (error || !data || !data.signedUrl || !button.isConnected) return;
+          if (error || !data || !data.signedUrl) return;
+          state.coverUrls[path] = data.signedUrl;
+          if (!button.isConnected) return;
           const image = document.createElement('img');
           image.src = data.signedUrl;
           image.alt = '';
           image.loading = 'lazy';
           button.prepend(image);
         })
-        .catch(error => console.warn('Academy cover image:',error));
+        .catch(error => console.warn('Academy cover image:',error))
+        .finally(() => state.coverLoading.delete(path));
     });
   }
 
