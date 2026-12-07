@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b07">
+  <meta name="description" content="آموزش‌های انجمن؛ یادگیری و آموزش مهارت‌ها توسط اعضای انجمن ادیتوران.">
+  <title>آموزش‌های انجمن | Editors Community</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white'%3E✦%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://vtjgszcsmlwjtmebwqnp.supabase.co" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="academy.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="academy.js" defer></script>
+</head>
+<body>
+  <div class="academy-bg" aria-hidden="true"></div>
+  <header class="academy-header">
+    <div class="academy-header-inner">
+      <a class="academy-brand" href="index.html" aria-label="بازگشت به انجمن">
+        <span class="academy-brand-mark">✦</span>
+        <span><b>آموزش‌های انجمن</b><small>Editors Community Academy</small></span>
+      </a>
+      <nav class="academy-nav" aria-label="ناوبری آموزش‌ها">
+        <a href="#academyHome" data-nav="home">همه آموزش‌ها</a>
+        <button type="button" class="academy-nav-link" data-action="my-area" id="myAreaNav" hidden>آموزش‌های من</button>
+        <a href="index.html" class="academy-back"><i class="bi bi-arrow-return-right"></i> بازگشت به انجمن</a>
+      </nav>
+      <div class="academy-account" id="academyAccount">
+        <span class="account-loading">در حال بررسی حساب...</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="academyMain" class="academy-main" tabindex="-1">
+    <section class="academy-loading-state">
+      <span class="loading-spinner"></span>
+      <p>در حال آماده‌سازی آموزش‌های انجمن...</p>
+    </section>
+  </main>
+
+  <div class="academy-toast" id="academyToast" role="status" aria-live="polite"></div>
+  <div id="academyModalHost"></div>
+</body>
+</html>
