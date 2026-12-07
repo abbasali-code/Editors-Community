@@ -64,7 +64,7 @@ img{max-width:100%}
 .course-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:linear-gradient(150deg,rgba(42,26,16,.9),rgba(28,19,13,.95));transition:transform .2s,border-color .2s,box-shadow .2s}
 .course-card:hover{transform:translateY(-3px);border-color:rgba(249,115,22,.48);box-shadow:0 17px 38px rgba(0,0,0,.16)}
 .course-card-cover{height:138px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 75% 15%,rgba(251,146,60,.25),transparent 44%),linear-gradient(135deg,#47200f,#21160f 75%)}
-.course-card-cover img{width:100%;height:100%;object-fit:cover}
+.course-card-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .course-card-cover{width:100%;padding:0;border:0;color:var(--text);cursor:pointer;appearance:none}
 .course-card h3 button{padding:0;border:0;background:transparent;color:inherit;text-align:right;font:inherit;cursor:pointer}
 .course-tags button{padding:3px 8px;border:0;border-radius:7px;background:rgba(249,115,22,.1);color:var(--accent);font:inherit;font-size:10px;cursor:pointer}
