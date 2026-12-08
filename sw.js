@@ -1,29 +1,24 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261208.6';
+const APP_VERSION = '20261208.7';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
+// Keep first-install work small: cache only the home shell and shared essentials.
+// Academy/chat assets and secondary fonts are cached on demand by the fetch handler.
 const PRECACHE_URLS = [
   './',
   './index.html',
   './manifest.json',
   './offline.html',
   './assets/icons/app-icon.svg',
-  './assets/icons/app-icon-20261208.svg',
   './assets/icons/app-icon-maskable.svg',
   './assets/icons/safari-pinned-tab.svg',
   './assets/vendor/supabase.min.js',
   './assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
   './assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
-  './academy.html',
   './cache.js',
-  './order-chat.css',
-  './order-chat.js',
-  './academy.css',
-  './academy.js',
   './assets/fonts/Doran-Bold.woff2',
-  './assets/fonts/Doran-Medium.woff2',
-  './assets/fonts/AdobeArabic-Bold.otf'
+  './assets/fonts/Doran-Medium.woff2'
 ];
 
 self.addEventListener('install', event => {
