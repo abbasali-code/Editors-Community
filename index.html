@@ -2211,14 +2211,53 @@ function editorForm(e, portfolioTools = ""){
     </div></details></div>`;
 }
 
+/* Convert profile photos locally before upload: bounded dimensions + WebP. */
+async function convertProfileImageToWebP(file, maxDimension = 512, quality = 0.82){
+  if(!(file instanceof Blob) || !String(file.type||"").startsWith("image/")) {
+    throw new Error("فایل انتخاب‌شده تصویر معتبر نیست.");
+  }
+  let source = null, objectUrl = "";
+  try {
+    if(typeof createImageBitmap === "function") {
+      source = await createImageBitmap(file);
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      source = await new Promise((resolve,reject)=>{
+        const image = new Image();
+        image.onload = ()=>resolve(image);
+        image.onerror = ()=>reject(new Error("خواندن تصویر ناموفق بود."));
+        image.src = objectUrl;
+      });
+    }
+    const width = Number(source.width || source.naturalWidth);
+    const height = Number(source.height || source.naturalHeight);
+    if(!width || !height) throw new Error("ابعاد تصویر قابل تشخیص نیست.");
+    const scale = Math.min(1, maxDimension / Math.max(width,height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1,Math.round(width*scale));
+    canvas.height = Math.max(1,Math.round(height*scale));
+    const context = canvas.getContext("2d",{alpha:true});
+    if(!context) throw new Error("مرورگر امکان پردازش تصویر را ندارد.");
+    context.drawImage(source,0,0,canvas.width,canvas.height);
+    const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+    if(!blob || blob.type!=="image/webp") throw new Error("تبدیل تصویر به WebP در این مرورگر پشتیبانی نمی‌شود.");
+    const baseName = String(file.name||"avatar").replace(/\\.[^.]+$/,"") || "avatar";
+    return new File([blob],baseName+".webp",{type:"image/webp",lastModified:Date.now()});
+  } finally {
+    if(source && typeof source.close==="function") source.close();
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
 async function uploadEditorAvatar(input){
   const errBox=$("#avatarerr"),file=input.files?.[0];if(!file)return;
   try{
     if(ROLE!=="editor"||!MY_ID)throw new Error("فقط ادیتور می‌تواند تصویر پروفایل خودش را تغییر دهد.");
     if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("فقط JPG، PNG و WEBP مجاز است.");
     if(file.size>5*1024*1024)throw new Error("حجم تصویر باید کمتر از ۵ مگابایت باشد.");
-    const path=MY_ID+"/avatar/"+crypto.randomUUID()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
-    const {error}=await signupClient.storage.from("portfolio-files").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;
+    const webpFile=await convertProfileImageToWebP(file,512,0.82);
+    const path=MY_ID+"/avatar/"+crypto.randomUUID()+".webp";
+    const {error}=await signupClient.storage.from("portfolio-files").upload(path,webpFile,{contentType:"image/webp",cacheControl:"31536000",upsert:false});if(error)throw error;
     const {data}=sb.storage.from("portfolio-files").getPublicUrl(path);
     const {error:updateError}=await sb.from("editors").update({avatar_url:data.publicUrl,avatar_emoji:""}).eq("id",MY_ID);if(updateError)throw updateError;
     const editor=EDS.find(x=>x.id===MY_ID);if(editor){editor.avatar_url=data.publicUrl;editor.avatar_emoji="";}
@@ -2983,9 +3022,11 @@ function renderMembershipForm(){
       if(authData.session)await signupClient.auth.signOut({scope:"local"});
       const uploadPublic=async(file,kind)=>{
         if(!file)return "";
-        const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+        const uploadFile=kind==="avatar"?await convertProfileImageToWebP(file,512,0.82):file;
+        const safeName=kind==="avatar"?"avatar.webp":file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
         const path="applications/"+createdUserId+"/"+kind+"/"+crypto.randomUUID()+"-"+safeName;
-        const {error}=await sb.storage.from("portfolio-files").upload(path,file,{contentType:file.type,upsert:false});
+        const contentType=kind==="avatar"?"image/webp":(uploadFile.type||"application/octet-stream");
+        const {error}=await sb.storage.from("portfolio-files").upload(path,uploadFile,{contentType,cacheControl:kind==="avatar"?"31536000":"3600",upsert:false});
         if(error)throw error;
         return signupClient.storage.from("portfolio-files").getPublicUrl(path).data.publicUrl;
       };
