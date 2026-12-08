@@ -29,13 +29,13 @@
     },
     {
       "src": "./assets/icons/app-icon-20261208.svg?v=20261208.5",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
       "src": "./assets/icons/app-icon-maskable.svg?v=20261208.5",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
     }
