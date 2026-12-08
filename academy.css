@@ -16,7 +16,7 @@ img{max-width:100%}
 .academy-header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);background:rgba(16,11,7,.94);backdrop-filter:blur(16px)}
 .academy-header-inner{width:min(1180px,92%);min-height:76px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px}
 .academy-brand{display:flex;align-items:center;gap:11px;min-width:0}
-.academy-brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(140deg,var(--primary),#c2410c);font:700 26px var(--display);color:#fff;box-shadow:0 8px 26px rgba(249,115,22,.2)}
+.academy-brand-mark{width:42px;height:42px;flex:0 0 42px;display:block;object-fit:cover;border-radius:50%;background:#000;box-shadow:0 8px 26px rgba(249,115,22,.2)}
 .academy-brand b{display:block;font:700 21px/1.35 var(--display)}
 .academy-brand small{display:block;color:var(--muted);font:500 10px/1.5 Arial,sans-serif;direction:ltr;text-align:right;letter-spacing:.3px}
 .academy-nav{display:flex;align-items:center;gap:20px}
