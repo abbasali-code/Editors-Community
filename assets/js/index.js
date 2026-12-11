@@ -111,6 +111,7 @@ let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, MY_EMPLOYER
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
 let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#f97316";
+let DIRECTORY_SORT = "newest";
 const SECS = ["about","editors","services","process","contact"];
 const FONTS = ["Jomhuria","Vazirmatn","Lalezar","Rakkas","Mirza","Amiri","Reem Kufi"];
 const PROFESSIONS = [
@@ -451,9 +452,8 @@ function renderNav(){
 /* ==================================================
    بخش‌های صفحه‌ی اصلی
    ================================================== */
-function edRow(e, i){
+function edRow(e){
   return `<article class="erow" style="--c:${esc(e.color)}" data-go="#/editor/${esc(e.id)}" tabindex="0" role="link" aria-label="${esc(e.name)}">
-    <span class="ix">${fa(String(i + 1).padStart(2, "0"))}</span>
     <span class="av">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":"👨"))}</span>
     <span class="nm"><b>${esc(e.name)} ${e.is_verified ? '<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأیید شده" title="هویت تأیید شده"></i>' : ''}</b><i>${esc(e.role)}</i><small>${esc(e.short)}</small></span>
     <span class="tg">${professionLabels(e.professions).slice(0, 3).map(label => `<em>${esc(label)}</em>`).join("")}</span>
@@ -461,16 +461,18 @@ function edRow(e, i){
     <span class="go">←</span>
   </article>`;
 }
-function employerRow(e,i){
+function employerRow(e){
   const initials=ini(e.display_name||"کارفرما");
-  return '<article class="erow employer-row" data-go="#/employer/'+encodeURIComponent(e.id)+'" tabindex="0" role="link" aria-label="'+esc(e.display_name)+'"><span class="ix">'+fa(i+1)+'</span><span class="av">'+esc(initials)+'</span><span class="nm"><b>'+esc(e.display_name)+'</b><i>کارفرما · '+esc(e.city||"")+'</i><small>راه ارتباطی: '+(e.contact_platform==="eitaa"?"ایتا":"روبیکا")+'</small></span><span class="tg"><em>کارفرما</em></span><span></span><span class="go">←</span></article>';
+  return '<article class="erow employer-row" data-go="#/employer/'+encodeURIComponent(e.id)+'" tabindex="0" role="link" aria-label="'+esc(e.display_name)+'"><span class="av">'+esc(initials)+'</span><span class="nm"><b>'+esc(e.display_name)+'</b><i>کارفرما · '+esc(e.city||"")+'</i><small>راه ارتباطی: '+(e.contact_platform==="eitaa"?"ایتا":"روبیکا")+'</small></span><span class="tg"><em>کارفرما</em></span><span></span><span class="go">←</span></article>';
 }
 async function loadEmployers(){
   try{const {data,error}=await sb.from("employers").select("id,display_name,city,contact_platform,contact_id,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;EMPLOYERS=data||[];if(VIEW==="home"&&$("#directoryType")?.value==="employers")renderEmployers();}
   catch(error){console.warn("Employers could not be loaded:",error);}
 }
 function renderEmployers(){
-  const q=String(FILTER.q||"").trim().toLowerCase(),list=EMPLOYERS.filter(e=>!q||[e.display_name,e.first_name,e.last_name,e.city].join(" ").toLowerCase().includes(q));
+  const q=String(FILTER.q||"").trim().toLowerCase();
+  const filtered=EMPLOYERS.filter(e=>!q||[e.display_name,e.first_name,e.last_name,e.city].join(" ").toLowerCase().includes(q));
+  const list=sortDirectoryItems(filtered,"employers");
   const host=$("#elist");if(host)host.innerHTML=list.length?list.map(employerRow).join(""):'<div class="empty">هنوز کارفرمایی ثبت نشده است.</div>';
 }
 function renderEmployer(id){
@@ -912,11 +914,64 @@ async function decideEmployerOrderOffer(button){
   }
 }
 
+function directoryCreatedAt(item){
+  const value=Date.parse(item.created_at||"");
+  return Number.isFinite(value)?value:0;
+}
+function sortDirectoryItems(items,type){
+  const sorted=[...items];
+  const dateDesc=(a,b)=>directoryCreatedAt(b)-directoryCreatedAt(a);
+  const textCompare=(a,b,key)=>String(a[key]||"").localeCompare(String(b[key]||""),"fa");
+  const mode=DIRECTORY_SORT;
+  let compare;
+  if(type==="editors"){
+    switch(mode){
+      case "oldest": compare=(a,b)=>directoryCreatedAt(a)-directoryCreatedAt(b); break;
+      case "portfolio": compare=(a,b)=>(b.portfolio?.length||0)-(a.portfolio?.length||0); break;
+      case "projects": compare=(a,b)=>(Number(b.projects)||0)-(Number(a.projects)||0); break;
+      case "experience": compare=(a,b)=>(Number(b.exp)||0)-(Number(a.exp)||0); break;
+      case "verified": compare=(a,b)=>Number(b.is_verified===true)-Number(a.is_verified===true); break;
+      case "name": compare=(a,b)=>textCompare(a,b,"name"); break;
+      default: compare=dateDesc;
+    }
+  }else{
+    switch(mode){
+      case "oldest": compare=(a,b)=>directoryCreatedAt(a)-directoryCreatedAt(b); break;
+      case "name": compare=(a,b)=>textCompare(a,b,"display_name"); break;
+      case "city": compare=(a,b)=>textCompare(a,b,"city"); break;
+      default: compare=dateDesc;
+    }
+  }
+  return sorted.sort((a,b)=>compare(a,b)||dateDesc(a,b));
+}
+function updateDirectorySortOptions(type){
+  const select=$("#directorySort");if(!select)return;
+  const options=type==="employers"
+    ?[
+      ["newest","جدیدترین عضویت"],
+      ["oldest","قدیمی‌ترین عضویت"],
+      ["name","نام کارفرما (الفبایی)"],
+      ["city","شهر (الفبایی)"]
+    ]
+    :[
+      ["newest","جدیدترین عضویت"],
+      ["oldest","قدیمی‌ترین عضویت"],
+      ["portfolio","بیشترین نمونه‌کار"],
+      ["projects","بیشترین پروژه انجام‌شده"],
+      ["experience","بیشترین سابقه کاری"],
+      ["verified","ادیتوران تأییدشده"],
+      ["name","نام ادیتور (الفبایی)"]
+    ];
+  if(!options.some(([value])=>value===DIRECTORY_SORT))DIRECTORY_SORT="newest";
+  select.innerHTML=options.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join("");
+  select.value=DIRECTORY_SORT;
+}
 function renderList(){
   const q = FILTER.q.trim().toLowerCase();
   const selectedProfession=PROFESSIONS.find(item=>item.label===FILTER.profession);
-  const list = EDS.filter(e => (FILTER.profession === "همه" || (e.professions||[]).includes(selectedProfession?.id)) &&
+  const filtered = EDS.filter(e => (FILTER.profession === "همه" || (e.professions||[]).includes(selectedProfession?.id)) &&
     (!q || (e.name + " " + e.role + " " + (e.skills || []).join(" ") + " " + professionLabels(e.professions).join(" ")).toLowerCase().includes(q)));
+  const list=sortDirectoryItems(filtered,"editors");
   const host = $("#elist");
   if (host) host.innerHTML = list.length ? list.map(edRow).join("") : `<div class="empty">${esc(T("noEditors"))}</div>`;
 }
@@ -971,6 +1026,7 @@ function renderHome(){
   ${c.editors.show ? `<section id="editors"><div class="wrap">
     <div class="sh"><div><span class="n">۰۲</span><h2 id="directoryTitle">${esc(c.editors.title)}</h2></div><p>${esc(c.editors.sub)}</p></div>
     <div class="tools"><select class="srch" id="directoryType" aria-label="نوع فهرست" style="max-width:190px;flex:0 0 190px"><option value="editors">ادیتوران</option><option value="employers">کارفرمایان</option></select><div id="chips"><select class="srch profession-filter-select" id="directoryProfession" aria-label="فیلتر بر اساس حرفه" style="max-width:230px;min-width:190px"><option value="همه" ${FILTER.profession==="همه"?"selected":""}>همه حرفه‌ها</option>${professions.slice(1).map(label=>`<option value="${esc(label)}" ${label===FILTER.profession?"selected":""}>${esc(label)}</option>`).join("")}</select></div>
+      <select class="srch directory-sort" id="directorySort" aria-label="مرتب‌سازی فهرست"></select>
       <input class="srch" id="q" type="search" placeholder="${esc(T("searchPlaceholder"))}" value="${esc(FILTER.q)}"></div>
     <div id="elist"></div>
   </div></section>` : ""}
@@ -1024,8 +1080,9 @@ function renderHome(){
   </section>
 `;
   if (c.editors.show) {
+    updateDirectorySortOptions("editors");
     renderList();
-    $("#directoryType")?.addEventListener("change",()=>{const employers=$("#directoryType").value==="employers";$("#directoryTitle").textContent=employers?"کارفرمایان انجمن":c.editors.title;$("#chips").classList.toggle("hide",employers);renderDirectory();});
+    $("#directoryType")?.addEventListener("change",()=>{const employers=$("#directoryType").value==="employers";$("#directoryTitle").textContent=employers?"کارفرمایان انجمن":c.editors.title;$("#chips").classList.toggle("hide",employers);updateDirectorySortOptions(employers?"employers":"editors");renderDirectory();});
     loadEmployers();
   }
   loadEmployerRequests();
@@ -2253,6 +2310,7 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("change", ev => {
   if (ev.target.id === "directoryProfession") { FILTER.profession = ev.target.value; renderList(); }
+  if (ev.target.id === "directorySort") { DIRECTORY_SORT = ev.target.value || "newest"; renderDirectory(); }
   if (ev.target.id === "p_upload") uploadEditorPortfolio(ev.target);
   if (ev.target.id === "avatar_upload") uploadEditorAvatar(ev.target);
   if (ev.target.matches("[data-profession-choice]")) { const picker=ev.target.closest(".profession-picker"); const checked=picker.querySelectorAll("[data-profession-choice]:checked").length; if(checked>4){ev.target.checked=false;toast("حداکثر ۴ حرفه می‌توانی انتخاب کنی.");} syncProfessionPicker(picker); }
