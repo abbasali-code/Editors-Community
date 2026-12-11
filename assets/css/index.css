@@ -1084,3 +1084,29 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   .employer-order-card-actions>*{width:100%;min-height:40px}
 }
 
+
+
+/* Collaboration section */
+.collaboration-section{padding:90px 0 0}
+.collaboration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.collaboration-card{display:flex;align-items:flex-start;gap:20px;min-width:0;padding:28px;border:1px solid var(--ln);border-radius:16px;background:var(--s1);transition:border-color .2s,transform .2s,background .2s}
+.collaboration-card:hover{border-color:var(--pri2);transform:translateY(-3px);background:var(--s2)}
+.collaboration-icon{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--acc);font-size:25px}
+.collaboration-copy{min-width:0}
+.collaboration-kicker{display:inline-block;margin-bottom:8px;color:var(--acc);font-size:13px;font-weight:700}
+.collaboration-copy h3{margin:0 0 8px;font-size:30px}
+.collaboration-copy p{margin:0 0 20px;color:var(--mu);font-size:14px;line-height:2}
+.collaboration-action{min-height:44px;padding:10px 17px;font-size:19px;gap:10px}
+.collaboration-action i{font-size:14px}
+.collaboration-footnote{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 0;color:var(--mu);font-size:13px;text-align:center}
+.collaboration-footnote i{color:var(--acc)}
+@media(max-width:760px){
+  .collaboration-grid{grid-template-columns:1fr}
+  .collaboration-card{padding:22px}
+  .collaboration-copy h3{font-size:27px}
+}
+@media(max-width:420px){
+  .collaboration-card{gap:13px;padding:18px}
+  .collaboration-icon{flex-basis:44px;width:44px;height:44px;font-size:21px}
+  .collaboration-action{width:100%;font-size:17px}
+}
