@@ -993,6 +993,35 @@ function renderHome(){
     <div class="steps">${c.process.steps.map((s, i) => `<div class="step"><div class="n">${fa(i + 1)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join("")}</div>
   </div></section>` : ""}
 
+  <section id="contact" class="collaboration-section">
+    <div class="wrap">
+      <div class="sh">
+        <div><span class="n">۰۶</span><h2>شروع همکاری با انجمن</h2></div>
+        <p>چه کارفرما باشی و چه ادیتور، مسیر شروع همکاری از اینجاست.</p>
+      </div>
+      <div class="collaboration-grid">
+        <article class="collaboration-card collaboration-employer">
+          <span class="collaboration-icon" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+          <div class="collaboration-copy">
+            <span class="collaboration-kicker">برای کارفرمایان</span>
+            <h3>پروژه‌ای برای انجام داری؟</h3>
+            <p>درخواست حساب کارفرما ثبت کن. بعد از تأیید، می‌تونی پروژه‌ات رو با بودجه، مهلت و تخصص موردنیاز منتشر کنی و پیشنهاد ادیتورها رو مقایسه کنی.</p>
+            <a class="btn collaboration-action" href="#/join/employer">شروع همکاری به‌عنوان کارفرما <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+          </div>
+        </article>
+        <article class="collaboration-card collaboration-editor">
+          <span class="collaboration-icon" aria-hidden="true"><i class="bi bi-palette"></i></span>
+          <div class="collaboration-copy">
+            <span class="collaboration-kicker">برای ادیتورها</span>
+            <h3>می‌خوای به انجمن بپیوندی؟</h3>
+            <p>حرفه‌ها و نمونه‌کارهایت رو ارسال کن تا درخواست عضویتت بررسی بشه. بعد از تأیید، پروفایل اختصاصی تو در انجمن فعال می‌شه.</p>
+            <a class="btn g collaboration-action" href="#/join/editor">ارسال درخواست عضویت <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+          </div>
+        </article>
+      </div>
+      <p class="collaboration-footnote"><i class="bi bi-info-circle" aria-hidden="true"></i> فعال‌شدن حساب‌ها و پروفایل‌ها پس از بررسی و تأیید مدیر انجام می‌شود.</p>
+    </div>
+  </section>
 `;
   if (c.editors.show) {
     renderList();
@@ -1653,7 +1682,7 @@ async function uploadEditorPortfolio(input){
    ================================================== */
 
 
-function renderMembershipForm(){
+function renderMembershipForm(initialType = "editor"){
   app().innerHTML = `
   <div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card">
     <span class="eyebrow">عضویت در انجمن</span><h1>ساخت درخواست عضویت</h1>
@@ -1725,7 +1754,7 @@ function renderMembershipForm(){
     ev.preventDefault();
     setMembershipType(button.dataset.memberType);
   });
-  setMembershipType("editor");
+  setMembershipType(initialType);
   const employerPlatform=$("#emp_platform");
   const employerContactLabel=$("#emp_contact_label");
   const employerContactInput=$("#emp_contact");
@@ -2547,7 +2576,8 @@ async function route(){
     if (VIEW !== "admin") renderAdmin(tabName); else setTab(tabName);
     return;
   }
-  if (h === "#/join") { renderMembershipForm(); return; }
+  const joinMatch = h.match(/^#\/join(?:\/(editor|employer))?$/);
+  if (joinMatch) { renderMembershipForm(joinMatch[1] || "editor"); return; }
   if (h === "#/employer-panel") { if(ROLE==="employer") await renderEmployerDashboard(); else { location.hash="#/#editors"; return; } return; }
   if (h === "#/verification") { renderVerificationForm(); return; }
   if (h === "#/account") { renderCommunityAuth(); return; }
