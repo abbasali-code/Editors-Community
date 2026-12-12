@@ -1,7 +1,7 @@
 @font-face{font-family:"Doran";src:url("assets/fonts/Doran-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Doran";src:url("assets/fonts/Doran-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"AdobeArabic";src:url("assets/fonts/AdobeArabic-Bold.otf") format("opentype");font-weight:400 900;font-display:swap}
-:root{color-scheme:light;--bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#F8FAFC;--primary:var(--primary);--primary-2:var(--primary);--accent:var(--primary);--text:#1E293B;--muted:#64748B;--line:rgba(30,41,59,.12);--danger:#DC2626;--success:#16A34A;--display:"Doran",Arial,sans-serif;--body:"AdobeArabic",Arial,sans-serif}
+:root{color-scheme:light;--bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#F8FAFC;--primary:#FACC15;--primary-2:#FACC15;--accent:#FACC15;--text:#1E293B;--muted:#64748B;--line:rgba(30,41,59,.12);--danger:#DC2626;--success:#16A34A;--display:"Doran",Arial,sans-serif;--body:"AdobeArabic",Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:600 16px/1.9 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -231,7 +231,7 @@ img{max-width:100%}
 /* Balance correction: yellow remains the academy accent */
 :root{
   --surface-2:#F1F5F9;
-  --accent:var(--primary);
+  --accent:#FACC15;
   --navy:#14243A;
   --line:rgba(30,41,59,.12);
 }
