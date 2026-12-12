@@ -226,13 +226,24 @@ function dbEditor(row){
 async function api(method, url, body){
   body = body || {};
   if (method === "GET" && url === "/api/state") {
+    const editorQuery = ROLE === "admin"
+      ? sb.from("editors").select("*").order("created_at", {ascending:true})
+      : sb.from("public_editors").select("*").order("created_at", {ascending:true});
     const [cfgRes, edRes] = await Promise.all([
       sb.from("site_config").select("data").eq("id", true).maybeSingle(),
-      sb.from("editors").select("*").order("created_at", {ascending:true})
+      editorQuery
     ]);
     if (cfgRes.error) dbError(cfgRes.error);
     if (edRes.error) dbError(edRes.error);
-    return {config:cfgRes.data?.data || clone(FALLBACK_CFG), editors:(edRes.data || []).map(dbEditor)};
+    const editors = (edRes.data || []).map(dbEditor);
+    if (ROLE === "editor" && MY_ID) {
+      const {data:privateFields,error:privateError} = await sb.from("editors")
+        .select("email,phone,gender").eq("id",MY_ID).maybeSingle();
+      if (privateError) dbError(privateError);
+      const ownEditor = editors.find(editor => editor.id === MY_ID);
+      if (ownEditor && privateFields) Object.assign(ownEditor,privateFields);
+    }
+    return {config:cfgRes.data?.data || clone(FALLBACK_CFG), editors};
   }
   if (method === "POST" && (url === "/api/login" || url === "/api/editor-login" || url === "/api/employer-login")) {
     const expectedRole = url === "/api/login" ? "admin" : url === "/api/editor-login" ? "editor" : "employer";
@@ -1271,12 +1282,12 @@ function renderEditor(id){
         <div><span>${esc(T("projectsLabel"))}</span><span>${fa(e.projects)}+</span></div>
         <div><span>${esc(T("cityLabel"))}</span><span>${esc(e.city || "—")}</span></div>
         <div><span>${esc(T("availLabel"))}</span><span>${esc(e.availability || "—")}</span></div>
-        <div><span>${esc(T("emailLabel"))}</span><span>${esc(e.email)}</span></div>
+        ${e.email ? `<div><span>${esc(T("emailLabel"))}</span><span>${esc(e.email)}</span></div>` : ""}
         ${e.phone ? `<div><span>شماره تماس</span><span><a href="tel:${esc(e.phone.replace(/[^\d+]/g, ""))}">${esc(e.phone)}</a></span></div>` : ""}
         ${e.rubika ? `<div><span>روبیکا</span><span><a href="https://rubika.ir/${esc(e.rubika.replace(/^@/, ""))}" target="_blank" rel="noopener">${esc(e.rubika)}</a></span></div>` : ""}
         <div><span>${esc(T("instaLabel"))}</span><span>${esc(e.insta)}</span></div>
       </div>
-      <a class="btn full" style="margin-top:18px" href="mailto:${esc(e.email)}">${esc(T("sendBtn"))}</a>
+      ${e.email ? `<a class="btn full" style="margin-top:18px" href="mailto:${esc(e.email)}">${esc(T("sendBtn"))}</a>` : e.rubika ? `<a class="btn full" style="margin-top:18px" href="https://rubika.ir/${esc(e.rubika.replace(/^@/, ""))}" target="_blank" rel="noopener">ارتباط با ادیتور در روبیکا</a>` : ""}
     </div>
     <div class="blk"><h3>${esc(T("portfolioTitle"))}</h3><div class="pf">${pf}</div></div>
     <div class="blk"><div data-comments data-editor-id="${esc(e.id)}" data-portfolio-link=""></div></div>
@@ -1914,28 +1925,63 @@ function renderMembershipForm(initialType = "editor"){
     for(const item of portfolioEntries){
       if(Boolean(item.url)===Boolean(item.file)){err.textContent="برای نمونه‌کار "+fa(item.index+1)+" دقیقاً یکی از لینک یا فایل را وارد کن.";return;}
       if(item.url){try{const parsed=new URL(item.url);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch{err.textContent="لینک نمونه‌کار "+fa(item.index+1)+" معتبر نیست.";return;}}
-      if(item.file&&(!(item.file.type.startsWith("image/")||["video/mp4","video/webm","application/pdf"].includes(item.file.type))||item.file.size>20*1024*1024)){err.textContent="فایل نمونه‌کار "+fa(item.index+1)+" باید تصویر، MP4، WebM یا PDF و حداکثر ۲۰ مگابایت باشد.";return;}
+      if(item.file&&(!["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","application/pdf"].includes(item.file.type)||item.file.size>20*1024*1024)){err.textContent="فایل نمونه‌کار "+fa(item.index+1)+" باید JPG، PNG، WEBP، GIF، MP4، WebM یا PDF و حداکثر ۲۰ مگابایت باشد.";return;}
     }
     if(avatarFile&&(!["image/jpeg","image/png","image/webp"].includes(avatarFile.type)||avatarFile.size>5*1024*1024)){err.textContent="عکس پروفایل باید JPG، PNG یا WEBP و حداکثر ۵ مگابایت باشد.";return;}
     btn.disabled=true;btn.textContent="در حال ثبت درخواست...";
     let createdUserId=null;
+    const uploadedPaths=[];
+    const signupClient=authClients.editor;
     try{
       const username=$("#m_username").value.trim();
       if(!/^[A-Za-z0-9_\u0600-\u06FF]{3,32}$/.test(username))throw new Error("نام کاربری باید ۳ تا ۳۲ کاراکتر و فقط شامل حروف، عدد یا زیرخط باشد.");
-      const signupClient=authClients.editor;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب ادیتور وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,username}}});
-      if(authError)throw authError;
-      if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد؛ دوباره تلاش کن.");
-      if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
-      createdUserId=authData.user.id;
-      if(authData.session)await signupClient.auth.signOut({scope:"local"});
+
+      const {data:{session:existingSession}}=await signupClient.auth.getSession();
+      let authUser=existingSession?.user||null;
+      if(authUser){
+        if(authUser.user_metadata?.membership_pending!==true)throw new Error("روی این دستگاه حساب دیگری وارد شده است؛ ابتدا از آن خارج شو.");
+        createdUserId=authUser.id;
+      }else{
+        const signupResult=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,username}}});
+        authUser=signupResult.data?.user||null;
+        if(signupResult.error||authUser?.identities?.length===0){
+          const message=String(signupResult.error?.message||"").toLowerCase();
+          const duplicate=authUser?.identities?.length===0||/already registered|already exists|user exists/.test(message);
+          if(!duplicate)throw signupResult.error||new Error("ساخت حساب ورود ناموفق بود.");
+          const loginResult=await signupClient.auth.signInWithPassword({email,password});
+          if(loginResult.error){
+            if(/email not confirmed|email_not_confirmed/.test(String(loginResult.error.message||"").toLowerCase())){
+              result.innerHTML='<div class="verification-result"><b>حساب ساخته شده؛ فقط تأیید ایمیل مانده است.</b><p class="muted">لینک تأیید را از ایمیلت باز کن، سپس همین فرم را با همان ایمیل و رمز دوباره ثبت کن. فایل‌ها هنوز آپلود نشده‌اند.</p></div>';
+              return;
+            }
+            throw loginResult.error;
+          }
+          authUser=loginResult.data.user;
+        }
+        if(!authUser?.id)throw new Error("ساخت حساب ورود انجام نشد؛ دوباره تلاش کن.");
+        createdUserId=authUser.id;
+      }
+
+      if(authUser.user_metadata?.membership_pending!==true)throw new Error("این ایمیل از قبل به حساب دیگری تعلق دارد؛ از ایمیل مخصوص درخواست عضویت استفاده کن.");
+      const {data:{session}}=await signupClient.auth.getSession();
+      if(!session || session.user.id!==createdUserId){
+        result.innerHTML='<div class="verification-result"><b>حساب ورود ساخته شد؛ تأیید ایمیل لازم است.</b><p class="muted">لینک تأیید را از ایمیلت باز کن، سپس همین فرم را با همان ایمیل و رمز دوباره ثبت کن. فایل‌ها هنوز آپلود نشده‌اند.</p></div>';
+        return;
+      }
+
+      const {data:existingEditor,error:editorLookupError}=await signupClient.from("editors").select("id").eq("id",createdUserId).maybeSingle();
+      if(editorLookupError)throw editorLookupError;
+      if(existingEditor)throw new Error("برای این حساب از قبل پروفایل ادیتور فعال وجود دارد.");
+
       const uploadPublic=async(file,kind)=>{
         if(!file)return "";
         const uploadFile=kind==="avatar"?await convertProfileImageToWebP(file,512,0.82):file;
-        const safeName=kind==="avatar"?"avatar.webp":file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+        const safeName=kind==="avatar"?"avatar.webp":(file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-90)||"portfolio.pdf");
         const path="applications/"+createdUserId+"/"+kind+"/"+crypto.randomUUID()+"-"+safeName;
-        const contentType=kind==="avatar"?"image/webp":(uploadFile.type||"application/octet-stream");
-        const {error}=await sb.storage.from("portfolio-files").upload(path,uploadFile,{contentType,cacheControl:kind==="avatar"?"31536000":"3600",upsert:false});
+        const contentType=kind==="avatar"?"image/webp":uploadFile.type;
+        const {error}=await signupClient.storage.from("portfolio-files").upload(path,uploadFile,{contentType,cacheControl:kind==="avatar"?"31536000":"3600",upsert:false});
         if(error)throw error;
+        uploadedPaths.push(path);
         return signupClient.storage.from("portfolio-files").getPublicUrl(path).data.publicUrl;
       };
       const avatarUrl=await uploadPublic(avatarFile,"avatar");
@@ -1948,13 +1994,15 @@ function renderMembershipForm(initialType = "editor"){
       const firstPortfolioFile=portfolioItems.find(item=>item.kind==="file")?.url||"";
       const firstPortfolioLink=portfolioItems.find(item=>item.kind==="link")?.url||"";
       const gender=$("#m_gender").value;
-      const payload={full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:professionLabels(selectedProfessions).join("، "),professions:selectedProfessions,portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
+      const payload={member_type:"editor",full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:professionLabels(selectedProfessions).join("، "),professions:selectedProfessions,portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
       const {error}=await signupClient.from("membership_applications").insert(payload);
       if(error)throw error;
+      await signupClient.auth.signOut({scope:"local"}).catch(()=>{});
       $("#membershipForm").reset();selectedEmoji="";$("#m_avatar_name").textContent="بدون عکس؛ آواتار پیش‌فرض جنسیت انتخاب می‌شود.";
-      result.innerHTML='<div class="verification-result"><b>درخواستت با موفقیت ثبت شد.</b><p class="muted">هنوز ادیتور یا پروفایل عمومی ساخته نشده است. پس از تأیید مدیر، حساب فعال می‌شود. اگر تأیید ایمیل فعال باشد، ایمیل تأیید را هم بررسی کن.</p></div>';
+      result.innerHTML='<div class="verification-result"><b>درخواستت با موفقیت ثبت شد.</b><p class="muted">هنوز ادیتور یا پروفایل عمومی ساخته نشده است. پس از تأیید مدیر، حساب فعال می‌شود.</p></div>';
     }catch(error){
-      if(createdUserId){await authClients.editor.auth.signOut({scope:"local"}).catch(()=>{});}
+      if(uploadedPaths.length)await signupClient.storage.from("portfolio-files").remove(uploadedPaths).catch(()=>{});
+      if(createdUserId)await signupClient.auth.signOut({scope:"local"}).catch(()=>{});
       err.textContent=error.message||"ثبت درخواست ناموفق بود.";
     }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
   });
@@ -2678,12 +2726,16 @@ addEventListener("scroll", () => {
   if (!location.hash || location.hash === "#/") renderHome();
 
   await initializeAuthSlots();
-  const stateTask = load().catch(() => {
+  await checkSession();
+  await load().catch(() => {
     OFFLINE = true;
     CFG = clone(FALLBACK_CFG); EDS = [];
     CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   });
-  await Promise.all([stateTask, checkSession()]);
+  if(ROLE==="editor"&&MY_ID){
+    const ownEditor=EDS.find(editor=>editor.id===MY_ID);
+    if(ownEditor)MY_NAV_PROFILE={...(MY_NAV_PROFILE||{}),name:ownEditor.name||MY_NAV_PROFILE?.name||"ادیتور",avatar_url:ownEditor.avatar_url||"",avatar_emoji:ownEditor.avatar_emoji||"",gender:ownEditor.gender||""};
+  }
   applyTheme();
   // صفحه‌ی خانگی را با داده‌ی واقعی تازه‌سازی می‌کنیم.
   VIEW = "";
