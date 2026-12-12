@@ -1,0 +1,33 @@
+name: Security branch checks
+
+on:
+  push:
+    branches:
+      - security/audit-fixes
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  javascript-syntax:
+    name: JavaScript syntax validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check assets/js/index.js
+          node --check academy.js
+          node --check order-chat.js
+          node --check cache.js
+          node --check sw.js
