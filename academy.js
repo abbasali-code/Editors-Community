@@ -462,7 +462,7 @@
           '<div class="form-field full"><label for="courseDescription">توضیحات کل آموزش / دوره</label><textarea class="academy-textarea" id="courseDescription" name="description" maxlength="4000" placeholder="این آموزش چه چیزی یاد می‌دهد و برای چه سطحی مناسب است؟"></textarea></div>' +
           '<div class="form-field full"><label>تصویر کاور (اختیاری)</label><div class="file-picker"><span class="form-hint">تصویر JPG، PNG یا WebP · حداکثر ۲۰ مگابایت</span><input type="file" name="cover" accept="image/jpeg,image/png,image/webp,image/gif"></div></div>' +
         '</div>' +
-        '<div class="panel" style="margin:8px 0 15px;background:rgba(16,11,7,.42)">' +
+        '<div class="panel" style="margin:8px 0 15px;background:rgba(255,255,255,.42)">' +
           '<div class="panel-head"><h2>جلسه اول / محتوای آموزش</h2></div>' +
           '<div class="form-grid">' +
             '<div class="form-field full"><label for="lessonTitle">عنوان جلسه</label><input class="academy-input" id="lessonTitle" name="lesson_title" required maxlength="140" placeholder="مثلاً آشنایی با ابزارهای اصلی"></div>' +
