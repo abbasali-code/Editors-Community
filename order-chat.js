@@ -271,7 +271,12 @@ function installOrderChatUI(){
     if(match){await openOrderChat(match[1],true);return true;}
     return false;
   };
-  route=async function(){await baseRoute();try{await applyCustomRoute();}catch(error){toast(error.message||"باز کردن سفارش ناموفق بود.");}};
+  route=async function(){
+    try{
+      if(await applyCustomRoute())return;
+      await baseRoute();
+    }catch(error){toast(error.message||"باز کردن سفارش ناموفق بود.");}
+  };
   // Replace the main router listener with the wrapper; a second listener caused
   // custom chat routes to execute twice on every hash change.
   removeEventListener("hashchange",baseRoute);
