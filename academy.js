@@ -423,29 +423,31 @@
     return String(name || 'file').normalize('NFKD').replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'').slice(-90) || 'file';
   }
 
-  async function uploadAcademyFile(file, courseId, lessonId, kind) {
+  async function uploadAcademyFile(file, courseId, lessonId, kind, uploadedPaths = null) {
     if (!fileIsAllowed(file)) throw new Error('این فایل پشتیبانی نمی‌شود یا حجم آن بیشتر از ۲۰ مگابایت است.');
     const path = state.user.id + '/' + courseId + '/' + (lessonId || 'course') + '/' +
       (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '_' + Math.random().toString(16).slice(2)) +
       '_' + safeFileName(file.name);
     const client = clientFor(state.activeRole);
+    const contentType = file.type || 'application/octet-stream';
     const uploaded = await client.storage.from('academy-files').upload(path,file,{
-      contentType:file.type || 'application/octet-stream',
+      contentType:contentType,
       upsert:false
     });
     if (uploaded.error) throw uploaded.error;
+    if (Array.isArray(uploadedPaths)) uploadedPaths.push(path);
     if (kind === 'cover') return path;
     const saved = await client.from('academy_lesson_files').insert({
       course_id:courseId,lesson_id:lessonId,uploader_id:state.user.id,
-      storage_path:path,file_name:file.name,mime_type:file.type || 'application/octet-stream',size_bytes:file.size
+      storage_path:path,file_name:file.name,mime_type:contentType,size_bytes:file.size
     });
     if (saved.error) throw saved.error;
     return path;
   }
 
-  async function saveFiles(fileList, courseId, lessonId) {
+  async function saveFiles(fileList, courseId, lessonId, uploadedPaths = null) {
     const files = Array.from(fileList || []).filter(file => file && file.size);
-    for (const file of files) await uploadAcademyFile(file, courseId, lessonId, 'lesson');
+    for (const file of files) await uploadAcademyFile(file, courseId, lessonId, 'lesson', uploadedPaths);
   }
 
   function courseFormMarkup() {
@@ -453,7 +455,7 @@
       '<div class="panel-head"><h2>ساخت آموزش جدید</h2><span class="panel-note">عنوان، دسته‌بندی و حداقل یک جلسه</span></div>' +
       '<form id="academyCourseForm">' +
         '<div class="form-grid">' +
-          '<div class="form-field"><label for="courseTitle">عنوان آموزش</label><input class="academy-input" id="courseTitle" name="title" maxlength="140" required placeholder="مثلاً روتوش حرفه‌ای پرتره"></div>' +
+          '<div class="form-field"><label for="courseTitle">عنوان آموزش</label><input class="academy-input" id="courseTitle" name="title" minlength="3" maxlength="140" required placeholder="مثلاً روتوش حرفه‌ای پرتره"></div>' +
           '<div class="form-field"><label for="courseType">نوع آموزش</label><select class="academy-select" id="courseType" name="course_type"><option value="single">آموزش مستقل / تک‌جلسه‌ای</option><option value="series">دوره چندجلسه‌ای</option></select></div>' +
           '<div class="form-field"><label for="courseCategory">دسته‌بندی اصلی</label><select class="academy-select" id="courseCategory" name="category" required><option value="">انتخاب دسته‌بندی</option>' +
             CATEGORY_LIST.map(item => '<option value="' + item.id + '">' + esc(item.label) + '</option>').join('') +
@@ -465,7 +467,7 @@
         '<div class="panel" style="margin:8px 0 15px;background:rgba(255,255,255,.42)">' +
           '<div class="panel-head"><h2>جلسه اول / محتوای آموزش</h2></div>' +
           '<div class="form-grid">' +
-            '<div class="form-field full"><label for="lessonTitle">عنوان جلسه</label><input class="academy-input" id="lessonTitle" name="lesson_title" required maxlength="140" placeholder="مثلاً آشنایی با ابزارهای اصلی"></div>' +
+            '<div class="form-field full"><label for="lessonTitle">عنوان جلسه</label><input class="academy-input" id="lessonTitle" name="lesson_title" minlength="2" required maxlength="140" placeholder="مثلاً آشنایی با ابزارهای اصلی"></div>' +
             '<div class="form-field full"><label for="lessonVideo">لینک ویدیوی آپارات (اختیاری)</label><input class="academy-input" id="lessonVideo" name="video_url" type="url" placeholder="https://www.aparat.com/v/..."><small class="form-hint">ویدیو روی آپارات می‌ماند و با پلیر Embed داخل قاب اختصاصی انجمن نمایش داده می‌شود.</small></div>' +
             '<div class="form-field full"><label for="lessonNotes">جزوه و توضیحات دستی جلسه</label><textarea class="academy-textarea tall" id="lessonNotes" name="notes" maxlength="12000" placeholder="نکته‌ها، مراحل کار، توضیحات و تمرین جلسه را اینجا بنویس..."></textarea></div>' +
             '<div class="form-field full"><label>فایل‌های جلسه (اختیاری)</label><div class="file-picker"><span class="form-hint">PDF، تصویر، متن یا فایل Word/PowerPoint · هر فایل حداکثر ۲۰ مگابایت</span><input type="file" name="lesson_files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.txt,.md,.doc,.docx,.pptx"></div></div>' +
@@ -486,38 +488,75 @@
     const type = String(data.get('course_type') || 'single');
     const videoUrl = String(data.get('video_url') || '').trim();
     const notes = String(data.get('notes') || '').trim();
+    const lessonTitle = String(data.get('lesson_title') || '').trim();
     const files = Array.from(form.elements.lesson_files.files || []);
-    if (!title || !CATEGORY_LIST.some(item => item.id === category)) throw new Error('عنوان و دسته‌بندی آموزش را کامل کن.');
+    if (title.length < 3 || title.length > 140 || !CATEGORY_LIST.some(item => item.id === category)) {
+      throw new Error('عنوان آموزش باید بین ۳ تا ۱۴۰ نویسه باشد و دسته‌بندی را هم انتخاب کنی.');
+    }
+    if (lessonTitle.length < 2 || lessonTitle.length > 140) throw new Error('عنوان جلسه اول باید بین ۲ تا ۱۴۰ نویسه باشد.');
     if (videoUrl && !aparatEmbed(videoUrl)) throw new Error('لینک ویدیو معتبر نیست؛ لینک آپارات وارد کن.');
     if (!videoUrl && !notes && !files.length) throw new Error('برای جلسه اول حداقل ویدیو، جزوه یا فایل آموزشی اضافه کن.');
     files.forEach(file => { if (!fileIsAllowed(file)) throw new Error('یکی از فایل‌ها پشتیبانی نمی‌شود یا بیش از ۲۰ مگابایت است.'); });
 
     const client = clientFor(state.activeRole);
-    const created = await client.from('academy_courses').insert({
-      instructor_id:state.user.id,title:title,
-      description:String(data.get('description') || '').trim(),
-      course_type:type,category:category,tags:tagsFromInput(data.get('tags')),
-      status:'draft'
-    }).select('*').single();
-    if (created.error) throw created.error;
-    const course = created.data;
-    const cover = form.elements.cover.files && form.elements.cover.files[0];
-    if (cover) {
-      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(cover.type)) throw new Error('کاور باید تصویر باشد.');
-      const path = await uploadAcademyFile(cover,course.id,null,'cover');
-      const updateCover = await client.from('academy_courses').update({cover_path:path}).eq('id',course.id);
-      if (updateCover.error) throw updateCover.error;
+    const uploadedPaths = [];
+    let courseId = null;
+    try {
+      const created = await client.from('academy_courses').insert({
+        instructor_id:state.user.id,title:title,
+        description:String(data.get('description') || '').trim(),
+        course_type:type,category:category,tags:tagsFromInput(data.get('tags')),
+        status:'draft'
+      }).select('*').single();
+      if (created.error) throw created.error;
+      courseId = created.data.id;
+
+      const cover = form.elements.cover.files && form.elements.cover.files[0];
+      if (cover) {
+        if (!['image/jpeg','image/png','image/webp','image/gif'].includes(cover.type)) throw new Error('کاور باید تصویر باشد.');
+        const path = await uploadAcademyFile(cover,courseId,null,'cover',uploadedPaths);
+        const updateCover = await client.from('academy_courses').update({cover_path:path})
+          .eq('id',courseId).eq('instructor_id',state.user.id);
+        if (updateCover.error) throw updateCover.error;
+      }
+
+      const lesson = await client.from('academy_lessons').insert({
+        course_id:courseId,title:lessonTitle,
+        video_url:videoUrl || null,notes:notes,sort_order:1
+      }).select('*').single();
+      if (lesson.error) throw lesson.error;
+
+      await saveFiles(files,courseId,lesson.data.id,uploadedPaths);
+      if (form.elements.publish_now.checked) {
+        const published = await client.from('academy_courses')
+          .update({status:'published',updated_at:new Date().toISOString()})
+          .eq('id',courseId).eq('instructor_id',state.user.id);
+        if (published.error) throw published.error;
+      }
+    } catch (error) {
+      if (!courseId) throw error;
+
+      // Delete the course first so its lesson/file metadata is removed by FK cascades.
+      // Keep uploaded objects intact if the database rollback itself fails.
+      const rollback = await client.from('academy_courses').delete()
+        .eq('id',courseId).eq('instructor_id',state.user.id)
+        .select('id').maybeSingle();
+      if (rollback.error || !rollback.data) {
+        const detail = rollback.error?.message || 'رکورد آموزش حذف نشد.';
+        throw new Error((error.message || 'ساخت آموزش ناموفق بود.') +
+          ' پاک‌سازی خودکار انجام نشد؛ برای جلوگیری از حذف فایل‌های متصل، فایل‌ها دست‌نخورده باقی ماندند. جزئیات: ' + detail);
+      }
+      if (uploadedPaths.length) {
+        const cleanup = await client.storage.from('academy-files').remove(uploadedPaths);
+        if (cleanup.error) {
+          console.error('Academy upload rollback left storage objects:',uploadedPaths,cleanup.error);
+          throw new Error((error.message || 'ساخت آموزش ناموفق بود.') +
+            ' رکورد آموزش پاک شد، اما پاک‌سازی بعضی فایل‌های بارگذاری‌شده ناموفق بود. لطفاً این مورد را به مدیریت فنی گزارش بده.');
+        }
+      }
+      throw error;
     }
-    const lesson = await client.from('academy_lessons').insert({
-      course_id:course.id,title:String(data.get('lesson_title') || '').trim(),
-      video_url:videoUrl || null,notes:notes,sort_order:1
-    }).select('*').single();
-    if (lesson.error) throw lesson.error;
-    await saveFiles(files,course.id,lesson.data.id);
-    if (form.elements.publish_now.checked) {
-      const published = await client.from('academy_courses').update({status:'published',updated_at:new Date().toISOString()}).eq('id',course.id);
-      if (published.error) throw published.error;
-    }
+
     toast(form.elements.publish_now.checked ? 'آموزش ساخته و منتشر شد.' : 'آموزش به‌صورت پیش‌نویس ذخیره شد.');
     await showMyArea();
   }
@@ -601,7 +640,7 @@
     modalHost.innerHTML = '<div class="academy-modal-backdrop" data-modal-backdrop><section class="academy-modal" role="dialog" aria-modal="true" aria-labelledby="addLessonTitle">' +
       '<div class="academy-modal-head"><h2 id="addLessonTitle">افزودن جلسه جدید</h2><button class="modal-close" type="button" data-action="close-modal">×</button></div>' +
       '<form id="academyAddLessonForm" data-course-id="' + esc(courseId) + '">' +
-        '<div class="form-field"><label for="newLessonTitle">عنوان جلسه</label><input class="academy-input" id="newLessonTitle" name="title" required maxlength="140"></div>' +
+        '<div class="form-field"><label for="newLessonTitle">عنوان جلسه</label><input class="academy-input" id="newLessonTitle" name="title" minlength="2" required maxlength="140"></div>' +
         '<div class="form-field"><label for="newLessonVideo">لینک آپارات (اختیاری)</label><input class="academy-input" id="newLessonVideo" name="video_url" type="url" placeholder="https://www.aparat.com/v/..."></div>' +
         '<div class="form-field"><label for="newLessonNotes">جزوه و توضیحات دستی</label><textarea class="academy-textarea tall" id="newLessonNotes" name="notes" maxlength="12000"></textarea></div>' +
         '<div class="form-field"><label>فایل‌های جلسه</label><div class="file-picker"><input type="file" name="lesson_files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.txt,.md,.doc,.docx,.pptx"></div></div>' +
@@ -612,9 +651,11 @@
   async function createLesson(form) {
     const courseId = form.dataset.courseId;
     const data = new FormData(form);
+    const title = String(data.get('title') || '').trim();
     const videoUrl = String(data.get('video_url') || '').trim();
     const notes = String(data.get('notes') || '').trim();
     const files = Array.from(form.elements.lesson_files.files || []);
+    if (title.length < 2 || title.length > 140) throw new Error('عنوان جلسه باید بین ۲ تا ۱۴۰ نویسه باشد.');
     if (videoUrl && !aparatEmbed(videoUrl)) throw new Error('لینک ویدیو باید لینک معتبر آپارات باشد.');
     if (!videoUrl && !notes && !files.length) throw new Error('برای جلسه حداقل یک ویدیو، جزوه یا فایل اضافه کن.');
     files.forEach(file => { if (!fileIsAllowed(file)) throw new Error('یکی از فایل‌ها پشتیبانی نمی‌شود یا بیش از ۲۰ مگابایت است.'); });
@@ -622,11 +663,35 @@
     const count = await client.from('academy_lessons').select('id',{count:'exact',head:true}).eq('course_id',courseId);
     if (count.error) throw count.error;
     const lesson = await client.from('academy_lessons').insert({
-      course_id:courseId,title:String(data.get('title') || '').trim(),
+      course_id:courseId,title:title,
       video_url:videoUrl || null,notes:notes,sort_order:(count.count || 0) + 1
     }).select('*').single();
     if (lesson.error) throw lesson.error;
-    await saveFiles(files,courseId,lesson.data.id);
+
+    const uploadedPaths = [];
+    try {
+      await saveFiles(files,courseId,lesson.data.id,uploadedPaths);
+    } catch (error) {
+      // Remove lesson metadata before deleting its uploaded objects.
+      const rollback = await client.from('academy_lessons').delete()
+        .eq('id',lesson.data.id).eq('course_id',courseId)
+        .select('id').maybeSingle();
+      if (rollback.error || !rollback.data) {
+        const detail = rollback.error?.message || 'رکورد جلسه حذف نشد.';
+        throw new Error((error.message || 'افزودن فایل به جلسه ناموفق بود.') +
+          ' جلسه برای جلوگیری از باقی‌ماندن ارجاع خراب حفظ شد و فایل‌ها حذف نشدند. جزئیات: ' + detail);
+      }
+      if (uploadedPaths.length) {
+        const cleanup = await client.storage.from('academy-files').remove(uploadedPaths);
+        if (cleanup.error) {
+          console.error('Academy lesson rollback left storage objects:',uploadedPaths,cleanup.error);
+          throw new Error((error.message || 'افزودن جلسه ناموفق بود.') +
+            ' جلسه پاک شد، اما پاک‌سازی بعضی فایل‌ها ناموفق بود. لطفاً این مورد را به مدیریت فنی گزارش بده.');
+        }
+      }
+      throw error;
+    }
+
     closeModal();
     toast('جلسه جدید اضافه شد.');
     await showMyArea();
@@ -653,16 +718,27 @@
     if (courseResult.error) throw courseResult.error;
     if (filesResult.error) throw filesResult.error;
     if (!courseResult.data) throw new Error('آموزش موردنظر پیدا نشد یا اجازه حذف آن را نداری.');
+
     const paths = (filesResult.data || []).map(file => file.storage_path);
     if (courseResult.data.cover_path) paths.push(courseResult.data.cover_path);
+
+    // Delete database references first; never destroy files while the course row may survive.
+    const deleted = await client.from('academy_courses').delete()
+      .eq('id',id).eq('instructor_id',state.user.id).select('id').maybeSingle();
+    if (deleted.error) throw deleted.error;
+    if (!deleted.data) throw new Error('آموزش حذف نشد؛ ممکن است دیگر وجود نداشته باشد یا اجازه حذف آن را نداشته باشی.');
+
     if (paths.length) {
       const removed = await client.storage.from('academy-files').remove(paths);
-      if (removed.error) throw removed.error;
+      if (removed.error) {
+        console.error('Academy course was deleted but storage cleanup failed:',id,paths,removed.error);
+        toast('آموزش حذف شد، اما پاک‌سازی بعضی فایل‌های آن ناموفق بود. لطفاً این مورد را به مدیریت فنی گزارش بده.');
+      } else {
+        toast('آموزش و فایل‌های وابسته حذف شدند.');
+      }
+    } else {
+      toast('آموزش حذف شد.');
     }
-    const result = await client.from('academy_courses').delete()
-      .eq('id',id).eq('instructor_id',state.user.id);
-    if (result.error) throw result.error;
-    toast('آموزش و فایل‌های وابسته حذف شدند.');
     await showMyArea();
   }
 
