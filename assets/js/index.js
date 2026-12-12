@@ -167,6 +167,7 @@ function toast(msg){
    ================================================== */
 const SUPABASE_URL = "https://vtjgszcsmlwjtmebwqnp.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_veS_CVztSF6t5f1b-TaLwQ_9nXFaHz1";
+const publicSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:"ec-public-readonly-v1",persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const AUTH_ROLE_KEYS={admin:"admin",editor:"editor",employer:"employer",community_user:"community"};
 const AUTH_ACTIVE_KEY="ec_active_auth_role_v1";
 function readActiveAuthRole(){try{const value=localStorage.getItem(AUTH_ACTIVE_KEY);return ["admin","editor","employer","community"].includes(value)?value:"community";}catch{return "community";}}
@@ -228,7 +229,7 @@ async function api(method, url, body){
   if (method === "GET" && url === "/api/state") {
     const editorQuery = ROLE === "admin"
       ? sb.from("editors").select("*").order("created_at", {ascending:true})
-      : sb.from("public_editors").select("*").order("created_at", {ascending:true});
+      : publicSb.from("public_editors").select("*").order("created_at", {ascending:true});
     const [cfgRes, edRes] = await Promise.all([
       sb.from("site_config").select("data").eq("id", true).maybeSingle(),
       editorQuery
@@ -748,7 +749,7 @@ async function openEmployerRequestOffers(requestId){
   const offerRows=offers||[];
   const editorIds=[...new Set(offerRows.map(offer=>offer.editor_id).filter(Boolean))];
   const {data:publicEditors,error:publicEditorsError}=editorIds.length
-    ?await sb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").in("id",editorIds)
+    ?await publicSb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").in("id",editorIds)
     :{data:[],error:null};
   if(publicEditorsError)throw publicEditorsError;
   const editorMap=new Map((publicEditors||[]).map(editor=>[editor.id,editor]));
@@ -855,7 +856,7 @@ async function loadEmployerOrderNotifications(){
       const offerRows=offersData||[];
       const editorIds=[...new Set(offerRows.map(offer=>offer.editor_id).filter(Boolean))];
       const {data:publicEditors,error:publicEditorsError}=editorIds.length
-        ?await sb.from("public_editors").select("id,name").in("id",editorIds)
+        ?await publicSb.from("public_editors").select("id,name").in("id",editorIds)
         :{data:[],error:null};
       if(publicEditorsError)throw publicEditorsError;
       const editorMap=new Map((publicEditors||[]).map(editor=>[editor.id,editor]));
@@ -888,7 +889,7 @@ async function openEmployerOrderOffer(offerId){
   if(error)throw error;
   const [{data:publicEditor,error:publicEditorError},{data:requestData,error:requestError}]=await Promise.all([
     offer.editor_id
-      ?sb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").eq("id",offer.editor_id).maybeSingle()
+      ?publicSb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").eq("id",offer.editor_id).maybeSingle()
       :Promise.resolve({data:null,error:null}),
     Promise.resolve({data:Array.isArray(offer.request)?offer.request[0]:offer.request,error:null})
   ]);
