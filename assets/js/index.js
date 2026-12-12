@@ -740,12 +740,19 @@ async function openEmployerRequestOffers(requestId){
       .select("id,title,description,price_amount,deadline,deadline_days,profession_id,created_at,status")
       .eq("id",requestId).eq("employer_id",MY_ID).single(),
     sb.from("employer_order_offers")
-      .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,editor:editors(id,name,avatar_url,avatar_emoji,city)")
+      .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at")
       .eq("request_id",requestId).eq("employer_id",MY_ID).order("created_at",{ascending:true})
   ]);
   if(requestError)throw requestError;
   if(offersError)throw offersError;
-  const list=(offers||[]).map(offer=>({...offer,editor:Array.isArray(offer.editor)?offer.editor[0]:offer.editor}));
+  const offerRows=offers||[];
+  const editorIds=[...new Set(offerRows.map(offer=>offer.editor_id).filter(Boolean))];
+  const {data:publicEditors,error:publicEditorsError}=editorIds.length
+    ?await sb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").in("id",editorIds)
+    :{data:[],error:null};
+  if(publicEditorsError)throw publicEditorsError;
+  const editorMap=new Map((publicEditors||[]).map(editor=>[editor.id,editor]));
+  const list=offerRows.map(offer=>({...offer,editor:editorMap.get(offer.editor_id)||null}));
   const ranking=calculateOrderOfferRanking(list);
   const isOpen=request.status==="published";
   const accepted=list.find(offer=>offer.status==="accepted");
@@ -842,10 +849,17 @@ async function loadEmployerOrderNotifications(){
     let offers=[];
     if(offerIds.length){
       const {data:offersData,error:offerError}=await sb.from("employer_order_offers")
-        .select("id,status,proposed_price,proposed_days,editor:editors(name),request:employer_requests(title)")
+        .select("id,status,proposed_price,proposed_days,editor_id,request:employer_requests(title)")
         .in("id",offerIds);
       if(offerError)throw offerError;
-      offers=offersData||[];
+      const offerRows=offersData||[];
+      const editorIds=[...new Set(offerRows.map(offer=>offer.editor_id).filter(Boolean))];
+      const {data:publicEditors,error:publicEditorsError}=editorIds.length
+        ?await sb.from("public_editors").select("id,name").in("id",editorIds)
+        :{data:[],error:null};
+      if(publicEditorsError)throw publicEditorsError;
+      const editorMap=new Map((publicEditors||[]).map(editor=>[editor.id,editor]));
+      offers=offerRows.map(offer=>({...offer,editor:editorMap.get(offer.editor_id)||null}));
     }
     const offerMap=new Map(offers.map(offer=>[offer.id,offer]));
     host.innerHTML='<div class="editor-notifications-head"><h3>اعلان‌ها</h3><span class="community-note">'+(unread?fa(unread)+" اعلان خوانده‌نشده":"همه اعلان‌ها خوانده شده‌اند")+'</span></div>'+
@@ -869,11 +883,19 @@ function startEmployerOrderRealtime(){
 async function openEmployerOrderOffer(offerId){
   if(ROLE!=="employer"||!MY_ID)throw new Error("فقط کارفرما می‌تواند پیشنهادها را مشاهده کند.");
   const {data:offer,error}=await sb.from("employer_order_offers")
-    .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,editor:editors(name,avatar_url,avatar_emoji,city),request:employer_requests(title,description,price_amount,deadline,deadline_days)")
+    .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,request:employer_requests(title,description,price_amount,deadline,deadline_days)")
     .eq("id",offerId).eq("employer_id",MY_ID).single();
   if(error)throw error;
-  const editor=Array.isArray(offer.editor)?offer.editor[0]:offer.editor;
-  const request=Array.isArray(offer.request)?offer.request[0]:offer.request;
+  const [{data:publicEditor,error:publicEditorError},{data:requestData,error:requestError}]=await Promise.all([
+    offer.editor_id
+      ?sb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").eq("id",offer.editor_id).maybeSingle()
+      :Promise.resolve({data:null,error:null}),
+    Promise.resolve({data:Array.isArray(offer.request)?offer.request[0]:offer.request,error:null})
+  ]);
+  if(publicEditorError)throw publicEditorError;
+  if(requestError)throw requestError;
+  const editor=publicEditor||null;
+  const request=requestData||null;
   const status=offer.status==="accepted"?"پذیرفته شده":offer.status==="rejected"?"رد شده":"در انتظار بررسی";
   const responseTime=offer.responded_at
     ?'<div><small>زمان پاسخ</small><b>'+esc(formatIranDateTime(offer.responded_at,{dateStyle:"medium",timeStyle:"short"}))+'</b></div>'
