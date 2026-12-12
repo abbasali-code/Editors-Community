@@ -157,7 +157,7 @@ with check (
     (
       (storage.foldername(name))[3] = 'avatar'
       and lower(coalesce(metadata ->> 'mimetype', '')) = 'image/webp'
-      and split_part(name, '/', 4) ~* '^[0-9a-f-]{36}-avatar\\.webp$'
+      and split_part(name, '/', 4) ~* '^[0-9a-f-]{36}-avatar\.webp$'
       and case
         when coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
           then (metadata ->> 'size')::bigint between 1 and 5 * 1024 * 1024
@@ -167,20 +167,20 @@ with check (
     or
     (
       (storage.foldername(name))[3] = 'portfolio'
-      and split_part(name, '/', 4) ~* '^[0-9a-f-]{36}-.+\\.(jpg|jpeg|png|webp|gif|mp4|webm|pdf)$'
+      and split_part(name, '/', 4) ~* '^[0-9a-f-]{36}-.+\.(jpg|jpeg|png|webp|gif|mp4|webm|pdf)$'
       and case
         when coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
           then (metadata ->> 'size')::bigint between 1 and 20 * 1024 * 1024
         else false
       end
       and (
-        (lower(metadata ->> 'mimetype') = 'image/jpeg' and lower(name) ~ '\\.(jpg|jpeg)$')
-        or (lower(metadata ->> 'mimetype') = 'image/png' and lower(name) ~ '\\.png$')
-        or (lower(metadata ->> 'mimetype') = 'image/webp' and lower(name) ~ '\\.webp$')
-        or (lower(metadata ->> 'mimetype') = 'image/gif' and lower(name) ~ '\\.gif$')
-        or (lower(metadata ->> 'mimetype') = 'video/mp4' and lower(name) ~ '\\.mp4$')
-        or (lower(metadata ->> 'mimetype') = 'video/webm' and lower(name) ~ '\\.webm$')
-        or (lower(metadata ->> 'mimetype') = 'application/pdf' and lower(name) ~ '\\.pdf$')
+        (lower(metadata ->> 'mimetype') = 'image/jpeg' and lower(name) ~ '\.(jpg|jpeg)$')
+        or (lower(metadata ->> 'mimetype') = 'image/png' and lower(name) ~ '\.png$')
+        or (lower(metadata ->> 'mimetype') = 'image/webp' and lower(name) ~ '\.webp$')
+        or (lower(metadata ->> 'mimetype') = 'image/gif' and lower(name) ~ '\.gif$')
+        or (lower(metadata ->> 'mimetype') = 'video/mp4' and lower(name) ~ '\.mp4$')
+        or (lower(metadata ->> 'mimetype') = 'video/webm' and lower(name) ~ '\.webm$')
+        or (lower(metadata ->> 'mimetype') = 'application/pdf' and lower(name) ~ '\.pdf$')
       )
     )
   )
@@ -202,21 +202,21 @@ with check (
       and jsonb_typeof(coalesce(e.portfolio, '[]'::jsonb)) = 'array'
       and jsonb_array_length(coalesce(e.portfolio, '[]'::jsonb)) >= 6
   )
-  and split_part(name, '/', 3) ~* '^[0-9a-f-]{36}-.+\\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|m4v|pdf)$'
+  and split_part(name, '/', 3) ~* '^[0-9a-f-]{36}-.+\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|m4v|pdf)$'
   and case
     when coalesce(metadata ->> 'size', '') ~ '^[0-9]+$'
       then (metadata ->> 'size')::bigint between 1 and 20 * 1024 * 1024
     else false
   end
   and (
-    (lower(metadata ->> 'mimetype') = 'image/jpeg' and lower(name) ~ '\\.(jpg|jpeg)$')
-    or (lower(metadata ->> 'mimetype') = 'image/png' and lower(name) ~ '\\.png$')
-    or (lower(metadata ->> 'mimetype') = 'image/webp' and lower(name) ~ '\\.webp$')
-    or (lower(metadata ->> 'mimetype') = 'image/gif' and lower(name) ~ '\\.gif$')
-    or (lower(metadata ->> 'mimetype') = 'video/mp4' and lower(name) ~ '\\.mp4$')
-    or (lower(metadata ->> 'mimetype') = 'video/webm' and lower(name) ~ '\\.webm$')
-    or (lower(metadata ->> 'mimetype') = 'video/quicktime' and lower(name) ~ '\\.(mov|m4v)$')
-    or (lower(metadata ->> 'mimetype') = 'application/pdf' and lower(name) ~ '\\.pdf$')
+    (lower(metadata ->> 'mimetype') = 'image/jpeg' and lower(name) ~ '\.(jpg|jpeg)$')
+    or (lower(metadata ->> 'mimetype') = 'image/png' and lower(name) ~ '\.png$')
+    or (lower(metadata ->> 'mimetype') = 'image/webp' and lower(name) ~ '\.webp$')
+    or (lower(metadata ->> 'mimetype') = 'image/gif' and lower(name) ~ '\.gif$')
+    or (lower(metadata ->> 'mimetype') = 'video/mp4' and lower(name) ~ '\.mp4$')
+    or (lower(metadata ->> 'mimetype') = 'video/webm' and lower(name) ~ '\.webm$')
+    or (lower(metadata ->> 'mimetype') = 'video/quicktime' and lower(name) ~ '\.(mov|m4v)$')
+    or (lower(metadata ->> 'mimetype') = 'application/pdf' and lower(name) ~ '\.pdf$')
   )
 );
 
