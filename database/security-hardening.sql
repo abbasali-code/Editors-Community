@@ -32,13 +32,13 @@ grant select on table public.editors to authenticated;
 
 -- Editors may update profile fields, but not membership_level.
 -- is_verified stays behind the database trigger below.
-revoke update on table public.editors from authenticated;
+revoke update on table public.editors from public, anon, authenticated;
 revoke update (
   id, name, role, bio, city, instagram, created_at, short, exp, projects,
   email, availability, testimonial, color, skills, insta, portfolio, phone,
   rubika, is_verified, avatar_url, username, gender, avatar_emoji,
   membership_level, professions
-) on table public.editors from authenticated;
+) on table public.editors from public, anon, authenticated;
 grant update (
   name, role, bio, city, short, exp, projects, email, availability,
   testimonial, color, skills, insta, portfolio, phone, rubika, is_verified,
@@ -266,8 +266,10 @@ begin
     raise exception 'Required public employer directory fields are not readable';
   end if;
 
-  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
-    raise exception 'Authenticated users can still update membership_level';
+  if has_column_privilege('public', 'public.editors', 'membership_level', 'UPDATE')
+     or has_column_privilege('anon', 'public.editors', 'membership_level', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'An untrusted role can still update membership_level';
   end if;
 
   if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
