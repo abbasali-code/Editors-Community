@@ -226,13 +226,24 @@ function dbEditor(row){
 async function api(method, url, body){
   body = body || {};
   if (method === "GET" && url === "/api/state") {
+    const editorQuery = ROLE === "admin"
+      ? sb.from("editors").select("*").order("created_at", {ascending:true})
+      : sb.from("public_editors").select("*").order("created_at", {ascending:true});
     const [cfgRes, edRes] = await Promise.all([
       sb.from("site_config").select("data").eq("id", true).maybeSingle(),
-      sb.from("editors").select("*").order("created_at", {ascending:true})
+      editorQuery
     ]);
     if (cfgRes.error) dbError(cfgRes.error);
     if (edRes.error) dbError(edRes.error);
-    return {config:cfgRes.data?.data || clone(FALLBACK_CFG), editors:(edRes.data || []).map(dbEditor)};
+    const editors = (edRes.data || []).map(dbEditor);
+    if (ROLE === "editor" && MY_ID) {
+      const {data:privateFields,error:privateError} = await sb.from("editors")
+        .select("email,phone,gender").eq("id",MY_ID).maybeSingle();
+      if (privateError) dbError(privateError);
+      const ownEditor = editors.find(editor => editor.id === MY_ID);
+      if (ownEditor && privateFields) Object.assign(ownEditor,privateFields);
+    }
+    return {config:cfgRes.data?.data || clone(FALLBACK_CFG), editors};
   }
   if (method === "POST" && (url === "/api/login" || url === "/api/editor-login" || url === "/api/employer-login")) {
     const expectedRole = url === "/api/login" ? "admin" : url === "/api/editor-login" ? "editor" : "employer";
@@ -454,7 +465,7 @@ function renderNav(){
    ================================================== */
 function edRow(e){
   return `<article class="erow" style="--c:${esc(e.color)}" data-go="#/editor/${esc(e.id)}" tabindex="0" role="link" aria-label="${esc(e.name)}">
-    <span class="av">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":"👨"))}</span>
+    <span class="av">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":e.gender==="male"?"👨":"👤"))}</span>
     <span class="nm"><b>${esc(e.name)} ${e.is_verified ? '<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأیید شده" title="هویت تأیید شده"></i>' : ''}</b><i>${esc(e.role)}</i><small>${esc(e.short)}</small></span>
     <span class="tg">${professionLabels(e.professions).slice(0, 3).map(label => `<em>${esc(label)}</em>`).join("")}</span>
     ${ROLE === "admin" ? `<button class="btn sm g" data-admin-edit="${esc(e.id)}">${esc(T("cardAdminBtn"))}</button>` : `<span></span>`}
@@ -729,12 +740,19 @@ async function openEmployerRequestOffers(requestId){
       .select("id,title,description,price_amount,deadline,deadline_days,profession_id,created_at,status")
       .eq("id",requestId).eq("employer_id",MY_ID).single(),
     sb.from("employer_order_offers")
-      .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,editor:editors(id,name,avatar_url,avatar_emoji,city)")
+      .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at")
       .eq("request_id",requestId).eq("employer_id",MY_ID).order("created_at",{ascending:true})
   ]);
   if(requestError)throw requestError;
   if(offersError)throw offersError;
-  const list=(offers||[]).map(offer=>({...offer,editor:Array.isArray(offer.editor)?offer.editor[0]:offer.editor}));
+  const offerRows=offers||[];
+  const editorIds=[...new Set(offerRows.map(offer=>offer.editor_id).filter(Boolean))];
+  const {data:publicEditors,error:publicEditorsError}=editorIds.length
+    ?await sb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").in("id",editorIds)
+    :{data:[],error:null};
+  if(publicEditorsError)throw publicEditorsError;
+  const editorMap=new Map((publicEditors||[]).map(editor=>[editor.id,editor]));
+  const list=offerRows.map(offer=>({...offer,editor:editorMap.get(offer.editor_id)||null}));
   const ranking=calculateOrderOfferRanking(list);
   const isOpen=request.status==="published";
   const accepted=list.find(offer=>offer.status==="accepted");
@@ -831,10 +849,17 @@ async function loadEmployerOrderNotifications(){
     let offers=[];
     if(offerIds.length){
       const {data:offersData,error:offerError}=await sb.from("employer_order_offers")
-        .select("id,status,proposed_price,proposed_days,editor:editors(name),request:employer_requests(title)")
+        .select("id,status,proposed_price,proposed_days,editor_id,request:employer_requests(title)")
         .in("id",offerIds);
       if(offerError)throw offerError;
-      offers=offersData||[];
+      const offerRows=offersData||[];
+      const editorIds=[...new Set(offerRows.map(offer=>offer.editor_id).filter(Boolean))];
+      const {data:publicEditors,error:publicEditorsError}=editorIds.length
+        ?await sb.from("public_editors").select("id,name").in("id",editorIds)
+        :{data:[],error:null};
+      if(publicEditorsError)throw publicEditorsError;
+      const editorMap=new Map((publicEditors||[]).map(editor=>[editor.id,editor]));
+      offers=offerRows.map(offer=>({...offer,editor:editorMap.get(offer.editor_id)||null}));
     }
     const offerMap=new Map(offers.map(offer=>[offer.id,offer]));
     host.innerHTML='<div class="editor-notifications-head"><h3>اعلان‌ها</h3><span class="community-note">'+(unread?fa(unread)+" اعلان خوانده‌نشده":"همه اعلان‌ها خوانده شده‌اند")+'</span></div>'+
@@ -858,11 +883,19 @@ function startEmployerOrderRealtime(){
 async function openEmployerOrderOffer(offerId){
   if(ROLE!=="employer"||!MY_ID)throw new Error("فقط کارفرما می‌تواند پیشنهادها را مشاهده کند.");
   const {data:offer,error}=await sb.from("employer_order_offers")
-    .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,editor:editors(name,avatar_url,avatar_emoji,city),request:employer_requests(title,description,price_amount,deadline,deadline_days)")
+    .select("id,request_id,editor_id,employer_id,proposed_price,proposed_days,status,created_at,responded_at,request:employer_requests(title,description,price_amount,deadline,deadline_days)")
     .eq("id",offerId).eq("employer_id",MY_ID).single();
   if(error)throw error;
-  const editor=Array.isArray(offer.editor)?offer.editor[0]:offer.editor;
-  const request=Array.isArray(offer.request)?offer.request[0]:offer.request;
+  const [{data:publicEditor,error:publicEditorError},{data:requestData,error:requestError}]=await Promise.all([
+    offer.editor_id
+      ?sb.from("public_editors").select("id,name,avatar_url,avatar_emoji,city").eq("id",offer.editor_id).maybeSingle()
+      :Promise.resolve({data:null,error:null}),
+    Promise.resolve({data:Array.isArray(offer.request)?offer.request[0]:offer.request,error:null})
+  ]);
+  if(publicEditorError)throw publicEditorError;
+  if(requestError)throw requestError;
+  const editor=publicEditor||null;
+  const request=requestData||null;
   const status=offer.status==="accepted"?"پذیرفته شده":offer.status==="rejected"?"رد شده":"در انتظار بررسی";
   const responseTime=offer.responded_at
     ?'<div><small>زمان پاسخ</small><b>'+esc(formatIranDateTime(offer.responded_at,{dateStyle:"medium",timeStyle:"short"}))+'</b></div>'
@@ -1251,7 +1284,7 @@ function renderEditor(id){
   <div class="wrap">
     <a class="back" href="#/#editors">${esc(T("backToEditors"))}</a>
     <div class="ph" style="--c:${esc(e.color)}">
-      <div class="big">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="تصویر پروفایل ${esc(e.name)}" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":"👨"))}</div>
+      <div class="big">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="تصویر پروفایل ${esc(e.name)}" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":e.gender==="male"?"👨":"👤"))}</div>
       <div class="inf">
         <span class="eyebrow" style="font-size:13px">${esc(T("editorWord"))} ${fa(String(i + 1).padStart(2, "0"))} ${esc(T("ofWord"))} ${fa(EDS.length)}</span>
         <h1>${esc(e.name)} ${e.is_verified ? '<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأیید شده" title="هویت تأیید شده"></i>' : ''}</h1>
@@ -1271,12 +1304,12 @@ function renderEditor(id){
         <div><span>${esc(T("projectsLabel"))}</span><span>${fa(e.projects)}+</span></div>
         <div><span>${esc(T("cityLabel"))}</span><span>${esc(e.city || "—")}</span></div>
         <div><span>${esc(T("availLabel"))}</span><span>${esc(e.availability || "—")}</span></div>
-        <div><span>${esc(T("emailLabel"))}</span><span>${esc(e.email)}</span></div>
+        ${e.email ? `<div><span>${esc(T("emailLabel"))}</span><span>${esc(e.email)}</span></div>` : ""}
         ${e.phone ? `<div><span>شماره تماس</span><span><a href="tel:${esc(e.phone.replace(/[^\d+]/g, ""))}">${esc(e.phone)}</a></span></div>` : ""}
         ${e.rubika ? `<div><span>روبیکا</span><span><a href="https://rubika.ir/${esc(e.rubika.replace(/^@/, ""))}" target="_blank" rel="noopener">${esc(e.rubika)}</a></span></div>` : ""}
         <div><span>${esc(T("instaLabel"))}</span><span>${esc(e.insta)}</span></div>
       </div>
-      <a class="btn full" style="margin-top:18px" href="mailto:${esc(e.email)}">${esc(T("sendBtn"))}</a>
+      ${e.email ? `<a class="btn full" style="margin-top:18px" href="mailto:${esc(e.email)}">${esc(T("sendBtn"))}</a>` : e.rubika ? `<a class="btn full" style="margin-top:18px" href="https://rubika.ir/${esc(e.rubika.replace(/^@/, ""))}" target="_blank" rel="noopener">ارتباط با ادیتور در روبیکا</a>` : ""}
     </div>
     <div class="blk"><h3>${esc(T("portfolioTitle"))}</h3><div class="pf">${pf}</div></div>
     <div class="blk"><div data-comments data-editor-id="${esc(e.id)}" data-portfolio-link=""></div></div>
@@ -1700,10 +1733,12 @@ async function uploadEditorPortfolio(input){
     const newLines = [];
     for (const file of files) {
       const ext = file.name.split(".").pop().toLowerCase();
-      const isVideo = file.type.startsWith("video/") || Object.prototype.hasOwnProperty.call(videoTypes,ext);
-      const isImage = file.type.startsWith("image/") || Object.prototype.hasOwnProperty.call(imageTypes,ext);
+      const mappedImageType = imageTypes[ext] || "";
+      const mappedVideoType = videoTypes[ext] || "";
+      const isImage = Boolean(mappedImageType) && (!file.type || file.type === mappedImageType);
+      const isVideo = Boolean(mappedVideoType) && (!file.type || file.type === mappedVideoType || (ext === "m4v" && file.type === "video/x-m4v"));
       const isCode = CODE_EXTENSIONS.includes(ext);
-      if (!isVideo && !isImage && !isCode) throw new Error("این فرمت پشتیبانی نمی‌شود. تصویر، ویدیو یا فایل کدنویسی مجاز است.");
+      if (!isVideo && !isImage && !isCode) throw new Error("این فرمت پشتیبانی نمی‌شود. تصویر JPG/PNG/WEBP/GIF، ویدیو MP4/WebM/MOV/M4V یا فایل کدنویسی مجاز است.");
       if (usage.bytes + file.size > PORTFOLIO_LIMITS.total) throw new Error("سهمیه کل نمونه‌کار شما ۲۰۰ مگابایت است؛ ابتدا بعضی فایل‌ها را حذف کنید.");
       const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-").slice(-90) || "portfolio";
       const storageName = file.name.includes(".") ? safeName : safeName + "." + ext;
@@ -1914,28 +1949,63 @@ function renderMembershipForm(initialType = "editor"){
     for(const item of portfolioEntries){
       if(Boolean(item.url)===Boolean(item.file)){err.textContent="برای نمونه‌کار "+fa(item.index+1)+" دقیقاً یکی از لینک یا فایل را وارد کن.";return;}
       if(item.url){try{const parsed=new URL(item.url);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch{err.textContent="لینک نمونه‌کار "+fa(item.index+1)+" معتبر نیست.";return;}}
-      if(item.file&&(!(item.file.type.startsWith("image/")||["video/mp4","video/webm","application/pdf"].includes(item.file.type))||item.file.size>20*1024*1024)){err.textContent="فایل نمونه‌کار "+fa(item.index+1)+" باید تصویر، MP4، WebM یا PDF و حداکثر ۲۰ مگابایت باشد.";return;}
+      if(item.file&&(!["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","application/pdf"].includes(item.file.type)||item.file.size>20*1024*1024)){err.textContent="فایل نمونه‌کار "+fa(item.index+1)+" باید JPG، PNG، WEBP، GIF، MP4، WebM یا PDF و حداکثر ۲۰ مگابایت باشد.";return;}
     }
     if(avatarFile&&(!["image/jpeg","image/png","image/webp"].includes(avatarFile.type)||avatarFile.size>5*1024*1024)){err.textContent="عکس پروفایل باید JPG، PNG یا WEBP و حداکثر ۵ مگابایت باشد.";return;}
     btn.disabled=true;btn.textContent="در حال ثبت درخواست...";
     let createdUserId=null;
+    const uploadedPaths=[];
+    const signupClient=authClients.editor;
     try{
       const username=$("#m_username").value.trim();
       if(!/^[A-Za-z0-9_\u0600-\u06FF]{3,32}$/.test(username))throw new Error("نام کاربری باید ۳ تا ۳۲ کاراکتر و فقط شامل حروف، عدد یا زیرخط باشد.");
-      const signupClient=authClients.editor;const {data:{session:existingSession}}=await signupClient.auth.getSession();if(existingSession)throw new Error("روی این دستگاه از قبل یک حساب ادیتور وارد شده است؛ برای ثبت درخواست جدید ابتدا از همان حساب خارج شو.");const {data:authData,error:authError}=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,username}}});
-      if(authError)throw authError;
-      if(!authData.user?.id)throw new Error("ساخت حساب ورود انجام نشد؛ دوباره تلاش کن.");
-      if(authData.user.identities?.length===0)throw new Error("این ایمیل قبلاً ثبت شده است.");
-      createdUserId=authData.user.id;
-      if(authData.session)await signupClient.auth.signOut({scope:"local"});
+
+      const {data:{session:existingSession}}=await signupClient.auth.getSession();
+      let authUser=existingSession?.user||null;
+      if(authUser){
+        if(authUser.user_metadata?.membership_pending!==true)throw new Error("روی این دستگاه حساب دیگری وارد شده است؛ ابتدا از آن خارج شو.");
+        createdUserId=authUser.id;
+      }else{
+        const signupResult=await signupClient.auth.signUp({email,password,options:{data:{membership_pending:true,username}}});
+        authUser=signupResult.data?.user||null;
+        if(signupResult.error||authUser?.identities?.length===0){
+          const message=String(signupResult.error?.message||"").toLowerCase();
+          const duplicate=authUser?.identities?.length===0||/already registered|already exists|user exists/.test(message);
+          if(!duplicate)throw signupResult.error||new Error("ساخت حساب ورود ناموفق بود.");
+          const loginResult=await signupClient.auth.signInWithPassword({email,password});
+          if(loginResult.error){
+            if(/email not confirmed|email_not_confirmed/.test(String(loginResult.error.message||"").toLowerCase())){
+              result.innerHTML='<div class="verification-result"><b>حساب ساخته شده؛ فقط تأیید ایمیل مانده است.</b><p class="muted">لینک تأیید را از ایمیلت باز کن، سپس همین فرم را با همان ایمیل و رمز دوباره ثبت کن. فایل‌ها هنوز آپلود نشده‌اند.</p></div>';
+              return;
+            }
+            throw loginResult.error;
+          }
+          authUser=loginResult.data.user;
+        }
+        if(!authUser?.id)throw new Error("ساخت حساب ورود انجام نشد؛ دوباره تلاش کن.");
+        createdUserId=authUser.id;
+      }
+
+      if(authUser.user_metadata?.membership_pending!==true)throw new Error("این ایمیل از قبل به حساب دیگری تعلق دارد؛ از ایمیل مخصوص درخواست عضویت استفاده کن.");
+      const {data:{session}}=await signupClient.auth.getSession();
+      if(!session || session.user.id!==createdUserId){
+        result.innerHTML='<div class="verification-result"><b>حساب ورود ساخته شد؛ تأیید ایمیل لازم است.</b><p class="muted">لینک تأیید را از ایمیلت باز کن، سپس همین فرم را با همان ایمیل و رمز دوباره ثبت کن. فایل‌ها هنوز آپلود نشده‌اند.</p></div>';
+        return;
+      }
+
+      const {data:existingEditor,error:editorLookupError}=await signupClient.from("editors").select("id").eq("id",createdUserId).maybeSingle();
+      if(editorLookupError)throw editorLookupError;
+      if(existingEditor)throw new Error("برای این حساب از قبل پروفایل ادیتور فعال وجود دارد.");
+
       const uploadPublic=async(file,kind)=>{
         if(!file)return "";
         const uploadFile=kind==="avatar"?await convertProfileImageToWebP(file,512,0.82):file;
-        const safeName=kind==="avatar"?"avatar.webp":file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+        const safeName=kind==="avatar"?"avatar.webp":(file.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-90)||"portfolio.pdf");
         const path="applications/"+createdUserId+"/"+kind+"/"+crypto.randomUUID()+"-"+safeName;
-        const contentType=kind==="avatar"?"image/webp":(uploadFile.type||"application/octet-stream");
-        const {error}=await sb.storage.from("portfolio-files").upload(path,uploadFile,{contentType,cacheControl:kind==="avatar"?"31536000":"3600",upsert:false});
+        const contentType=kind==="avatar"?"image/webp":uploadFile.type;
+        const {error}=await signupClient.storage.from("portfolio-files").upload(path,uploadFile,{contentType,cacheControl:kind==="avatar"?"31536000":"3600",upsert:false});
         if(error)throw error;
+        uploadedPaths.push(path);
         return signupClient.storage.from("portfolio-files").getPublicUrl(path).data.publicUrl;
       };
       const avatarUrl=await uploadPublic(avatarFile,"avatar");
@@ -1948,14 +2018,19 @@ function renderMembershipForm(initialType = "editor"){
       const firstPortfolioFile=portfolioItems.find(item=>item.kind==="file")?.url||"";
       const firstPortfolioLink=portfolioItems.find(item=>item.kind==="link")?.url||"";
       const gender=$("#m_gender").value;
-      const payload={full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:professionLabels(selectedProfessions).join("، "),professions:selectedProfessions,portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
+      const payload={member_type:"editor",full_name:$("#m_fullname").value.trim(),username,gender,email,auth_user_id:createdUserId,avatar_url:avatarUrl,avatar_emoji:selectedEmoji,portfolio_file_url:firstPortfolioFile,portfolio_items:portfolioItems,phone:$("#m_phone").value.trim(),rubika:$("#m_rubika").value.trim().replace(/^@/,""),city:$("#m_city").value.trim(),activity:professionLabels(selectedProfessions).join("، "),professions:selectedProfessions,portfolio_url:firstPortfolioLink,details:$("#m_bio").value.trim(),status:"pending",admin_note:""};
       const {error}=await signupClient.from("membership_applications").insert(payload);
       if(error)throw error;
+      await signupClient.auth.signOut({scope:"local"}).catch(()=>{});
       $("#membershipForm").reset();selectedEmoji="";$("#m_avatar_name").textContent="بدون عکس؛ آواتار پیش‌فرض جنسیت انتخاب می‌شود.";
-      result.innerHTML='<div class="verification-result"><b>درخواستت با موفقیت ثبت شد.</b><p class="muted">هنوز ادیتور یا پروفایل عمومی ساخته نشده است. پس از تأیید مدیر، حساب فعال می‌شود. اگر تأیید ایمیل فعال باشد، ایمیل تأیید را هم بررسی کن.</p></div>';
+      result.innerHTML='<div class="verification-result"><b>درخواستت با موفقیت ثبت شد.</b><p class="muted">هنوز ادیتور یا پروفایل عمومی ساخته نشده است. پس از تأیید مدیر، حساب فعال می‌شود.</p></div>';
     }catch(error){
-      if(createdUserId){await authClients.editor.auth.signOut({scope:"local"}).catch(()=>{});}
-      err.textContent=error.message||"ثبت درخواست ناموفق بود.";
+      if(uploadedPaths.length)await signupClient.storage.from("portfolio-files").remove(uploadedPaths).catch(()=>{});
+      if(createdUserId)await signupClient.auth.signOut({scope:"local"}).catch(()=>{});
+      const errorText=String(error?.message||"");
+      err.textContent=error?.code==="23505"&&errorText.includes("membership_applications_one_pending_editor_per_user_idx")
+        ?"برای این حساب از قبل یک درخواست عضویت در انتظار بررسی وجود دارد."
+        :(errorText||"ثبت درخواست ناموفق بود.");
     }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
   });
 }
@@ -2054,6 +2129,10 @@ async function loadMembershipApplications(){
 
 function renderVerificationForm(){
   VIEW="verification";
+  if(ROLE!=="editor"||!MY_ID){
+    app().innerHTML='<div class="verification-wrap"><div class="card"><h1>درخواست تیک آبی</h1><p class="muted">برای ثبت درخواست، ابتدا از پروفایل خودت با حساب ادیتور وارد شو.</p><a class="btn" href="#/">بازگشت به فهرست ادیتورها</a></div></div>';
+    return;
+  }
   app().innerHTML=`<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card">
   <span class="eyebrow">درخواست بررسی هویت</span><h1>دریافت تیک آبی <i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="تیک آبی"></i></h1>
   <p class="muted">اطلاعاتت رو ثبت کن. بعد از ثبت، کد پیگیری و پیام آماده برای ادمین ایتا نمایش داده می‌شه. تیک فقط پس از بررسی دستی ادمین فعال می‌شه.</p>
@@ -2062,7 +2141,7 @@ function renderVerificationForm(){
   <div class="field"><label for="v_username">نام کاربری در انجمن</label><select id="v_username" required><option value="">انتخاب نام ادیتور از فهرست انجمن</option>${EDS.map(e=>`<option value="${esc(e.name)}">${esc(e.name)}</option>`).join("")}</select></div>
   <div class="field"><label for="v_eitaa">آیدی ایتای شما</label><input id="v_eitaa" maxlength="60" placeholder="@username" required></div>
   <div class="field"><label for="v_activity">زمینه فعالیت</label><input id="v_activity" maxlength="80" required></div>
-  <div class="field full"><label for="v_portfolio">لینک نمونه‌کار یا صفحه حرفه‌ای (اختیاری در صورت آپلود فایل)</label><input id="v_portfolio" type="url" maxlength="500" placeholder="https://..."><div class="verification-upload-box"><label class="verification-upload-btn" for="v_portfolio_file">⇧ آپلود فایل نمونه‌کار</label><input id="v_portfolio_file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf" hidden><span id="v_portfolio_file_name" class="muted">تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت</span></div><small class="muted">برای ثبت درخواست تیک آبی، حساب انجمن باید حداقل ۶ نمونه‌کار ثبت‌شده داشته باشد. لینک یا فایل نمونه‌کار را وارد کن.</small></div>
+  <div class="field full"><label for="v_portfolio">لینک نمونه‌کار یا صفحه حرفه‌ای (اختیاری در صورت آپلود فایل)</label><input id="v_portfolio" type="url" maxlength="500" placeholder="https://..."><div class="verification-upload-box"><label class="verification-upload-btn" for="v_portfolio_file">⇧ آپلود فایل نمونه‌کار</label><input id="v_portfolio_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf" hidden><span id="v_portfolio_file_name" class="muted">تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت</span></div><small class="muted">برای ثبت درخواست تیک آبی، حساب انجمن باید حداقل ۶ نمونه‌کار ثبت‌شده داشته باشد. لینک یا فایل نمونه‌کار را وارد کن.</small></div>
   <div class="field full"><label for="v_details">توضیحات تکمیلی (اختیاری)</label><textarea id="v_details" rows="4" maxlength="1000"></textarea></div>
   <div class="field full"><button class="btn full" id="v_submit" type="submit">ثبت درخواست و دریافت کد پیگیری</button><div class="err" id="v_error"></div></div></form>
   <div id="verificationResult"></div>
@@ -2072,18 +2151,22 @@ function renderVerificationForm(){
   $("#v_portfolio_file").addEventListener("change",()=>{const file=$("#v_portfolio_file").files?.[0];$("#v_portfolio_file_name").textContent=file?file.name+" · "+(file.size/1048576).toLocaleString("fa-IR",{maximumFractionDigits:1})+" مگابایت":"تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت";});
   $("#verificationForm").addEventListener("submit",async ev=>{
     ev.preventDefault();const btn=$("#v_submit"),err=$("#v_error"),result=$("#verificationResult");err.textContent="";result.innerHTML="";btn.disabled=true;btn.textContent="در حال ثبت...";
+    let uploadedVerificationPath=null;
     try{
       const full_name=$("#v_fullname").value.trim(),username=$("#v_username").value.trim().replace(/^@/,""),eitaa=$("#v_eitaa").value.trim().replace(/^@/,""),activity=$("#v_activity").value.trim(),portfolioInput=$("#v_portfolio").value.trim(),portfolioFile=$("#v_portfolio_file").files?.[0],details=$("#v_details").value.trim();
       let portfolio_url=portfolioInput;
       if(!portfolioInput&&!portfolioFile)throw new Error("لطفاً لینک نمونه‌کار وارد کن یا یک فایل آپلود کن.");
       const applicant=EDS.find(x=>String(x.name||"").trim().toLowerCase()===username.toLowerCase());
       if(!applicant)throw new Error("حساب ادیتور این نام کاربری پیدا نشد.");
+      if(applicant.id!==MY_ID)throw new Error("درخواست تیک آبی فقط از حساب همان ادیتور قابل ثبت است.");
       if(applicant.is_verified===true)throw new Error("این حساب در حال حاضر تیک آبی فعال دارد و نیازی به ثبت درخواست جدید نیست.");
       if(portfolioInput&&!/^https?:\/\//i.test(portfolioInput))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
       if(portfolioFile){
+        if(!["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"].includes(portfolioFile.type))throw new Error("فرمت فایل باید JPG، PNG، WEBP، GIF، MP4، WebM، MOV یا PDF باشد.");
         if(portfolioFile.size>20*1024*1024)throw new Error("حجم فایل نمونه‌کار نباید بیشتر از ۲۰ مگابایت باشد.");
         const safeName=portfolioFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-100);
-        const storagePath="verification-requests/"+crypto.randomUUID()+"-"+(safeName||"portfolio-file");
+        const storagePath="verification-requests/"+MY_ID+"/"+crypto.randomUUID()+"-"+(safeName||"portfolio-file");
+        uploadedVerificationPath=storagePath;
         const {error:uploadError}=await sb.storage.from("portfolio-files").upload(storagePath,portfolioFile,{contentType:portfolioFile.type||"application/octet-stream",upsert:false});
         if(uploadError)throw new Error("آپلود فایل انجام نشد: "+uploadError.message);
         portfolio_url=sb.storage.from("portfolio-files").getPublicUrl(storagePath).data.publicUrl;
@@ -2100,10 +2183,11 @@ function renderVerificationForm(){
         "توضیحات: "+(details||"ندارد")
       ].join("\n")
       const {error}=await sb.from("verification_requests").insert({request_code,full_name,username,eitaa,activity,portfolio_url,details,status:"pending",admin_note:""});if(error)throw error;
+      uploadedVerificationPath=null;
       result.innerHTML=`<div class="verification-result"><b>درخواستت ثبت شد!</b><p class="muted">کد پیگیری:</p><div class="verification-code">${esc(request_code)}</div><div class="acts" style="margin-top:14px"><button class="btn" type="button" id="copyVerificationMessage">کپی پیام آماده</button><a class="btn g" href="https://eitaa.com/sobhn1890" target="_blank" rel="noopener">رفتن به ایتای ادمین @sobhn1890</a></div><p class="muted">پیام کپی‌شده رو در ایتا ارسال کن. ثبت درخواست به معنی تأیید تیک نیست.</p></div>`;
       $("#copyVerificationMessage").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(message);}catch(e){const ta=document.createElement("textarea");ta.value=message;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}toast("پیام کپی شد.");});
       ev.target.reset();
-    }catch(error){err.textContent=error.code==="23505"||/verification_requests_one_per_username_idx|verification_requests_one_pending_per_username_idx|duplicate key/i.test(error.message||"")?"برای این حساب یک درخواست در انتظار بررسی وجود دارد؛ تا مشخص شدن نتیجه، درخواست دیگری ثبت نمی‌شود.":(error.message||"ثبت درخواست ناموفق بود.");}finally{btn.disabled=false;btn.textContent="ثبت درخواست و دریافت کد پیگیری";}
+    }catch(error){if(uploadedVerificationPath)await sb.storage.from("portfolio-files").remove([uploadedVerificationPath]).catch(()=>{});err.textContent=error.code==="23505"||/verification_requests_one_per_username_idx|verification_requests_one_pending_per_username_idx|duplicate key/i.test(error.message||"")?"برای این حساب یک درخواست در انتظار بررسی وجود دارد؛ تا مشخص شدن نتیجه، درخواست دیگری ثبت نمی‌شود.":(error.message||"ثبت درخواست ناموفق بود.");}finally{btn.disabled=false;btn.textContent="ثبت درخواست و دریافت کد پیگیری";}
   });
 }
 function notificationMuted(){try{return localStorage.getItem("ec_notifications_muted_"+MY_ID)==="1";}catch{return false;}}
@@ -2678,12 +2762,16 @@ addEventListener("scroll", () => {
   if (!location.hash || location.hash === "#/") renderHome();
 
   await initializeAuthSlots();
-  const stateTask = load().catch(() => {
+  await checkSession();
+  await load().catch(() => {
     OFFLINE = true;
     CFG = clone(FALLBACK_CFG); EDS = [];
     CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   });
-  await Promise.all([stateTask, checkSession()]);
+  if(ROLE==="editor"&&MY_ID){
+    const ownEditor=EDS.find(editor=>editor.id===MY_ID);
+    if(ownEditor)MY_NAV_PROFILE={...(MY_NAV_PROFILE||{}),name:ownEditor.name||MY_NAV_PROFILE?.name||"ادیتور",avatar_url:ownEditor.avatar_url||"",avatar_emoji:ownEditor.avatar_emoji||"",gender:ownEditor.gender||""};
+  }
   applyTheme();
   // صفحه‌ی خانگی را با داده‌ی واقعی تازه‌سازی می‌کنیم.
   VIEW = "";
