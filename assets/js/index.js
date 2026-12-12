@@ -1,7 +1,7 @@
 
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
   const app = document.getElementById("app");
-  if (app) app.innerHTML = '<section style="max-width:680px;margin:12vh auto;padding:28px;text-align:center;background:#1c130d;border:1px solid #7c2d12;border-radius:16px;color:#fff7ed"><h2>اتصال به کتابخانه سرویس ناموفق بود</h2><p>فایل موردنیاز سایت از سرورهای توزیع بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.</p><button onclick="location.reload()" style="padding:10px 20px;border:0;border-radius:10px;background:#f97316;color:white;cursor:pointer">تلاش دوباره</button></section>';
+  if (app) app.innerHTML = '<section style="max-width:680px;margin:12vh auto;padding:28px;text-align:center;background:#FFFFFF;border:1px solid #FACC15;border-radius:16px;color:#1E293B"><h2>اتصال به کتابخانه سرویس ناموفق بود</h2><p>فایل موردنیاز سایت از سرورهای توزیع بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.</p><button onclick="location.reload()" style="padding:10px 20px;border:0;border-radius:10px;background:#FACC15;color:#1E293B;cursor:pointer">تلاش دوباره</button></section>';
   throw new Error("Supabase SDK failed to load from available CDNs.");
 }
 
@@ -72,12 +72,12 @@ const UI_LBL = {
 /* ==================================================
    داده‌ی پشتیبان (فقط وقتی سرور در دسترس نباشد)
    ================================================== */
-const ORANGE_THEME = {bg:"#100b07",surface:"#1c130d",surface2:"#2a1a10",primary:"#f97316",primary2:"#fb923c",accent:"#fdba74",text:"#fff7ed",muted:"#c4a995"};
+const YELLOW_THEME = {bg:"#F8FAFC",surface:"#FFFFFF",surface2:"#F8FAFC",primary:"#FACC15",primary2:"#FACC15",accent:"#FACC15",text:"#1E293B",muted:"#64748B"};
 const FALLBACK_CFG = {
   brand:"انجمن ادیتوران طراحی", brandSub:"جامعه‌ی ادیتورهای حرفه‌ای ایران",
   fonts:{display:"Jomhuria",body:"Vazirmatn"},
   customFonts:[],
-  colors:{...ORANGE_THEME},
+  colors:{...YELLOW_THEME},
   effects:{grain:false,aurora:false,reveal:true},
   nav:{about:"درباره",editors:"ادیتورها",services:"خدمات",process:"روند کار",testimonials:"نظرات",faq:"سوالات",contact:"تماس"},
   hero:{show:true,eyebrow:"عضویت در جامعه‌ی ادیتورهای حرفه‌ای",line1:"ادیتورهای",line2:"حرفه‌ای ایران",line3:"را بشناسید",sub:"ادیتورهای برتر را پیدا کنید و نمونه‌کارهایشان را ببینید.",btn1:"مشاهده ادیتورها",btn2:"همکاری با ما"},
@@ -100,7 +100,7 @@ const FALLBACK_ED = FALLBACK_NAMES.map((name,i)=>({
   id:"ed"+(i+1), name, role:FALLBACK_ROLES[i],
   short:"متخصص در پروژه‌های برند و تولید محتوای حرفه‌ای.", bio:"نام "+name+" از ادیتورهای فعال انجمن است.",
   exp:3+(i%9), projects:20+i*7, email:"editor"+(i+1)+"@example.ir", insta:"@editor_"+(i+1),
-  skills:["Premiere Pro","DaVinci Resolve","Color Grading"], color:["#f97316","#fb923c","#a855f7","#f59e0b","#6366f1","#ec4899","#8b5cf6","#f43f5e"][i%8],
+  skills:["Premiere Pro","DaVinci Resolve","Color Grading"], color:"#FACC15",
   city:"تهران", availability:"آماده‌ی همکاری", testimonial:"", portfolio:[]
 }));
 
@@ -110,7 +110,7 @@ const FALLBACK_ED = FALLBACK_NAMES.map((name,i)=>({
 let CFG = null, EDS = [], EMPLOYERS = [], ROLE = null, MY_ID = null, MY_EMPLOYER_NAME = "", MY_NAV_PROFILE = null, OFFLINE = false;
 let editorNotificationChannel = null;
 const seenEditorNotifications = new Set();
-let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#f97316";
+let DRAFT = null, DIRTY = false, VIEW = "", FILTER = {profession:"همه", q:""}, FCOLOR = "#FACC15";
 let DIRECTORY_SORT = "newest";
 const SECS = ["about","editors","services","process","contact"];
 const FONTS = ["Jomhuria","Vazirmatn","Lalezar","Rakkas","Mirza","Amiri","Reem Kufi"];
@@ -128,7 +128,7 @@ function professionPicker(selected=[]){
 }
 function readProfessionSelection(root){return [...(root||document).querySelectorAll("[data-profession-choice]:checked")].map(input=>input.value).slice(0,4);}
 function syncProfessionPicker(picker){if(!picker)return;const checks=[...picker.querySelectorAll("[data-profession-choice]")],count=checks.filter(x=>x.checked).length;const label=picker.querySelector("[data-profession-count]");if(label)label.textContent=fa(count)+" از ۴";checks.forEach(input=>{input.disabled=count>=4&&!input.checked;});}
-const COLORS = ["#f97316","#fb923c","#fdba74","#ea580c","#c2410c","#fed7aa","#ffedd5","#9a3412"];
+const COLORS = ["#FACC15","#EAB308","#FDE68A","#FFFFFF"];
 const LONG = ["text","sub","about","a","bio","short","copy","footer","line3","eyebrow","testimonial","about","sub","editorsHelp","saveHint","demoBanner"];
 const LABELS = {
   brand:"نام برند", brandSub:"زیرعنوان برند", fonts:"فونت‌ها", display:"فونت تیتر و عنوان‌ها", body:"فونت متن‌ها",
@@ -214,7 +214,7 @@ function dbEditor(row){
     city: row.city || "",
     availability: row.availability || "",
     testimonial: row.testimonial || "",
-    color: row.color || "#f97316",
+    color: COLORS.includes(row.color) ? row.color : YELLOW_THEME.primary,
     exp: Number(row.exp) || 0,
     projects: Number(row.projects) || 0,
     skills: Array.isArray(row.skills) ? row.skills : [],
@@ -392,13 +392,13 @@ async function checkSession(){
    اعمال تنظیمات روی صفحه
    ================================================== */
 function applyTheme(){
-  CFG.colors = {...ORANGE_THEME};
+  CFG.colors = {...YELLOW_THEME};
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
   const c = CFG.colors, s = document.documentElement.style;
   s.setProperty("--bg", c.bg); s.setProperty("--s1", c.surface); s.setProperty("--s2", c.surface2);
   s.setProperty("--pri", c.primary); s.setProperty("--pri2", c.primary2); s.setProperty("--acc", c.accent);
   s.setProperty("--tx", c.text); s.setProperty("--mu", c.muted);
-  document.querySelector('meta[name="theme-color"]').content = c.bg;
+  document.querySelector('meta[name="theme-color"]').content = c.primary;
   $("#brand").textContent = CFG.brand; $("#brandSub").textContent = CFG.brandSub;
   $("#fBrand").textContent = CFG.brand; $("#fAbout").textContent = CFG.footer.about;
   $("#fQuickT").textContent = T("footerQuick"); $("#fContactT").textContent = T("footerContact");
@@ -1002,7 +1002,7 @@ function openLeaderboard(category){
   const ids=Array.isArray(CFG.leaderboards?.[category])?CFG.leaderboards[category]:[];
   const ranked=ids.slice(0,10).map((id,index)=>({editor:EDS.find(editor=>editor.id===id),rank:index+1})).filter(item=>item.editor);
   $("#layer").innerHTML = '<div class="leaderboard-modal" id="mdl" data-lb-close><div class="leaderboard-dialog" role="dialog" aria-modal="true"><div class="leaderboard-head"><div><span class="eyebrow">TOP 10 · LEADERBOARD</span><h3>ادیتوران برتر ' + esc(meta.title) + '</h3><p>رتبه‌بندی رسمی انجمن ادیتوران</p></div><button class="leaderboard-close" type="button" data-lb-close>×</button></div>' +
-    (ranked.length ? '<div class="leaderboard-list">' + ranked.map(item=>{const editor=item.editor;return '<div class="leaderboard-item"><span class="leaderboard-rank">' + fa(item.rank) + '</span><span class="leaderboard-avatar" style="--c:' + esc(editor.color||"#f97316") + '">' + (editor.avatar_url ? '<img src="' + esc(editor.avatar_url) + '" alt="" loading="lazy" decoding="async">' : esc(editor.avatar_emoji||ini(editor.name))) + '</span><span><span class="leaderboard-name">' + esc(editor.name) + '</span><span class="leaderboard-role">' + esc(editor.role||"ادیتور انجمن") + '</span></span><a class="leaderboard-profile" href="#/editor/' + encodeURIComponent(editor.id) + '" data-lb-close>مشاهده پروفایل</a></div>';}).join("") + '</div>' : '<div class="leaderboard-empty">هنوز ادیتوری برای این حرفه رتبه‌بندی نشده است.</div>') + '</div></div>';
+    (ranked.length ? '<div class="leaderboard-list">' + ranked.map(item=>{const editor=item.editor;return '<div class="leaderboard-item"><span class="leaderboard-rank">' + fa(item.rank) + '</span><span class="leaderboard-avatar" style="--c:' + esc(editor.color||YELLOW_THEME.primary) + '">' + (editor.avatar_url ? '<img src="' + esc(editor.avatar_url) + '" alt="" loading="lazy" decoding="async">' : esc(editor.avatar_emoji||ini(editor.name))) + '</span><span><span class="leaderboard-name">' + esc(editor.name) + '</span><span class="leaderboard-role">' + esc(editor.role||"ادیتور انجمن") + '</span></span><a class="leaderboard-profile" href="#/editor/' + encodeURIComponent(editor.id) + '" data-lb-close>مشاهده پروفایل</a></div>';}).join("") + '</div>' : '<div class="leaderboard-empty">هنوز ادیتوری برای این حرفه رتبه‌بندی نشده است.</div>') + '</div></div>';
 }
 function renderHome(){
   VIEW = "home";
@@ -1605,7 +1605,7 @@ function build(obj, host, group, skip){
 function openEditor(id){
   const e = id ? EDS.find(x => x.id === id) : null;
   if (id && !e) { toast(T("notFoundTitle")); return; }
-  FCOLOR = e ? e.color : COLORS[EDS.length % COLORS.length];
+  FCOLOR = e && COLORS.includes(e.color) ? e.color : COLORS[EDS.length % COLORS.length];
   const v = x => esc(x ?? "");
   $("#layer").innerHTML = `<div class="modal" id="mdl"><div class="mbox">
     <h3>${esc(e ? T("modalEditTitle") : T("modalNewTitle"))}</h3>

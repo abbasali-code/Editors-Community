@@ -32,10 +32,10 @@
 .order-chat-summary-item small{display:block;color:var(--mu);font-size:11px}
 .order-chat-summary-item b{display:block;font-size:15px;overflow-wrap:anywhere}
 .order-chat-summary-description{padding:12px;border:1px solid var(--ln);border-radius:10px;color:var(--mu);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.order-chat-messages{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;background:radial-gradient(ellipse at top,rgba(249,115,22,.07),transparent 60%)}
+.order-chat-messages{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;background:radial-gradient(ellipse at top,rgba(250,204,21,.07),transparent 60%)}
 .order-chat-empty{margin:auto;text-align:center;color:var(--mu);font-size:14px}
 .order-chat-message{max-width:min(78%,620px);align-self:flex-start;padding:10px 13px;border:1px solid var(--ln);border-radius:14px 14px 14px 4px;background:var(--s1);overflow-wrap:anywhere}
-.order-chat-message.mine{align-self:flex-end;background:rgba(249,115,22,.14);border-color:rgba(249,115,22,.28);border-radius:14px 14px 4px 14px}
+.order-chat-message.mine{align-self:flex-end;background:rgba(250,204,21,.14);border-color:rgba(250,204,21,.28);border-radius:14px 14px 4px 14px}
 .order-chat-message-body{white-space:pre-wrap;line-height:1.85;font-size:14px}
 .order-chat-message-meta{display:flex;justify-content:flex-end;gap:8px;margin-top:3px;color:var(--mu);font-size:10px}
 .order-chat-file{display:flex;align-items:center;gap:9px;min-width:190px}
@@ -51,7 +51,7 @@
 .order-chat-send{min-width:78px;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-family:var(--fd);font-size:20px;cursor:pointer}
 .order-chat-send:disabled,.order-chat-icon-btn:disabled{opacity:.5;cursor:not-allowed}
 .order-chat-file-input{display:none}
-.order-chat-error{padding:5px 14px;color:#fca5a5;font-size:12px;background:var(--s1)}
+.order-chat-error{padding:5px 14px;color:#B91C1C;font-size:12px;background:var(--s1)}
 @media(max-width:600px){
   .order-chat-modal{padding:0}
   .order-chat-dialog{width:100%;height:100dvh;min-height:0;border-radius:0;border:0}
@@ -70,3 +70,8 @@
   .order-chat-composer textarea{font-size:13px}
   .order-chat-send{min-width:62px;padding:7px 10px}
 }
+
+
+/* Yellow / light order chat */
+.order-chat-avatar,.order-chat-send{color:#1E293B}
+.order-chat-error{color:#B91C1C}
