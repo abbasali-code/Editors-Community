@@ -404,7 +404,7 @@ async function checkSession(){
    اعمال تنظیمات روی صفحه
    ================================================== */
 function applyTheme(){
-  CFG.colors = {...YELLOW_THEME};
+  CFG.colors = {...YELLOW_THEME, ...(CFG.colors && typeof CFG.colors === "object" ? CFG.colors : {})};
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
   const c = CFG.colors, s = document.documentElement.style;
   s.setProperty("--bg", c.bg); s.setProperty("--s1", c.surface); s.setProperty("--s2", c.surface2);

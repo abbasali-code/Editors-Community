@@ -15,6 +15,21 @@ const CHAT_MIME_TYPES = ["application/octet-stream","application/pdf","applicati
 const CHAT_BUCKET = "order-chat-files";
 const CHAT_MAX_FILE_SIZE = 20 * 1024 * 1024;
 
+// Force a Storage-approved MIME for each allowed extension instead of trusting
+// browser-specific File.type values (which differ across operating systems).
+const CHAT_CONTENT_TYPE_BY_EXTENSION = {
+  jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",svg:"image/svg+xml",
+  pdf:"application/pdf",mp4:"video/mp4",m4v:"video/mp4",mov:"video/quicktime",webm:"video/webm",
+  mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",txt:"text/plain",md:"text/markdown",json:"application/json",
+  xml:"application/xml",sql:"application/sql",html:"text/html",htm:"text/html",css:"text/css",
+  js:"text/javascript",mjs:"text/javascript",cjs:"text/javascript",jsx:"text/javascript",ts:"text/javascript",tsx:"text/javascript",
+  py:"text/x-python",java:"text/x-java-source",c:"text/x-c",h:"text/x-c",cpp:"text/x-c++src",hpp:"text/x-c++src",
+  cc:"text/x-c++src",cs:"application/octet-stream",php:"application/x-httpd-php"
+};
+function orderChatContentType(extension){
+  return CHAT_CONTENT_TYPE_BY_EXTENSION[extension] || "application/octet-stream";
+}
+
 function orderChatAllowedExtensions(chat){
   return ["programmer","web-developer","game-developer"].includes(chat.profession_id) ? CHAT_CODE_EXTENSIONS : CHAT_DESIGN_EXTENSIONS;
 }
@@ -187,11 +202,12 @@ async function sendOrderChatFile(input){
   const id=crypto.randomUUID();
   const path=chatId+"/"+MY_ID+"/"+id+"."+ext;
   try{
-    const {error:uploadError}=await sb.storage.from(CHAT_BUCKET).upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+    const contentType=orderChatContentType(ext);
+    const {error:uploadError}=await sb.storage.from(CHAT_BUCKET).upload(path,file,{contentType,upsert:false});
     if(uploadError)throw uploadError;
     const {error:insertError}=await sb.from("order_chat_messages").insert({
       chat_id:chatId,sender_id:MY_ID,body:"",message_type:"file",
-      file_path:path,file_name:file.name,file_mime:file.type||"application/octet-stream",file_size:file.size
+      file_path:path,file_name:file.name,file_mime:contentType,file_size:file.size
     });
     if(insertError){await sb.storage.from(CHAT_BUCKET).remove([path]);throw insertError;}
     if(errorBox)errorBox.textContent="";
@@ -212,6 +228,10 @@ function closeOrderChat(){
   if(orderChatChannel){sb.removeChannel(orderChatChannel);orderChatChannel=null;}
   activeOrderChat=null;orderChatMessages=new Map();
   if($("#layer"))$("#layer").innerHTML="";
+  // Leave the chat route when closing so the same menu link can open it again.
+  if(location.hash==="#/chat-latest"||/^#\/chat\//.test(location.hash)){
+    location.hash=ROLE==="editor"?"#/editor-panel":"#/employer-panel";
+  }
 }
 function renderEditorOrdersDashboard(){
   if(ROLE!=="editor"||!MY_ID){location.hash="#/editor/"+encodeURIComponent(MY_ID||"");return;}
@@ -251,8 +271,16 @@ function installOrderChatUI(){
     if(match){await openOrderChat(match[1],true);return true;}
     return false;
   };
-  route=async function(){await baseRoute();try{await applyCustomRoute();}catch(error){toast(error.message||"باز کردن سفارش ناموفق بود.");}};
-  addEventListener("hashchange",()=>{if(["#/editor-panel","#/chat-latest"].includes(location.hash)||/^#\/chat\//.test(location.hash)){setTimeout(()=>applyCustomRoute().catch(error=>toast(error.message)),0);}});
+  route=async function(){
+    try{
+      if(await applyCustomRoute())return;
+      await baseRoute();
+    }catch(error){toast(error.message||"باز کردن سفارش ناموفق بود.");}
+  };
+  // Replace the main router listener with the wrapper; a second listener caused
+  // custom chat routes to execute twice on every hash change.
+  removeEventListener("hashchange",baseRoute);
+  addEventListener("hashchange",route);
   document.addEventListener("click",ev=>{
     const open=ev.target.closest("[data-order-chat-open]");
     if(open){ev.preventDefault();openOrderChat(open.dataset.orderChatOpen,true).catch(error=>toast(error.message));return;}
