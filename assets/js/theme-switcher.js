@@ -6,7 +6,7 @@
   const THEMES = {
     yellow: {
       label: 'زرد', bg: '#F8FAFC', surface: '#FFFFFF', surface2: '#F1F5F9',
-      primary: '#FACC15', primary2: '#EAB308', accent: '#FACC15',
+      primary: '#FACC15', primary2: '#FACC15', accent: '#FACC15',
       text: '#1E293B', muted: '#64748B', line: 'rgba(30,41,59,.12)',
       glow: 'rgba(250,204,21,.24)', primaryRgb: '250,204,21',
       soft: '#FEF08A', strong: '#EAB308', contrast: '#1E293B'
