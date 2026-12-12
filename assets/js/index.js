@@ -465,7 +465,7 @@ function renderNav(){
    ================================================== */
 function edRow(e){
   return `<article class="erow" style="--c:${esc(e.color)}" data-go="#/editor/${esc(e.id)}" tabindex="0" role="link" aria-label="${esc(e.name)}">
-    <span class="av">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":"👨"))}</span>
+    <span class="av">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":e.gender==="male"?"👨":"👤"))}</span>
     <span class="nm"><b>${esc(e.name)} ${e.is_verified ? '<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأیید شده" title="هویت تأیید شده"></i>' : ''}</b><i>${esc(e.role)}</i><small>${esc(e.short)}</small></span>
     <span class="tg">${professionLabels(e.professions).slice(0, 3).map(label => `<em>${esc(label)}</em>`).join("")}</span>
     ${ROLE === "admin" ? `<button class="btn sm g" data-admin-edit="${esc(e.id)}">${esc(T("cardAdminBtn"))}</button>` : `<span></span>`}
@@ -1262,7 +1262,7 @@ function renderEditor(id){
   <div class="wrap">
     <a class="back" href="#/#editors">${esc(T("backToEditors"))}</a>
     <div class="ph" style="--c:${esc(e.color)}">
-      <div class="big">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="تصویر پروفایل ${esc(e.name)}" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":"👨"))}</div>
+      <div class="big">${e.avatar_url ? `<img src="${esc(e.avatar_url)}" alt="تصویر پروفایل ${esc(e.name)}" loading="lazy" decoding="async">` : esc(e.avatar_emoji || (e.gender==="female"?"👩":e.gender==="male"?"👨":"👤"))}</div>
       <div class="inf">
         <span class="eyebrow" style="font-size:13px">${esc(T("editorWord"))} ${fa(String(i + 1).padStart(2, "0"))} ${esc(T("ofWord"))} ${fa(EDS.length)}</span>
         <h1>${esc(e.name)} ${e.is_verified ? '<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأیید شده" title="هویت تأیید شده"></i>' : ''}</h1>
