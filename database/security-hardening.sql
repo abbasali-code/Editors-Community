@@ -1,5 +1,5 @@
 -- Editors Community security hardening
--- Apply first to a Supabase development branch, verify the checks, then promote separately.
+-- Apply only after the matching frontend update has been merged and deployed.
 
 -- 1) Public editor projection. Private contact and demographic fields are intentionally excluded.
 create or replace view public.public_editors
