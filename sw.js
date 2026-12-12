@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261212.6';
+const APP_VERSION = '20261212.7';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -11,11 +11,14 @@ const PRECACHE_URLS = [
   './manifest.json',
   './offline.html',
   './assets/icons/app-icon.svg',
+  './assets/icons/app-icon-orange.svg',
+  './assets/icons/app-icon-maskable-orange.svg',
   './assets/icons/app-icon-maskable.svg',
   './assets/icons/safari-pinned-tab.svg',
   './assets/vendor/supabase.min.js',
   './assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
   './assets/css/index.css',
+  './assets/css/theme-switcher.css',
   './assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   './cache.js',
   './assets/js/index.js',
