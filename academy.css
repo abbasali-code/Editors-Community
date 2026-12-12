@@ -269,3 +269,12 @@ img{max-width:100%}
   .academy-theme-switcher{width:38px;min-width:38px;height:38px;padding:0;gap:0}
   .academy-theme-switcher .ec-theme-switcher-text{display:none}
 }
+
+
+/* Default values for academy palette tokens */
+:root{
+  --primary:#FACC15;
+  --primary-2:#FACC15;
+  --accent:#FACC15;
+  --primary-rgb:250,204,21;
+}
