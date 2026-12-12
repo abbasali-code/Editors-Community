@@ -44,8 +44,6 @@ body,.top,.academy-header,footer,.box,.erow,.srow,.tcard,.collaboration-card,
   .nav-user-slot{flex:0 0 auto;max-width:none;margin-inline:0}
   .ec-theme-switcher{min-width:80px;min-height:40px;padding:4px 7px;gap:6px;border-radius:13px}
   .ec-theme-switcher-mark{display:none}
-  .ec-theme-switcher-mark{width:26px;height:26px;flex-basis:26px;border-radius:9px}
-  .ec-theme-switcher-mark i{font-size:14px}
   .ec-theme-switcher-copy{gap:0}
   .ec-theme-switcher-text{font-size:11px}
   .ec-theme-switcher-hint{display:none}
