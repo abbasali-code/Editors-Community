@@ -3,8 +3,8 @@
 @font-face{font-family:"Doran";src:url("../fonts/Doran-Medium.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
 @font-face{font-family:"AdobeArabic";src:url("../fonts/AdobeArabic-Bold.otf") format("opentype");font-style:normal;font-weight:400 900;font-display:swap}
 :root{
-  --bg:#F8FAFC; --s1:#FFFFFF; --s2:#F8FAFC; --pri:#FACC15; --pri2:#FACC15; --acc:#FACC15;
-  --tx:#1E293B; --mu:#64748B; --ln:rgba(30,41,59,.12); --gl:rgba(250,204,21,.28);
+  --bg:#F8FAFC; --s1:#FFFFFF; --s2:#F1F5F9; --pri:#FACC15; --pri2:#FACC15; --acc:#14243A; --navy:#14243A;
+  --tx:#1E293B; --mu:#64748B; --ln:rgba(20,36,58,.16); --gl:rgba(250,204,21,.24);
   --fd:"Doran",Arial,sans-serif; --fb:"AdobeArabic",Arial,sans-serif;
 }
 *{box-sizing:border-box}
@@ -1120,14 +1120,15 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   color-scheme:light;
   --bg:#F8FAFC;
   --s1:#FFFFFF;
-  --s2:#F8FAFC;
+  --s2:#F1F5F9;
   --pri:#FACC15;
   --pri2:#FACC15;
-  --acc:#FACC15;
+  --acc:#14243A;
+  --navy:#14243A;
   --tx:#1E293B;
   --mu:#64748B;
-  --ln:rgba(30,41,59,.12);
-  --gl:rgba(250,204,21,.28);
+  --ln:rgba(20,36,58,.16);
+  --gl:rgba(250,204,21,.24);
 }
 ::selection{background:#FACC15;color:#1E293B}
 .notice{background:#FACC15;color:#1E293B}
@@ -1153,3 +1154,41 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 .order-offer-submitted,.employer-order-winner{color:#15803D}
 .employer-order-state.open{color:#15803D}
 .employer-order-state.rejected{color:#B91C1C}
+
+
+/* ==================================================
+   Yellow + deep navy identity
+   Yellow stays the primary brand color; navy adds structure and confidence.
+   ================================================== */
+:root{--navy:#14243A;--ln:rgba(20,36,58,.16);--gl:rgba(250,204,21,.24)}
+:focus-visible{outline-color:var(--navy)}
+.top{border-bottom-color:rgba(20,36,58,.22)}
+.nav a.on{color:var(--navy);font-weight:800}
+.menu-toggle,.menu-close{border-color:rgba(20,36,58,.4)}
+.btn{border:1.5px solid var(--navy);color:var(--navy);box-shadow:0 2px 0 rgba(20,36,58,.13)}
+.btn:hover{box-shadow:0 4px 0 rgba(20,36,58,.15)}
+.btn.g{border-color:var(--navy);color:var(--navy);box-shadow:none}
+.btn.g:hover{background:rgba(20,36,58,.055);border-color:var(--navy);color:var(--navy)}
+.btn.gold{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 3px 0 rgba(20,36,58,.16)}
+.btn.gold:hover{background:#203650;color:#fff}
+.chip.on{background:var(--pri);border-color:var(--navy);color:var(--navy);font-weight:800}
+.hero .eyebrow{border-color:rgba(20,36,58,.35);color:var(--navy)}
+.hero h1 .l3{color:var(--navy)}
+.stats{border-color:rgba(20,36,58,.3);box-shadow:0 8px 26px rgba(20,36,58,.045)}
+.stat+.stat{border-right-color:rgba(20,36,58,.16)}
+.stat b{color:var(--navy)}
+.sh{border-bottom-color:rgba(20,36,58,.25)}
+.sh .n,.srow .k{color:var(--navy)}
+.box,.erow,.srow,.tcard,.steps,.collaboration-card{border-color:rgba(20,36,58,.15)}
+.erow:hover,.erow:focus-visible,.srow:hover,.collaboration-card:hover{border-color:var(--navy)}
+.erow .nm i,.erow:hover .go,.srow .service-leaderboard-btn{color:var(--navy)}
+.erow .tg em{background:rgba(250,204,21,.2);color:var(--navy)}
+.srow .service-leaderboard-btn:hover{background:rgba(250,204,21,.12);border-color:var(--navy)}
+.steps{border-color:rgba(20,36,58,.28)}
+.step+.step{border-right-color:rgba(20,36,58,.16)}
+.step .n{color:var(--navy)}
+.leaderboard-item:nth-child(1){border-color:rgba(20,36,58,.42);background:linear-gradient(100deg,rgba(250,204,21,.17),var(--s2))}
+.leaderboard-item:nth-child(1) .leaderboard-rank{color:var(--navy)}
+.cta{border:1.5px solid var(--navy);background:linear-gradient(135deg,#FACC15 0%,#FDE68A 58%,#FFFFFF 100%);box-shadow:0 12px 32px rgba(20,36,58,.08)}
+.cta h2,.cta p,.cta .info{color:var(--navy)}
+.profession-picker,.srch:focus,#membershipForm input:focus,#membershipForm select:focus,#membershipForm textarea:focus{border-color:var(--navy)}

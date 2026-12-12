@@ -196,3 +196,33 @@ img{max-width:100%}
 .status-label.rejected,.academy-error{color:#B91C1C}
 .status-label.approved{color:#15803D}
 .lesson-notes{color:#64748B}
+
+
+/* Yellow + deep navy identity — consistent with the main site */
+:root{
+  --surface-2:#F1F5F9;
+  --accent:#14243A;
+  --navy:#14243A;
+  --line:rgba(20,36,58,.16);
+}
+:focus-visible{outline-color:var(--navy)}
+.academy-header{border-bottom-color:rgba(20,36,58,.22)}
+.academy-nav .academy-back,.academy-nav a:hover,.academy-nav-link:hover{color:var(--navy)}
+.academy-hero{border-color:rgba(20,36,58,.28);background:linear-gradient(125deg,rgba(250,204,21,.3),rgba(255,255,255,.97) 55%,rgba(241,245,249,.95));box-shadow:0 18px 48px rgba(20,36,58,.09)}
+.academy-hero:after{border-color:rgba(20,36,58,.12);box-shadow:0 0 0 35px rgba(20,36,58,.025),0 0 0 75px rgba(250,204,21,.035)}
+.academy-brand-mark{box-shadow:0 8px 24px rgba(20,36,58,.14)}
+.btn{border:1.5px solid var(--navy);color:var(--navy);box-shadow:0 3px 0 rgba(20,36,58,.12)}
+.btn:hover{box-shadow:0 4px 0 rgba(20,36,58,.15)}
+.btn.secondary,.btn.ghost{border-color:rgba(20,36,58,.48);color:var(--navy);box-shadow:none}
+.btn.secondary:hover,.btn.ghost:hover{border-color:var(--navy);background:rgba(20,36,58,.045)}
+.search-box input:focus,.academy-select:focus,.academy-input:focus,.academy-textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,36,58,.08)}
+.chip:hover,.chip.active{border-color:var(--navy);background:rgba(250,204,21,.16);color:var(--navy)}
+.course-card{border-color:rgba(20,36,58,.15)}
+.course-card:hover{border-color:var(--navy);box-shadow:0 14px 32px rgba(20,36,58,.1)}
+.course-tags button,.course-tags span{background:rgba(250,204,21,.17);color:var(--navy)}
+.tag-cloud button,.sample-box a,.academy-hero .eyebrow{color:var(--navy)}
+.panel,.course-intro,.lesson-content,.comments-section,.course-sidebar{border-color:rgba(20,36,58,.18)}
+.lesson-item.active{border-color:var(--navy);background:rgba(250,204,21,.15);color:var(--navy)}
+.reaction-pill.active{border-color:var(--navy);background:rgba(250,204,21,.16)}
+.comment-reply{border-right-color:var(--navy)}
+.academy-toast{border-color:var(--navy)}

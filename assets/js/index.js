@@ -72,7 +72,7 @@ const UI_LBL = {
 /* ==================================================
    داده‌ی پشتیبان (فقط وقتی سرور در دسترس نباشد)
    ================================================== */
-const YELLOW_THEME = {bg:"#F8FAFC",surface:"#FFFFFF",surface2:"#F8FAFC",primary:"#FACC15",primary2:"#FACC15",accent:"#FACC15",text:"#1E293B",muted:"#64748B"};
+const YELLOW_THEME = {bg:"#F8FAFC",surface:"#FFFFFF",surface2:"#F8FAFC",primary:"#FACC15",primary2:"#FACC15",accent:"#14243A",text:"#1E293B",muted:"#64748B"};
 const FALLBACK_CFG = {
   brand:"انجمن ادیتوران طراحی", brandSub:"جامعه‌ی ادیتورهای حرفه‌ای ایران",
   fonts:{display:"Jomhuria",body:"Vazirmatn"},
@@ -409,7 +409,7 @@ function applyTheme(){
   const c = CFG.colors, s = document.documentElement.style;
   s.setProperty("--bg", c.bg); s.setProperty("--s1", c.surface); s.setProperty("--s2", c.surface2);
   s.setProperty("--pri", c.primary); s.setProperty("--pri2", c.primary2); s.setProperty("--acc", c.accent);
-  s.setProperty("--tx", c.text); s.setProperty("--mu", c.muted);
+  s.setProperty("--tx", c.text); s.setProperty("--mu", c.muted); s.setProperty("--navy", "#14243A");
   document.querySelector('meta[name="theme-color"]').content = c.primary;
   $("#brand").textContent = CFG.brand; $("#brandSub").textContent = CFG.brandSub;
   $("#fBrand").textContent = CFG.brand; $("#fAbout").textContent = CFG.footer.about;

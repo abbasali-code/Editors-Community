@@ -75,3 +75,14 @@
 /* Yellow / light order chat */
 .order-chat-avatar,.order-chat-send{color:#1E293B}
 .order-chat-error{color:#B91C1C}
+
+
+/* Yellow + deep navy identity */
+.order-chat-head{border-bottom-color:rgba(20,36,58,.2)}
+.order-chat-icon-btn{border-color:rgba(20,36,58,.4);color:#14243A}
+.order-chat-messages{background:radial-gradient(ellipse at top,rgba(250,204,21,.09),transparent 60%)}
+.order-chat-message.mine{background:rgba(250,204,21,.16);border-color:rgba(20,36,58,.24)}
+.order-chat-file-icon,.order-chat-file button,.order-chat-typing{color:#14243A}
+.order-chat-send{border:1.5px solid #14243A;background:#FACC15;color:#14243A;box-shadow:0 3px 0 rgba(20,36,58,.14)}
+.order-chat-send:hover:not(:disabled){filter:brightness(.97);transform:translateY(-1px)}
+.order-chat-composer textarea:focus{border-color:#14243A;box-shadow:0 0 0 3px rgba(20,36,58,.08)}
