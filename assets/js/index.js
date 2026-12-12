@@ -2003,7 +2003,10 @@ function renderMembershipForm(initialType = "editor"){
     }catch(error){
       if(uploadedPaths.length)await signupClient.storage.from("portfolio-files").remove(uploadedPaths).catch(()=>{});
       if(createdUserId)await signupClient.auth.signOut({scope:"local"}).catch(()=>{});
-      err.textContent=error.message||"ثبت درخواست ناموفق بود.";
+      const errorText=String(error?.message||"");
+      err.textContent=error?.code==="23505"&&errorText.includes("membership_applications_one_pending_editor_per_user_idx")
+        ?"برای این حساب از قبل یک درخواست عضویت در انتظار بررسی وجود دارد."
+        :(errorText||"ثبت درخواست ناموفق بود.");
     }finally{btn.disabled=false;btn.textContent="ثبت درخواست عضویت";}
   });
 }
@@ -2110,7 +2113,7 @@ function renderVerificationForm(){
   <div class="field"><label for="v_username">نام کاربری در انجمن</label><select id="v_username" required><option value="">انتخاب نام ادیتور از فهرست انجمن</option>${EDS.map(e=>`<option value="${esc(e.name)}">${esc(e.name)}</option>`).join("")}</select></div>
   <div class="field"><label for="v_eitaa">آیدی ایتای شما</label><input id="v_eitaa" maxlength="60" placeholder="@username" required></div>
   <div class="field"><label for="v_activity">زمینه فعالیت</label><input id="v_activity" maxlength="80" required></div>
-  <div class="field full"><label for="v_portfolio">لینک نمونه‌کار یا صفحه حرفه‌ای (اختیاری در صورت آپلود فایل)</label><input id="v_portfolio" type="url" maxlength="500" placeholder="https://..."><div class="verification-upload-box"><label class="verification-upload-btn" for="v_portfolio_file">⇧ آپلود فایل نمونه‌کار</label><input id="v_portfolio_file" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,application/pdf" hidden><span id="v_portfolio_file_name" class="muted">تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت</span></div><small class="muted">برای ثبت درخواست تیک آبی، حساب انجمن باید حداقل ۶ نمونه‌کار ثبت‌شده داشته باشد. لینک یا فایل نمونه‌کار را وارد کن.</small></div>
+  <div class="field full"><label for="v_portfolio">لینک نمونه‌کار یا صفحه حرفه‌ای (اختیاری در صورت آپلود فایل)</label><input id="v_portfolio" type="url" maxlength="500" placeholder="https://..."><div class="verification-upload-box"><label class="verification-upload-btn" for="v_portfolio_file">⇧ آپلود فایل نمونه‌کار</label><input id="v_portfolio_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf" hidden><span id="v_portfolio_file_name" class="muted">تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت</span></div><small class="muted">برای ثبت درخواست تیک آبی، حساب انجمن باید حداقل ۶ نمونه‌کار ثبت‌شده داشته باشد. لینک یا فایل نمونه‌کار را وارد کن.</small></div>
   <div class="field full"><label for="v_details">توضیحات تکمیلی (اختیاری)</label><textarea id="v_details" rows="4" maxlength="1000"></textarea></div>
   <div class="field full"><button class="btn full" id="v_submit" type="submit">ثبت درخواست و دریافت کد پیگیری</button><div class="err" id="v_error"></div></div></form>
   <div id="verificationResult"></div>
@@ -2129,6 +2132,7 @@ function renderVerificationForm(){
       if(applicant.is_verified===true)throw new Error("این حساب در حال حاضر تیک آبی فعال دارد و نیازی به ثبت درخواست جدید نیست.");
       if(portfolioInput&&!/^https?:\/\//i.test(portfolioInput))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
       if(portfolioFile){
+        if(!["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"].includes(portfolioFile.type))throw new Error("فرمت فایل باید JPG، PNG، WEBP، GIF، MP4، WebM، MOV یا PDF باشد.");
         if(portfolioFile.size>20*1024*1024)throw new Error("حجم فایل نمونه‌کار نباید بیشتر از ۲۰ مگابایت باشد.");
         const safeName=portfolioFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-100);
         const storagePath="verification-requests/"+crypto.randomUUID()+"-"+(safeName||"portfolio-file");
