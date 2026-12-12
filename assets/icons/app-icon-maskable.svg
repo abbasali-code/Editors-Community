@@ -9,6 +9,6 @@
   <rect width="512" height="512" fill="#F8FAFC"/>
   <g transform="translate(64 64) scale(.75)">
     <circle cx="256" cy="256" r="202" fill="none" stroke="#1E293B" stroke-width="12"/>
-    <path d="M95 130H417L376 184H281V399L225 444V184H136Z" fill="url(#orange)"/>
+    <path d="M95 130H417L376 184H281V399L225 444V184H136Z" fill="url(#yellow)"/>
   </g>
 </svg>

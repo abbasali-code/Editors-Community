@@ -1,7 +1,7 @@
 
 if (!window.supabase || typeof window.supabase.createClient !== "function") {
   const app = document.getElementById("app");
-  if (app) app.innerHTML = '<section style="max-width:680px;margin:12vh auto;padding:28px;text-align:center;background:#1c130d;border:1px solid #7c2d12;border-radius:16px;color:#fff7ed"><h2>اتصال به کتابخانه سرویس ناموفق بود</h2><p>فایل موردنیاز سایت از سرورهای توزیع بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.</p><button onclick="location.reload()" style="padding:10px 20px;border:0;border-radius:10px;background:#FACC15;color:#1E293B;cursor:pointer">تلاش دوباره</button></section>';
+  if (app) app.innerHTML = '<section style="max-width:680px;margin:12vh auto;padding:28px;text-align:center;background:#FFFFFF;border:1px solid #FACC15;border-radius:16px;color:#1E293B"><h2>اتصال به کتابخانه سرویس ناموفق بود</h2><p>فایل موردنیاز سایت از سرورهای توزیع بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.</p><button onclick="location.reload()" style="padding:10px 20px;border:0;border-radius:10px;background:#FACC15;color:#1E293B;cursor:pointer">تلاش دوباره</button></section>';
   throw new Error("Supabase SDK failed to load from available CDNs.");
 }
 
