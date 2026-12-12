@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://vtjgszcsmlwjtmebwqnp.supabase.co" crossorigin>
 <link rel="stylesheet" href="./assets/css/index.css">
   <link rel="stylesheet" href="order-chat.css">
+  <link rel="stylesheet" href="./assets/css/theme-switcher.css">
   <script src="cache.js" defer></script>
 </head>
 <body>
@@ -36,9 +37,13 @@
 
 <header class="top">
   <div class="wrap">
-    <a href="#/" class="brand"><img class="mk" src="./assets/icons/app-icon.svg" alt="لوگوی انجمن"><span><span id="brand"></span><small id="brandSub"></small></span></a>
+    <a href="#/" class="brand"><img class="mk" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن"><span><span id="brand"></span><small id="brandSub"></small></span></a>
     <div class="nav-user-slot" id="navUserSlot" aria-live="polite"></div>
-    <button class="ec-theme-switcher" type="button" data-theme-switcher aria-label="فعال‌کردن تم نارنجی" aria-pressed="false" title="تغییر رنگ‌بندی سایت"><i class="bi bi-palette2" aria-hidden="true"></i><span class="ec-theme-switcher-text">تم نارنجی</span><span class="ec-theme-switcher-dot" aria-hidden="true"></span></button>
+    <button class="ec-theme-switcher" type="button" data-theme-switcher aria-label="تغییر به تم نارنجی" aria-pressed="false" title="تغییر رنگ‌بندی سایت">
+      <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
+      <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تغییر تم</small></span>
+      <span class="ec-theme-switcher-track" aria-hidden="true"></span>
+    </button>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false" data-menu-toggle>☰</button><nav class="nav" id="nav" aria-label="منوی اصلی"></nav>
   </div>
 </header>
