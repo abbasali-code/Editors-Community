@@ -1256,3 +1256,14 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   .top .wrap{column-gap:9px}
   .ec-theme-switcher{min-height:38px;padding:6px 9px;font-size:12px}
 }
+
+
+/* Default values for the switchable palette tokens */
+:root{
+  --pri:#FACC15;
+  --pri2:#FACC15;
+  --acc:#FACC15;
+  --pri-rgb:250,204,21;
+  --pri-soft:#FEF08A;
+  --pri-strong:#EAB308;
+}
