@@ -72,7 +72,7 @@ const UI_LBL = {
 /* ==================================================
    داده‌ی پشتیبان (فقط وقتی سرور در دسترس نباشد)
    ================================================== */
-const YELLOW_THEME = {bg:"#F8FAFC",surface:"#FFFFFF",surface2:"#F8FAFC",primary:"#FACC15",primary2:"#FACC15",accent:"#14243A",text:"#1E293B",muted:"#64748B"};
+const YELLOW_THEME = {bg:"#F8FAFC",surface:"#FFFFFF",surface2:"#F1F5F9",primary:"#FACC15",primary2:"#FACC15",accent:"#FACC15",text:"#1E293B",muted:"#64748B"};
 const FALLBACK_CFG = {
   brand:"انجمن ادیتوران طراحی", brandSub:"جامعه‌ی ادیتورهای حرفه‌ای ایران",
   fonts:{display:"Jomhuria",body:"Vazirmatn"},
