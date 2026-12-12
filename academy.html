@@ -27,6 +27,7 @@
   <link rel="preconnect" href="https://vtjgszcsmlwjtmebwqnp.supabase.co" crossorigin>
   <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="academy.css">
+  <link rel="stylesheet" href="./assets/css/theme-switcher.css">
   <script src="./assets/vendor/supabase.min.js"></script>
   <script src="./assets/js/theme-switcher.js" defer></script>
   <script src="academy.js" defer></script>
@@ -37,7 +38,7 @@
   <header class="academy-header">
     <div class="academy-header-inner">
       <a class="academy-brand" href="index.html" aria-label="بازگشت به انجمن">
-        <img class="academy-brand-mark" src="./assets/icons/app-icon.svg" alt="لوگوی انجمن">
+        <img class="academy-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
         <span><b>آموزش‌های انجمن</b><small>Editors Community Academy</small></span>
       </a>
       <nav class="academy-nav" aria-label="ناوبری آموزش‌ها">
@@ -46,7 +47,11 @@
         <button type="button" class="academy-nav-link" data-action="my-area" id="myAreaNav" hidden>آموزش‌های من</button>
         <a href="index.html" class="academy-back"><i class="bi bi-arrow-return-right"></i> بازگشت به انجمن</a>
       </nav>
-      <button class="ec-theme-switcher academy-theme-switcher" type="button" data-theme-switcher aria-label="فعال‌کردن تم نارنجی" aria-pressed="false" title="تغییر رنگ‌بندی سایت"><i class="bi bi-palette2" aria-hidden="true"></i><span class="ec-theme-switcher-text">تم نارنجی</span><span class="ec-theme-switcher-dot" aria-hidden="true"></span></button>
+      <button class="ec-theme-switcher academy-theme-switcher" type="button" data-theme-switcher aria-label="تغییر به تم نارنجی" aria-pressed="false" title="تغییر رنگ‌بندی سایت">
+        <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
+        <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تغییر تم</small></span>
+        <span class="ec-theme-switcher-track" aria-hidden="true"></span>
+      </button>
       <div class="academy-account" id="academyAccount">
         <span class="account-loading">در حال بررسی حساب...</span>
       </div>
