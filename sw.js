@@ -13,6 +13,7 @@ const PRECACHE_URLS = [
   './assets/icons/app-icon.svg',
   './assets/icons/app-icon-orange.svg',
   './assets/icons/app-icon-maskable.svg',
+  './assets/icons/app-icon-maskable-orange.svg',
   './assets/icons/safari-pinned-tab.svg',
   './assets/vendor/supabase.min.js',
   './assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
