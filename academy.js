@@ -32,6 +32,13 @@
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation'
   ];
+  const ACADEMY_MIME_BY_EXTENSION = {
+    pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',
+    webp:'image/webp',gif:'image/gif',txt:'text/plain',md:'text/markdown',
+    doc:'application/msword',
+    docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  };
   const MAX_FILE_SIZE = 20 * 1024 * 1024;
   const $ = (selector, root) => (root || document).querySelector(selector);
   const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
@@ -411,12 +418,21 @@
     return Array.from(new Set(tags)).slice(0,12);
   }
 
-  function fileIsAllowed(file) {
-    if (!file) return false;
-    if (file.size <= 0 || file.size > MAX_FILE_SIZE) return false;
-    if (ALLOWED_MIME.includes(file.type)) return true;
+  function academyFileContentType(file) {
+    if (!file) return '';
     const extension = (file.name.split('.').pop() || '').toLowerCase();
-    return ['pdf','jpg','jpeg','png','webp','gif','txt','md','doc','docx','pptx'].includes(extension);
+    const expected = ACADEMY_MIME_BY_EXTENSION[extension];
+    if (expected) {
+      // Some browsers provide no MIME (or a generic binary MIME) for known files.
+      // Keep a conflicting, non-generic MIME from being disguised by its filename.
+      if (file.type && file.type !== 'application/octet-stream' && file.type !== expected) return '';
+      return expected;
+    }
+    return ALLOWED_MIME.includes(file.type) ? file.type : '';
+  }
+
+  function fileIsAllowed(file) {
+    return !!file && file.size > 0 && file.size <= MAX_FILE_SIZE && !!academyFileContentType(file);
   }
 
   function safeFileName(name) {
@@ -429,7 +445,8 @@
       (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '_' + Math.random().toString(16).slice(2)) +
       '_' + safeFileName(file.name);
     const client = clientFor(state.activeRole);
-    const contentType = file.type || 'application/octet-stream';
+    const contentType = academyFileContentType(file);
+    if (!contentType) throw new Error('نوع فایل با پسوند آن مطابقت ندارد یا در آکادمی پشتیبانی نمی‌شود.');
     const uploaded = await client.storage.from('academy-files').upload(path,file,{
       contentType:contentType,
       upsert:false
@@ -513,7 +530,7 @@
 
       const cover = form.elements.cover.files && form.elements.cover.files[0];
       if (cover) {
-        if (!['image/jpeg','image/png','image/webp','image/gif'].includes(cover.type)) throw new Error('کاور باید تصویر باشد.');
+        if (!['image/jpeg','image/png','image/webp','image/gif'].includes(academyFileContentType(cover))) throw new Error('کاور باید تصویر JPG، PNG، WebP یا GIF معتبر باشد.');
         const path = await uploadAcademyFile(cover,courseId,null,'cover',uploadedPaths);
         const updateCover = await client.from('academy_courses').update({cover_path:path})
           .eq('id',courseId).eq('instructor_id',state.user.id);
