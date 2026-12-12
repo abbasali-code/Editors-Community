@@ -20,6 +20,8 @@
     }
   };
 
+  let currentMode = 'yellow';
+
   function readTheme() {
     try { return localStorage.getItem(STORAGE_KEY) === 'orange' ? 'orange' : 'yellow'; }
     catch (_) { return 'yellow'; }
@@ -27,6 +29,7 @@
 
   function applyTheme(mode) {
     const active = THEMES[mode] ? mode : 'yellow';
+    currentMode = active;
     const current = THEMES[active];
     const next = THEMES[active === 'yellow' ? 'orange' : 'yellow'];
     const root = document.documentElement;
@@ -64,6 +67,7 @@
 
   function setTheme(mode) {
     const active = THEMES[mode] ? mode : 'yellow';
+    currentMode = active;
     try { localStorage.setItem(STORAGE_KEY, active); }
     catch (error) { console.warn('Theme preference could not be saved:', error); }
     applyTheme(active);
@@ -74,7 +78,7 @@
 
   document.querySelectorAll('[data-theme-switcher]').forEach(function (button) {
     button.addEventListener('click', function () {
-      setTheme(readTheme() === 'yellow' ? 'orange' : 'yellow');
+      setTheme(currentMode === 'yellow' ? 'orange' : 'yellow');
     });
   });
 
