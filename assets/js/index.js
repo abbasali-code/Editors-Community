@@ -411,6 +411,7 @@ function applyTheme(){
   s.setProperty("--pri", c.primary); s.setProperty("--pri2", c.primary2); s.setProperty("--acc", c.accent);
   s.setProperty("--tx", c.text); s.setProperty("--mu", c.muted); s.setProperty("--navy", "#14243A");
   document.querySelector('meta[name="theme-color"]').content = c.primary;
+  if (typeof window.applyECColorTheme === "function") window.applyECColorTheme();
   $("#brand").textContent = CFG.brand; $("#brandSub").textContent = CFG.brandSub;
   $("#fBrand").textContent = CFG.brand; $("#fAbout").textContent = CFG.footer.about;
   $("#fQuickT").textContent = T("footerQuick"); $("#fContactT").textContent = T("footerContact");
