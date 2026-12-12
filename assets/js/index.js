@@ -1733,10 +1733,12 @@ async function uploadEditorPortfolio(input){
     const newLines = [];
     for (const file of files) {
       const ext = file.name.split(".").pop().toLowerCase();
-      const isVideo = file.type.startsWith("video/") || Object.prototype.hasOwnProperty.call(videoTypes,ext);
-      const isImage = file.type.startsWith("image/") || Object.prototype.hasOwnProperty.call(imageTypes,ext);
+      const mappedImageType = imageTypes[ext] || "";
+      const mappedVideoType = videoTypes[ext] || "";
+      const isImage = Boolean(mappedImageType) && (!file.type || file.type === mappedImageType);
+      const isVideo = Boolean(mappedVideoType) && (!file.type || file.type === mappedVideoType || (ext === "m4v" && file.type === "video/x-m4v"));
       const isCode = CODE_EXTENSIONS.includes(ext);
-      if (!isVideo && !isImage && !isCode) throw new Error("این فرمت پشتیبانی نمی‌شود. تصویر، ویدیو یا فایل کدنویسی مجاز است.");
+      if (!isVideo && !isImage && !isCode) throw new Error("این فرمت پشتیبانی نمی‌شود. تصویر JPG/PNG/WEBP/GIF، ویدیو MP4/WebM/MOV/M4V یا فایل کدنویسی مجاز است.");
       if (usage.bytes + file.size > PORTFOLIO_LIMITS.total) throw new Error("سهمیه کل نمونه‌کار شما ۲۰۰ مگابایت است؛ ابتدا بعضی فایل‌ها را حذف کنید.");
       const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-").slice(-90) || "portfolio";
       const storageName = file.name.includes(".") ? safeName : safeName + "." + ext;
