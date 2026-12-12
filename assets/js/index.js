@@ -2105,6 +2105,10 @@ async function loadMembershipApplications(){
 
 function renderVerificationForm(){
   VIEW="verification";
+  if(ROLE!=="editor"||!MY_ID){
+    app().innerHTML='<div class="verification-wrap"><div class="card"><h1>درخواست تیک آبی</h1><p class="muted">برای ثبت درخواست، ابتدا از پروفایل خودت با حساب ادیتور وارد شو.</p><a class="btn" href="#/">بازگشت به فهرست ادیتورها</a></div></div>';
+    return;
+  }
   app().innerHTML=`<div class="verification-wrap"><a class="back" href="#/">بازگشت به سایت</a><div class="card">
   <span class="eyebrow">درخواست بررسی هویت</span><h1>دریافت تیک آبی <i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="تیک آبی"></i></h1>
   <p class="muted">اطلاعاتت رو ثبت کن. بعد از ثبت، کد پیگیری و پیام آماده برای ادمین ایتا نمایش داده می‌شه. تیک فقط پس از بررسی دستی ادمین فعال می‌شه.</p>
@@ -2123,19 +2127,22 @@ function renderVerificationForm(){
   $("#v_portfolio_file").addEventListener("change",()=>{const file=$("#v_portfolio_file").files?.[0];$("#v_portfolio_file_name").textContent=file?file.name+" · "+(file.size/1048576).toLocaleString("fa-IR",{maximumFractionDigits:1})+" مگابایت":"تصویر، ویدیو یا PDF · حداکثر ۲۰ مگابایت";});
   $("#verificationForm").addEventListener("submit",async ev=>{
     ev.preventDefault();const btn=$("#v_submit"),err=$("#v_error"),result=$("#verificationResult");err.textContent="";result.innerHTML="";btn.disabled=true;btn.textContent="در حال ثبت...";
+    let uploadedVerificationPath=null;
     try{
       const full_name=$("#v_fullname").value.trim(),username=$("#v_username").value.trim().replace(/^@/,""),eitaa=$("#v_eitaa").value.trim().replace(/^@/,""),activity=$("#v_activity").value.trim(),portfolioInput=$("#v_portfolio").value.trim(),portfolioFile=$("#v_portfolio_file").files?.[0],details=$("#v_details").value.trim();
       let portfolio_url=portfolioInput;
       if(!portfolioInput&&!portfolioFile)throw new Error("لطفاً لینک نمونه‌کار وارد کن یا یک فایل آپلود کن.");
       const applicant=EDS.find(x=>String(x.name||"").trim().toLowerCase()===username.toLowerCase());
       if(!applicant)throw new Error("حساب ادیتور این نام کاربری پیدا نشد.");
+      if(applicant.id!==MY_ID)throw new Error("درخواست تیک آبی فقط از حساب همان ادیتور قابل ثبت است.");
       if(applicant.is_verified===true)throw new Error("این حساب در حال حاضر تیک آبی فعال دارد و نیازی به ثبت درخواست جدید نیست.");
       if(portfolioInput&&!/^https?:\/\//i.test(portfolioInput))throw new Error("لینک نمونه‌کار باید با https:// یا http:// شروع شود.");
       if(portfolioFile){
         if(!["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime","application/pdf"].includes(portfolioFile.type))throw new Error("فرمت فایل باید JPG، PNG، WEBP، GIF، MP4، WebM، MOV یا PDF باشد.");
         if(portfolioFile.size>20*1024*1024)throw new Error("حجم فایل نمونه‌کار نباید بیشتر از ۲۰ مگابایت باشد.");
         const safeName=portfolioFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-100);
-        const storagePath="verification-requests/"+crypto.randomUUID()+"-"+(safeName||"portfolio-file");
+        const storagePath="verification-requests/"+MY_ID+"/"+crypto.randomUUID()+"-"+(safeName||"portfolio-file");
+        uploadedVerificationPath=storagePath;
         const {error:uploadError}=await sb.storage.from("portfolio-files").upload(storagePath,portfolioFile,{contentType:portfolioFile.type||"application/octet-stream",upsert:false});
         if(uploadError)throw new Error("آپلود فایل انجام نشد: "+uploadError.message);
         portfolio_url=sb.storage.from("portfolio-files").getPublicUrl(storagePath).data.publicUrl;
@@ -2152,10 +2159,11 @@ function renderVerificationForm(){
         "توضیحات: "+(details||"ندارد")
       ].join("\n")
       const {error}=await sb.from("verification_requests").insert({request_code,full_name,username,eitaa,activity,portfolio_url,details,status:"pending",admin_note:""});if(error)throw error;
+      uploadedVerificationPath=null;
       result.innerHTML=`<div class="verification-result"><b>درخواستت ثبت شد!</b><p class="muted">کد پیگیری:</p><div class="verification-code">${esc(request_code)}</div><div class="acts" style="margin-top:14px"><button class="btn" type="button" id="copyVerificationMessage">کپی پیام آماده</button><a class="btn g" href="https://eitaa.com/sobhn1890" target="_blank" rel="noopener">رفتن به ایتای ادمین @sobhn1890</a></div><p class="muted">پیام کپی‌شده رو در ایتا ارسال کن. ثبت درخواست به معنی تأیید تیک نیست.</p></div>`;
       $("#copyVerificationMessage").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(message);}catch(e){const ta=document.createElement("textarea");ta.value=message;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}toast("پیام کپی شد.");});
       ev.target.reset();
-    }catch(error){err.textContent=error.code==="23505"||/verification_requests_one_per_username_idx|verification_requests_one_pending_per_username_idx|duplicate key/i.test(error.message||"")?"برای این حساب یک درخواست در انتظار بررسی وجود دارد؛ تا مشخص شدن نتیجه، درخواست دیگری ثبت نمی‌شود.":(error.message||"ثبت درخواست ناموفق بود.");}finally{btn.disabled=false;btn.textContent="ثبت درخواست و دریافت کد پیگیری";}
+    }catch(error){if(uploadedVerificationPath)await sb.storage.from("portfolio-files").remove([uploadedVerificationPath]).catch(()=>{});err.textContent=error.code==="23505"||/verification_requests_one_per_username_idx|verification_requests_one_pending_per_username_idx|duplicate key/i.test(error.message||"")?"برای این حساب یک درخواست در انتظار بررسی وجود دارد؛ تا مشخص شدن نتیجه، درخواست دیگری ثبت نمی‌شود.":(error.message||"ثبت درخواست ناموفق بود.");}finally{btn.disabled=false;btn.textContent="ثبت درخواست و دریافت کد پیگیری";}
   });
 }
 function notificationMuted(){try{return localStorage.getItem("ec_notifications_muted_"+MY_ID)==="1";}catch{return false;}}
