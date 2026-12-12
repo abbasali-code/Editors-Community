@@ -110,6 +110,31 @@ with check (
   )
 );
 
+-- Verification applications are restricted to the signed-in owner of an eligible editor profile.
+revoke insert on table public.verification_requests from public, anon;
+grant insert on table public.verification_requests to authenticated;
+
+drop policy if exists "Anyone can submit verification requests" on public.verification_requests;
+drop policy if exists "Editors can submit own verification requests" on public.verification_requests;
+create policy "Editors can submit own verification requests"
+on public.verification_requests
+for insert
+to authenticated
+with check (
+  status = 'pending'
+  and admin_note = ''
+  and reviewed_at is null
+  and exists (
+    select 1
+    from public.editors e
+    where e.id = (select auth.uid())
+      and lower(btrim(e.name)) = lower(btrim(username))
+      and e.is_verified is not true
+      and jsonb_typeof(coalesce(e.portfolio, '[]'::jsonb)) = 'array'
+      and jsonb_array_length(coalesce(e.portfolio, '[]'::jsonb)) >= 6
+  )
+);
+
 -- 4) A user cannot promote their own membership tier by updating their editor row.
 -- Admins can still manage verification; the trusted service role can create/approve
 -- profiles through the existing manage-editors Edge Function.
@@ -138,6 +163,9 @@ before update of is_verified, membership_level
 on public.editors
 for each row
 execute function public.guard_editor_verification();
+
+-- This DDL event trigger needs no direct client EXECUTE privilege.
+revoke all on function public.rls_auto_enable() from public, anon, authenticated;
 
 -- 5) Remove executable/web document upload types from the public portfolio bucket.
 -- Existing files and their public URLs are not deleted; code samples continue as text/plain.
@@ -199,6 +227,623 @@ with check (
       )
     )
   )
+);
+
+-- Verification request attachments are owner-scoped and use the same safe MIME allowlist.
+drop policy if exists "Editors upload own verification request files" on storage.objects;
+create policy "Editors upload own verification request files"
+on storage.objects
+for insert
+to authenticated
+with check (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'verification-requests'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and exists (
+    select 1
+    from public.editors e
+    where e.id = (select auth.uid())
+      and e.is_verified is not true
+      and jsonb_typeof(coalesce(e.portfolio, '[]'::jsonb)) = 'array'
+      and jsonb_array_length(coalesce(e.portfolio, '[]'::jsonb)) >= 6
+  )
+  and split_part(name, '/', 3) ~* '^[0-9a-f-]{36}-.+\.(jpg|jpeg|png|webp|gif|mp4|webm|mov|m4v|pdf)
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+
+  and case
+    when coalesce(metadata ->> 'size', '') ~ '^[0-9]+
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+
+      then (metadata ->> 'size')::bigint between 1 and 20 * 1024 * 1024
+    else false
+  end
+  and (
+    (lower(metadata ->> 'mimetype') = 'image/jpeg' and lower(name) ~ '\.(jpg|jpeg)
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'image/png' and lower(name) ~ '\.png
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'image/webp' and lower(name) ~ '\.webp
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'image/gif' and lower(name) ~ '\.gif
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'video/mp4' and lower(name) ~ '\.mp4
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'video/webm' and lower(name) ~ '\.webm
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'video/quicktime' and lower(name) ~ '\.(mov|m4v)
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+    or (lower(metadata ->> 'mimetype') = 'application/pdf' and lower(name) ~ '\.pdf
+drop policy if exists "Applicants delete own membership assets" on storage.objects;
+create policy "Applicants delete own membership assets"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'applications'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
+  and (storage.foldername(name))[3] in ('avatar', 'portfolio')
+);
+
+-- 6) Fail the migration if a key privilege or policy is not in the expected state.
+do $checks$
+begin
+  if has_table_privilege('anon', 'public.editors', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+    raise exception 'Public SELECT is still granted on private editor data';
+  end if;
+
+  if not has_table_privilege('anon', 'public.public_editors', 'SELECT') then
+    raise exception 'The public editor projection is not readable by anon';
+  end if;
+
+  if has_table_privilege('anon', 'public.employers', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+    raise exception 'Private employer fields are still publicly readable';
+  end if;
+
+  if not has_column_privilege('anon', 'public.employers', 'display_name', 'SELECT')
+     or not has_column_privilege('anon', 'public.employers', 'contact_id', 'SELECT') then
+    raise exception 'Required public employer directory fields are not readable';
+  end if;
+
+  if has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
+    raise exception 'Authenticated users can still update membership_level';
+  end if;
+
+  if has_table_privilege('anon', 'public.membership_applications', 'INSERT') then
+    raise exception 'Anonymous membership application inserts are still granted';
+  end if;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'Applicants can upload membership assets'
+  ) then
+    raise exception 'The old anonymous membership upload policy still exists';
+  end if;
+end;
+$checks$;
+)
+  )
+);
+
+drop policy if exists "Editors delete own verification request files" on storage.objects;
+create policy "Editors delete own verification request files"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'portfolio-files'
+  and (storage.foldername(name))[1] = 'verification-requests'
+  and (storage.foldername(name))[2] = (select auth.uid())::text
 );
 
 -- The client removes partially-uploaded application assets after an insert failure.
