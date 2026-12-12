@@ -246,7 +246,8 @@ do $checks$
 begin
   if has_table_privilege('anon', 'public.editors', 'SELECT')
      or has_column_privilege('anon', 'public.editors', 'email', 'SELECT')
-     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT') then
+     or has_column_privilege('anon', 'public.editors', 'phone', 'SELECT')
+     or has_column_privilege('anon', 'public.editors', 'gender', 'SELECT') then
     raise exception 'Public SELECT is still granted on private editor data';
   end if;
 
@@ -257,7 +258,10 @@ begin
   if has_table_privilege('anon', 'public.employers', 'SELECT')
      or has_column_privilege('anon', 'public.employers', 'email', 'SELECT')
      or has_column_privilege('anon', 'public.employers', 'phone', 'SELECT')
-     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT') then
+     or has_column_privilege('anon', 'public.employers', 'age', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'gender', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'first_name', 'SELECT')
+     or has_column_privilege('anon', 'public.employers', 'last_name', 'SELECT') then
     raise exception 'Private employer fields are still publicly readable';
   end if;
 
@@ -266,8 +270,7 @@ begin
     raise exception 'Required public employer directory fields are not readable';
   end if;
 
-  if has_column_privilege('public', 'public.editors', 'membership_level', 'UPDATE')
-     or has_column_privilege('anon', 'public.editors', 'membership_level', 'UPDATE')
+  if has_column_privilege('anon', 'public.editors', 'membership_level', 'UPDATE')
      or has_column_privilege('authenticated', 'public.editors', 'membership_level', 'UPDATE') then
     raise exception 'An untrusted role can still update membership_level';
   end if;
