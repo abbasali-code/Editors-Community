@@ -243,8 +243,7 @@ begin
   if exists (
     select 1
     from pg_db_role_setting s
-    join pg_roles r on r.oid = s.setrole
-    where r.rolname = 'authenticator'
+    where s.setrole in (0, (select oid from pg_roles where rolname = 'authenticator'))
       and exists (
         select 1 from unnest(s.setconfig) cfg
         where cfg like 'pgrst.db_schemas=%'
