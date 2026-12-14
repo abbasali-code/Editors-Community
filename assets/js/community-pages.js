@@ -94,7 +94,7 @@
         '<section class="ec-home-section" id="about"><div class="ec-section-heading"><div><span class="eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"هدف ما چیست؟")+'</h2></div></div>'+
           '<div class="ec-about-grid"><article class="ec-about-main"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></article>'+
           '<div class="ec-about-points">'+(CFG.about?.pillars||[]).slice(0,3).map((item,index)=>'<article><span>۰'+fa(index+1)+'</span><div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></div></section>'+
-        '<section class="ec-home-section"><div class="ec-section-heading"><div><span class="eyebrow">خدمات انجمن</span><h2>چه تخصص‌هایی اینجا کنار هم هستند؟</h2></div><a class="ec-text-link" href="#/directory">مشاهدهٔ اعضا <i class="bi bi-arrow-left"></i></a></div>'+
+        '<section id="services" class="ec-home-section"><div class="ec-section-heading"><div><span class="eyebrow">خدمات انجمن</span><h2>چه تخصص‌هایی اینجا کنار هم هستند؟</h2></div><a class="ec-text-link" href="#/directory">مشاهدهٔ اعضا <i class="bi bi-arrow-left"></i></a></div>'+
           '<div class="ec-service-grid">'+services.map((item,index)=>'<article class="ec-service-card"><span>۰'+fa(index+1)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></article>').join("")+'</div></section>'+
         '<section class="ec-join-section"><div><span class="eyebrow">به جمع ما بپیوند</span><h2>مهارتت را معرفی کن؛ فرصت همکاری بساز.</h2><p>برای عضویت به‌عنوان ادیتور یا شروع همکاری به‌عنوان کارفرما، درخواستت را ثبت کن.</p></div>'+
           '<div class="ec-join-actions"><a class="btn" href="#/join/editor">عضویت ادیتور</a><a class="btn g" href="#/join/employer">عضویت کارفرما</a></div></section>'+
@@ -108,7 +108,7 @@
           '<a href="academy.html"><i class="bi bi-mortarboard"></i><span><b>آموزشگاه انجمن</b><small>دوره‌ها و آموزش‌های منتشرشده</small></span><i class="bi bi-arrow-left"></i></a></div></section>'+
         '<section class="ec-home-section"><div class="ec-section-heading"><div><span class="eyebrow">ارتباط با انجمن</span><h2>از راه‌های رسمی همراه ما باش</h2></div></div>'+
           '<div class="ec-home-social">'+HOME_SOCIALS.map(social=>'<a href="'+esc(social.url)+'" target="_blank" rel="noopener noreferrer"><i class="bi '+social.icon+'"></i><span><b>'+esc(social.name)+'</b><small>'+esc(social.handle)+'</small></span><i class="bi bi-arrow-up-left"></i></a>').join("")+'</div></section>'+
-        '<section class="ec-feedback-section"><div><span class="eyebrow">صدای تو مهم است</span><h2>پیشنهاد یا بازخوردی داری؟</h2><p>نظرت را دربارهٔ انجمن برای ما بفرست تا در بهبود تجربهٔ اعضا از آن استفاده کنیم.</p></div>'+
+        '<section id="contact" class="ec-feedback-section"><div><span class="eyebrow">صدای تو مهم است</span><h2>پیشنهاد یا بازخوردی داری؟</h2><p>نظرت را دربارهٔ انجمن برای ما بفرست تا در بهبود تجربهٔ اعضا از آن استفاده کنیم.</p></div>'+
           '<form class="ec-feedback-form" id="ecFeedbackForm"><label for="ecFeedbackCategory">موضوع بازخورد</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select>'+
           '<label for="ecFeedbackMessage">متن بازخورد</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="نظرت را اینجا بنویس…"></textarea><button class="btn" type="submit">ارسال بازخورد</button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p></form></section>'+
       '</div>';
@@ -390,10 +390,13 @@
     originalRenderNav();
     const nav=document.getElementById("nav");
     if(!nav)return;
-    const links='<a href="#/directory"><i class="bi bi-people"></i> فهرست اعضا</a><a href="#/projects"><i class="bi bi-briefcase"></i> فرصت‌های همکاری</a><a href="#/news"><i class="bi bi-newspaper"></i> اخبار و رویدادها</a><a href="#/leaderboard"><i class="bi bi-trophy"></i> ادیتوران برتر</a>';
+    nav.querySelectorAll('a[data-sec],a[href="#announcements"]').forEach(link=>link.remove());
+    const links='<a href="#about"><i class="bi bi-info-circle"></i> دربارهٔ انجمن</a><a href="#services"><i class="bi bi-grid"></i> خدمات</a><a href="#/directory"><i class="bi bi-people"></i> فهرست اعضا</a><a href="#/projects"><i class="bi bi-briefcase"></i> فرصت‌های همکاری</a><a href="#/news"><i class="bi bi-newspaper"></i> اخبار و رویدادها</a><a href="#/leaderboard"><i class="bi bi-trophy"></i> ادیتوران برتر</a>';
     const marker=nav.querySelector('a[href="#/join"]');
     if(marker)marker.insertAdjacentHTML("beforebegin",links);
     else nav.insertAdjacentHTML("beforeend",links);
+    const footerNav=document.getElementById("fNav");
+    if(footerNav)footerNav.innerHTML='<a href="#about">دربارهٔ انجمن</a><a href="#services">خدمات</a><a href="#/directory">فهرست اعضا</a><a href="#/projects">فرصت‌های همکاری</a><a href="#/news">اخبار و رویدادها</a><a href="#/leaderboard">ادیتوران برتر</a>';
     if(ROLE==="admin")nav.insertAdjacentHTML("beforeend",'<a href="#/admin/news"><i class="bi bi-newspaper"></i> مدیریت اخبار</a><a href="#/admin/feedback"><i class="bi bi-chat-square-text"></i> بازخوردها</a>');
   };
 
@@ -420,6 +423,11 @@
   const originalRoute=route;
   route=async function(){
     const hash=location.hash||"#/";
+    if(hash==="#/#editors"||hash==="#editors"||hash==="#announcements"){
+      setMenuOpen(false);
+      if(hash==="#announcements")renderProjectsPage();else renderDirectoryPage();
+      return;
+    }
     if(["#/directory","#/projects","#/news","#/leaderboard"].includes(hash)){
       setMenuOpen(false);
       if(hash==="#/directory")renderDirectoryPage();
