@@ -176,7 +176,7 @@
         }
         const date=item.published_at?new Date(item.published_at).toLocaleDateString("fa-IR"):"";
         const image=item.cover_image_url?'<img class="ec-article-cover" src="'+esc(item.cover_image_url)+'" alt="" loading="lazy">':"";
-        host.innerHTML='<div class="ec-page wrap"><a class="ec-back-link" href="#/news">بازگشت به اخبار و رویدادها</a><article class="ec-article"><div class="ec-article-top"><span class="ec-news-kind">'+esc(NEWS_KINDS[item.kind]||"خبر")+'</span><time>'+esc(date)+'</time></div><h1>'+esc(item.title)+'</h1>'+(item.summary?'<p class="ec-article-summary">'+esc(item.summary)+'</p>':"")+image+'<div class="ec-article-body">'+esc(item.body)+'</div><a class="btn g" href="#/news">بازگشت به اخبار</a></article>');
+        host.innerHTML='<div class="ec-page wrap"><a class="ec-back-link" href="#/news">بازگشت به اخبار و رویدادها</a><article class="ec-article"><div class="ec-article-top"><span class="ec-news-kind">'+esc(NEWS_KINDS[item.kind]||"خبر")+'</span><time>'+esc(date)+'</time></div><h1>'+esc(item.title)+'</h1>'+(item.summary?'<p class="ec-article-summary">'+esc(item.summary)+'</p>':"")+image+'<div class="ec-article-body">'+esc(item.body)+'</div><a class="btn g" href="#/news">بازگشت به اخبار</a></article></div>';
         return;
       }
       const list=document.getElementById("ec-news-list");
