@@ -9,6 +9,7 @@
   const NEWS_KINDS = {news:"خبر",announcement:"اطلاعیه",event:"رویداد"};
   const NEWS_CATEGORIES = ["all","news","announcement","event"];
   let newsFilter = "all";
+  let leaderboardCategory = "";
   let adminNewsCache = [];
   let adminFeedbackCache = [];
 
@@ -20,7 +21,8 @@
 
   function newsCard(item,compact=false){
     const kind=NEWS_KINDS[item.kind]||"خبر";
-    const date=item.published_at?new Date(item.published_at).toLocaleDateString("fa-IR"):"";
+    const dateSource=item.kind==="event"&&item.event_starts_at?item.event_starts_at:item.published_at;
+    const date=dateSource?new Date(dateSource).toLocaleDateString("fa-IR"):"";
     const image=item.cover_image_url
       ? '<img class="ec-news-image" src="'+esc(item.cover_image_url)+'" alt="" loading="lazy" decoding="async">'
       : '<div class="ec-news-placeholder"><i class="bi '+(item.kind==="event"?"bi-calendar-event":item.kind==="announcement"?"bi-megaphone":"bi-newspaper")+'"></i></div>';
@@ -37,7 +39,7 @@
       ? '<img src="'+esc(editor.avatar_url)+'" alt="" loading="lazy" decoding="async">'
       : esc(editor.avatar_emoji||ini(editor.name));
     return '<article class="ec-verified-card"><a class="ec-verified-avatar" href="#/editor/'+encodeURIComponent(editor.id)+'">'+avatar+'</a>'+
-      '<div class="ec-verified-copy"><h3>'+esc(editor.name)+' <i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأییدشده"></i></h3>'+
+      '<div class="ec-verified-copy"><h3>'+esc(editor.name)+(editor.is_verified?' <i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأییدشده"></i>':"")+'</h3>'+
       '<p>'+esc(editor.role||"عضو انجمن")+'</p><span>'+esc(professionLabels(editor.professions).slice(0,2).join(" · ")||"عضو تأییدشده")+'</span></div>'+
       '<a class="ec-icon-link" href="#/editor/'+encodeURIComponent(editor.id)+'" aria-label="مشاهدهٔ پروفایل"><i class="bi bi-arrow-up-left"></i></a></article>';
   }
@@ -174,7 +176,7 @@
         }
         const date=item.published_at?new Date(item.published_at).toLocaleDateString("fa-IR"):"";
         const image=item.cover_image_url?'<img class="ec-article-cover" src="'+esc(item.cover_image_url)+'" alt="" loading="lazy">':"";
-        host.innerHTML=pageShell(NEWS_KINDS[item.kind]||"خبر","", "",'<article class="ec-article"><div class="ec-article-top"><span class="ec-news-kind">'+esc(NEWS_KINDS[item.kind]||"خبر")+'</span><time>'+esc(date)+'</time></div><h1>'+esc(item.title)+'</h1>'+(item.summary?'<p class="ec-article-summary">'+esc(item.summary)+'</p>':"")+image+'<div class="ec-article-body">'+esc(item.body)+'</div><a class="btn g" href="#/news">بازگشت به اخبار</a></article>');
+        host.innerHTML='<div class="ec-page wrap"><a class="ec-back-link" href="#/news">بازگشت به اخبار و رویدادها</a><article class="ec-article"><div class="ec-article-top"><span class="ec-news-kind">'+esc(NEWS_KINDS[item.kind]||"خبر")+'</span><time>'+esc(date)+'</time></div><h1>'+esc(item.title)+'</h1>'+(item.summary?'<p class="ec-article-summary">'+esc(item.summary)+'</p>':"")+image+'<div class="ec-article-body">'+esc(item.body)+'</div><a class="btn g" href="#/news">بازگشت به اخبار</a></article>');
         return;
       }
       const list=document.getElementById("ec-news-list");
@@ -194,18 +196,15 @@
   function renderLeaderboardPage(){
     VIEW="leaderboard";
     const categories=Array.isArray(LEADERBOARD_CATEGORIES)?LEADERBOARD_CATEGORIES:[];
-    const current=categories.find(item=>item.id===newsFilter)||categories[0];
+    const current=categories.find(item=>item.id===leaderboardCategory)||categories[0];
     const selected=current?current.id:"";
+    leaderboardCategory=selected;
     const ids=Array.isArray(CFG.leaderboards?.[selected])?CFG.leaderboards[selected]:[];
     const ranked=ids.slice(0,10).map((id,index)=>({editor:EDS.find(editor=>editor.id===id),rank:index+1})).filter(item=>item.editor);
     const categoryButtons=categories.map(item=>'<button type="button" class="chip '+(item.id===selected?"on":"")+'" data-ec-leaderboard-category="'+esc(item.id)+'">'+esc(item.title)+'</button>').join("");
     const list=ranked.map(item=>'<article class="ec-rank-card"><b class="ec-rank-number">'+fa(item.rank)+'</b>'+verifiedCard(item.editor)+'</article>').join("");
     app().innerHTML=pageShell("رتبه‌بندی انجمن","ادیتوران برتر","رتبه‌بندی اعضا در حرفه‌های مختلف؛ رتبه‌ها را مدیر انجمن تعیین می‌کند.",
       '<div class="ec-news-filters">'+categoryButtons+'</div><div class="ec-ranking-list">'+(ranked.length?list:emptyState("رتبه‌بندی هنوز تکمیل نشده است","پس از انتخاب اعضای برتر توسط مدیر، فهرست این حرفه نمایش داده می‌شود."))+'</div>');
-    app().querySelectorAll("[data-ec-leaderboard-category]").forEach(button=>button.addEventListener("click",()=>{
-      newsFilter=button.dataset.ecLeaderboardCategory;
-      renderLeaderboardPage();
-    }));
   }
 
   async function submitCommunityFeedback(form){
@@ -480,10 +479,8 @@
       return;
     }
     const category=event.target.closest("[data-ec-leaderboard-category]");
-    if(category){newsFilter=category.dataset.ecLeaderboardCategory;renderLeaderboardPage();return;}
+    if(category){leaderboardCategory=category.dataset.ecLeaderboardCategory;renderLeaderboardPage();return;}
   });
 
-  // Preserve the existing menu and profile pages; route only the newly separated sections here.
-  const currentHash=location.hash||"#/";
-  if(currentHash==="#/directory"||currentHash==="#/projects"||currentHash==="#/news"||currentHash==="#/leaderboard"||currentHash.startsWith("#/news/"))route().catch(error=>toast(error.message));
+  // The main app initializer invokes the wrapped router after session and data loading.
 })();
