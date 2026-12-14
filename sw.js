@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261212.7';
+const APP_VERSION = '20261214.1';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -18,10 +18,12 @@ const PRECACHE_URLS = [
   './assets/vendor/supabase.min.js',
   './assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
   './assets/css/index.css',
+  './assets/css/community-pages.css',
   './assets/css/theme-switcher.css',
   './assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   './cache.js',
   './assets/js/index.js',
+  './assets/js/community-pages.js',
   './assets/js/theme-switcher.js',
   './assets/fonts/Doran-Bold.woff2',
   './assets/fonts/Doran-Medium.woff2'
