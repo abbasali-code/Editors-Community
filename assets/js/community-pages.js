@@ -88,8 +88,8 @@
     app().innerHTML=
       '<div class="ec-home wrap">'+
         '<section class="ec-home-stats" aria-label="آمار انجمن">'+
-          '<div class="ec-section-intro"><span class="eyebrow">انجمن ادیتوران طراحی</span><h1>جامعه‌ای برای رشد، معرفی و همکاری</h1><p>متخصصان خلاق را بشناس، توانایی‌هایت را معرفی کن و فرصت‌های همکاری را پیدا کن.</p></div>'+
           '<div class="ec-stats-grid">'+stats.map(stat=>'<article class="ec-stat-card"><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><span>'+esc(stat.label)+'</span></article>').join("")+'</div>'+
+          '<div class="ec-section-intro"><span class="eyebrow">انجمن ادیتوران طراحی</span><h1>جامعه‌ای برای رشد، معرفی و همکاری</h1><p>متخصصان خلاق را بشناس، توانایی‌هایت را معرفی کن و فرصت‌های همکاری را پیدا کن.</p></div>'+
         '</section>'+
         '<section class="ec-home-section" id="about"><div class="ec-section-heading"><div><span class="eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"هدف ما چیست؟")+'</h2></div></div>'+
           '<div class="ec-about-grid"><article class="ec-about-main"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></article>'+
@@ -167,18 +167,22 @@
     host.innerHTML=pageShell("اخبار و رویدادها","اخبار انجمن","اطلاعیه‌ها، رویدادها و خبرهای رسمی انجمن ادیتوران طراحی را دنبال کن.",
       '<div class="ec-news-filters">'+NEWS_CATEGORIES.map(category=>'<button type="button" class="chip '+(category===newsFilter?"on":"")+'" data-ec-news-filter="'+category+'">'+esc(category==="all"?"همه":NEWS_KINDS[category])+'</button>').join("")+'</div><div class="ec-news-grid" id="ec-news-list"><div class="ec-loading">در حال دریافت خبرها…</div></div>');
     try{
-      const items=await readPublicNews();
       if(slug){
-        const item=items.find(entry=>entry.slug===slug);
+        const {data:item,error}=await sb.from("community_news")
+          .select("id,title,slug,summary,body,kind,cover_image_url,published_at,event_starts_at,is_pinned")
+          .eq("slug",slug).eq("status","published").maybeSingle();
+        if(error)throw error;
         if(!item){
           host.innerHTML=pageShell("اخبار انجمن","خبر پیدا نشد","این خبر وجود ندارد یا دیگر منتشر نیست.",emptyState("مطلب در دسترس نیست","به فهرست اخبار برگرد و مطالب منتشرشده را ببین."));
           return;
         }
-        const date=item.published_at?new Date(item.published_at).toLocaleDateString("fa-IR"):"";
+        const dateSource=item.kind==="event"&&item.event_starts_at?item.event_starts_at:item.published_at;
+        const date=dateSource?new Date(dateSource).toLocaleDateString("fa-IR"):"";
         const image=item.cover_image_url?'<img class="ec-article-cover" src="'+esc(item.cover_image_url)+'" alt="" loading="lazy">':"";
         host.innerHTML='<div class="ec-page wrap"><a class="ec-back-link" href="#/news">بازگشت به اخبار و رویدادها</a><article class="ec-article"><div class="ec-article-top"><span class="ec-news-kind">'+esc(NEWS_KINDS[item.kind]||"خبر")+'</span><time>'+esc(date)+'</time></div><h1>'+esc(item.title)+'</h1>'+(item.summary?'<p class="ec-article-summary">'+esc(item.summary)+'</p>':"")+image+'<div class="ec-article-body">'+esc(item.body)+'</div><a class="btn g" href="#/news">بازگشت به اخبار</a></article></div>';
         return;
       }
+      const items=await readPublicNews();
       const list=document.getElementById("ec-news-list");
       const filtered=newsFilter==="all"?items:items.filter(item=>item.kind===newsFilter);
       list.innerHTML=filtered.length?filtered.map(item=>newsCard(item)).join(""):emptyState("خبری در این دسته وجود ندارد","دستهٔ دیگری را انتخاب کن.");
@@ -381,6 +385,12 @@
     if(marker)marker.insertAdjacentHTML("beforebegin",html);
     else tabs.insertAdjacentHTML("beforeend",html);
   }
+
+  const originalLoadEmployers=loadEmployers;
+  loadEmployers=async function(){
+    await originalLoadEmployers();
+    if(VIEW==="directory"&&document.getElementById("directoryType")?.value==="employers")renderEmployers();
+  };
 
   const originalRenderHome=renderHome;
   renderHome=renderCommunityHome;
