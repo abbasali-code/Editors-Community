@@ -20,3 +20,8 @@ Supabase JS `2.120.0` and Bootstrap Icons `1.11.3` are stored locally under `ass
 - Service worker updates: checked on every page load.
 
 No `?v=` query parameters are required for local assets.
+
+
+## Community pages update (2026-12-14)
+
+The home page now loads `assets/css/community-pages.css` and `assets/js/community-pages.js`. Keep both paths in `PRECACHE_URLS` in `sw.js` and increment `APP_VERSION` whenever a new static release is published. News and feedback storage is defined in `database/community-content.sql`; review and apply that SQL separately before enabling those database-backed features.
