@@ -175,3 +175,76 @@
   .ec-admin-news-row{align-items:flex-start;flex-direction:column}
   .ec-admin-row-actions{width:100%}
 }
+
+
+/* Mobile-only homepage redesign: compact, clear, thumb-friendly */
+.ec-mobile-about{display:none}
+@media(max-width:620px){
+  .ec-home{width:100%;max-width:none;padding:0 16px 28px}
+  .ec-home-stats{padding:18px 0 0!important}
+  .ec-home .ec-section-intro{position:relative;text-align:right;margin:14px 0 0;padding:22px 18px 18px;border:1px solid var(--ln);border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f8fafc 72%);box-shadow:0 8px 24px rgba(20,36,58,.06)}
+  .ec-section-intro .eyebrow{display:inline-flex;margin-bottom:9px;padding:5px 10px;border-radius:999px;background:rgba(var(--pri-rgb),.2);font-size:11px}
+  .ec-section-intro h1{font-size:clamp(25px,7vw,32px);line-height:1.45;margin:0}
+  .ec-section-intro>p{font-size:13px;line-height:1.9;margin:8px 0 0;color:var(--mu)}
+  .ec-stats-grid{gap:8px}
+  .ec-stat-card{min-width:0;padding:12px 5px;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(20,36,58,.035)}
+  .ec-stat-card strong{font-size:clamp(25px,7vw,31px);line-height:1.25}
+  .ec-stat-card span{font-size:10px;line-height:1.5}
+  .ec-mobile-about{display:block;margin-top:13px;border:1px solid rgba(var(--pri-rgb),.5);border-radius:13px;background:#fff;overflow:hidden}
+  .ec-mobile-about summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;font-size:13px;font-weight:800;cursor:pointer;list-style:none}
+  .ec-mobile-about summary::-webkit-details-marker{display:none}
+  .ec-mobile-about summary:after{content:"＋";font-size:18px;color:var(--acc)}
+  .ec-mobile-about[open] summary:after{content:"−"}
+  .ec-mobile-about .ec-mobile-about-copy{padding:0 13px 13px;color:var(--mu);font-size:12px;line-height:2}
+  .ec-mobile-about .ec-mobile-about-copy p{margin:0}
+  .ec-mobile-about .ec-mobile-about-copy ul{padding-inline-start:18px;margin:8px 0 0}
+  .ec-home #about{display:none}
+  .ec-home section.ec-home-section{padding-top:28px}
+  .ec-section-heading{gap:8px;margin-bottom:13px;padding-bottom:10px}
+  .ec-section-heading h2{font-size:21px;line-height:1.5}
+  .ec-section-heading p{font-size:11px;line-height:1.8}
+  .ec-section-heading .eyebrow{font-size:10px}
+  .ec-section-heading>a{font-size:11px}
+  .ec-service-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .ec-service-card{padding:13px 12px;border-radius:13px}
+  .ec-service-card>span{font-size:15px}
+  .ec-service-card h3{font-size:17px;line-height:1.5;margin:7px 0 4px}
+  .ec-service-card p{font-size:11px;line-height:1.8}
+  .ec-join-section{margin-top:22px;padding:18px;border-radius:17px}
+  .ec-join-section h2{font-size:22px;line-height:1.5}
+  .ec-join-section p{font-size:12px;line-height:1.9}
+  .ec-join-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ec-join-actions .btn{min-height:44px;padding:10px 7px;font-size:14px;white-space:normal}
+  .ec-verified-grid{gap:8px}
+  .ec-verified-card{padding:11px;border-radius:13px}
+  .ec-news-card.compact{grid-template-columns:94px minmax(0,1fr);border-radius:13px}
+  .ec-news-card.compact .ec-news-copy{padding:9px}
+  .ec-news-card.compact .ec-news-copy h3{font-size:14px;line-height:1.55}
+  .ec-news-card.compact .ec-news-meta{font-size:9px}
+  .ec-news-card.compact .ec-text-link{font-size:10px}
+  .ec-feature-links{gap:8px}
+  .ec-feature-links>a{padding:13px;border-radius:12px}
+  .ec-feature-links b{font-size:13px}
+  .ec-feature-links small{font-size:10px}
+  .ec-home-social{gap:8px}
+  .ec-home-social>a{padding:11px;border-radius:12px}
+  .ec-home-social b{font-size:12px}
+  .ec-home-social small{font-size:9px}
+  .ec-feedback-section{margin-top:25px;padding:16px;border-radius:15px}
+  .ec-feedback-section h2{font-size:22px}
+  .ec-feedback-section p{font-size:12px;line-height:1.9}
+  .ec-feedback-form{gap:7px}
+  .ec-feedback-form select,.ec-feedback-form textarea{font-size:13px;padding:10px}
+  .ec-feedback-form .btn{width:100%;justify-self:stretch}
+}
+@media(max-width:380px){
+  .ec-home{padding-inline:12px}
+  .ec-home .ec-section-intro{padding:18px 14px}
+  .ec-section-intro h1{font-size:25px}
+  .ec-stats-grid{gap:6px}
+  .ec-stat-card{padding:10px 4px}
+  .ec-stat-card strong{font-size:24px}
+  .ec-stat-card span{font-size:9px}
+  .ec-service-card{padding:11px 9px}
+  .ec-join-actions .btn{font-size:12px}
+}
