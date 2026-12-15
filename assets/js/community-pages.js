@@ -89,7 +89,7 @@
       '<div class="ec-home wrap">'+
         '<section class="ec-home-stats" aria-label="آمار انجمن">'+
           '<div class="ec-stats-grid">'+stats.map(stat=>'<article class="ec-stat-card"><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><span>'+esc(stat.label)+'</span></article>').join("")+'</div>'+
-          '<div class="ec-section-intro"><span class="eyebrow">انجمن ادیتوران طراحی</span><h1>جامعه‌ای برای رشد، معرفی و همکاری</h1><p>متخصصان خلاق را بشناس، توانایی‌هایت را معرفی کن و فرصت‌های همکاری را پیدا کن.</p></div>'+
+          '<div class="ec-section-intro"><span class="eyebrow">انجمن ادیتوران طراحی</span><h1>جامعه‌ای برای رشد، معرفی و همکاری</h1><p>متخصصان خلاق را بشناس، توانایی‌هایت را معرفی کن و فرصت‌های همکاری را پیدا کن.</p><details class="ec-mobile-about"><summary>انجمن دقیقاً چه کاری انجام می‌دهد؟</summary><div class="ec-mobile-about-copy"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p><ul>'+(CFG.about?.pillars||[]).slice(0,3).map(item=>'<li><b>'+esc(item.title)+'</b> — '+esc(item.text)+'</li>').join("")+'</ul></div></details></div>'+
         '</section>'+
         '<section class="ec-home-section" id="about"><div class="ec-section-heading"><div><span class="eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"هدف ما چیست؟")+'</h2></div></div>'+
           '<div class="ec-about-grid"><article class="ec-about-main"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></article>'+
