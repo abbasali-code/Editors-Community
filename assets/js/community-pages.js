@@ -85,6 +85,35 @@
       {value:fa(verified.length),label:"عضو تأییدشده"},
       {value:"…",id:"ec-stat-courses",label:"آموزش منتشرشده"}
     ];
+    if(window.matchMedia("(max-width: 700px)").matches){
+      app().innerHTML=
+        '<main class="ec-home-mobile">'+
+          '<section class="ecm-hero">'+
+            '<div class="ecm-brand"><span class="ecm-mark"><i class="bi bi-stars"></i></span><span>انجمن ادیتوران طراحی</span><span class="ecm-live">جامعه خلاق‌ها</span></div>'+
+            '<span class="ecm-kicker">معرفی • یادگیری • همکاری</span>'+
+            '<h1>مهارتت را<br><em>به فرصت تبدیل کن.</em></h1>'+
+            '<p>جایی برای دیده‌شدن ادیتورها، رشد مهارت‌ها و پیدا کردن پروژه‌های تازه.</p>'+
+            '<div class="ecm-hero-actions"><a class="ecm-primary" href="#/join/editor">شروع عضویت <i class="bi bi-arrow-left"></i></a><a class="ecm-secondary" href="#/directory">دیدن اعضا</a></div>'+
+            '<div class="ecm-stats">'+stats.map(stat=>'<div><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><small>'+esc(stat.label)+'</small></div>').join("")+'</div>'+
+          '</section>'+
+          '<section class="ecm-about"><details><summary><span><small>درباره ما</small><b>'+esc(CFG.about?.title||"انجمن چه هدفی دارد؟")+'</b></span><i class="bi bi-plus-lg"></i></summary><div class="ecm-about-body"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p>'+(CFG.about?.pillars||[]).slice(0,3).map(item=>'<div class="ecm-about-point"><b>'+esc(item.title)+'</b><span>'+esc(item.text)+'</span></div>').join("")+'</div></details></section>'+
+          '<section class="ecm-section ecm-shortcuts"><div class="ecm-heading"><div><small>از انجمن استفاده کن</small><h2>از کجا شروع کنیم؟</h2></div></div><div class="ecm-shortcut-grid">'+
+            '<a href="#/directory"><i class="bi bi-people"></i><b>فهرست اعضا</b><small>پیدا کردن ادیتور</small></a>'+
+            '<a href="#/projects"><i class="bi bi-briefcase"></i><b>پروژه‌ها</b><small>فرصت همکاری</small></a>'+
+            '<a href="#/leaderboard"><i class="bi bi-trophy"></i><b>برترین‌ها</b><small>ادیتورهای منتخب</small></a>'+
+            '<a href="academy.html"><i class="bi bi-mortarboard"></i><b>آموزشگاه</b><small>یادگیری و رشد</small></a>'+
+          '</div></section>'+
+          '<section class="ecm-section"><div class="ecm-heading"><div><small>تخصص‌های اعضا</small><h2>خدمات انجمن</h2></div><a href="#/directory">همه اعضا <i class="bi bi-arrow-left"></i></a></div><div class="ecm-service-list">'+services.map(item=>'<article><span class="ecm-service-icon"><i class="bi bi-check2"></i></span><div><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></section>'+
+          '<section class="ecm-join"><small>عضویت در انجمن</small><h2>کارت را شروع کن؛<br>جامعه منتظر توست.</h2><p>به‌عنوان ادیتور تخصصت را معرفی کن یا به‌عنوان کارفرما پروژه ثبت کن.</p><div><a href="#/join/editor">عضویت ادیتور</a><a href="#/join/employer">عضویت کارفرما</a></div></section>'+
+          '<section class="ecm-section"><div class="ecm-heading"><div><small>پروفایل‌های منتخب</small><h2>اعضای تأییدشده</h2></div><a href="#/directory">مشاهده همه <i class="bi bi-arrow-left"></i></a></div><div class="ecm-members">'+(verified.length?verified.map(verifiedCard).join(""):emptyState("هنوز عضوی تیک آبی ندارد","پس از تأیید هویت اعضا، پروفایل آن‌ها اینجا نمایش داده می‌شود."))+'</div></section>'+
+          '<section class="ecm-section"><div class="ecm-heading"><div><small>آخرین به‌روزرسانی‌ها</small><h2>خبرهای انجمن</h2></div><a href="#/news">همه خبرها <i class="bi bi-arrow-left"></i></a></div><div class="ecm-news" id="ec-home-news"><div class="ec-loading">در حال دریافت خبرها…</div></div></section>'+
+          '<section class="ecm-section"><div class="ecm-heading"><div><small>با ما در ارتباط باش</small><h2>شبکه‌های رسمی</h2></div></div><div class="ecm-social">'+HOME_SOCIALS.map(social=>'<a href="'+esc(social.url)+'" target="_blank" rel="noopener noreferrer"><i class="bi '+social.icon+'"></i><span><b>'+esc(social.name)+'</b><small>'+esc(social.handle)+'</small></span><i class="bi bi-arrow-up-left"></i></a>').join("")+'</div></section>'+
+          '<section class="ecm-feedback"><small>بازخورد تو مهم است</small><h2>پیشنهاد یا مشکلی داری؟</h2><p>پیامت را بفرست تا به بهتر شدن انجمن کمک کند.</p><form class="ec-feedback-form" id="ecFeedbackForm"><label for="ecFeedbackCategory">موضوع</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select><label for="ecFeedbackMessage">پیام تو</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="پیامت را اینجا بنویس…"></textarea><button class="btn" type="submit">ارسال بازخورد</button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p></form></section>'+
+        '</main>';
+      loadPublishedCourseCount();
+      loadNewsPreview();
+      return;
+    }
     app().innerHTML=
       '<div class="ec-home wrap">'+
         '<section class="ec-home-stats" aria-label="آمار انجمن">'+
