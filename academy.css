@@ -265,3 +265,15 @@ img{max-width:100%}
   --accent:#FACC15;
   --primary-rgb:250,204,21;
 }
+
+
+/* Teacher directory entry + selected-teacher filter */
+.academy-teacher-filter{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:18px 0 4px;padding:12px 15px;border:1px solid var(--line);border-radius:13px;
+  background:var(--surface);color:var(--text);font-size:13px;
+}
+.academy-teacher-filter span{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.academy-teacher-filter span i{color:var(--accent)}
+.academy-teacher-filter a{color:var(--text);font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+@media(max-width:560px){.academy-teacher-filter{align-items:flex-start;flex-direction:column;gap:6px}}

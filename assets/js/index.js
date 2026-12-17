@@ -451,6 +451,7 @@ function renderNav(){
     + `<a href="#/verification">درخواست تیک آبی</a>`
     + `<a href="#announcements">تابلو اعلانات</a>`
     + `<a href="academy.html"><i class="bi bi-mortarboard"></i> آموزش‌های انجمن</a>`
+    + `<a href="academy-teachers.html"><i class="bi bi-person-video3"></i> مدرس‌های انجمن</a>`
     + (ROLE === "employer" ? "" : `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`)
     + (ROLE === "community_user" ? `<a href="#/" data-act="communityLogout">خروج</a>` : "")
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")

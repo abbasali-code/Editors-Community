@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FACC15">
+  <meta name="description" content="با مدرس‌های تأییدشده آموزشگاه انجمن ادیتوران آشنا شوید و آموزش‌های منتشرشده آن‌ها را ببینید.">
+  <title>مدرس‌های انجمن | آموزشگاه انجمن ادیتوران</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://vtjgszcsmlwjtmebwqnp.supabase.co" crossorigin>
+  <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./assets/css/theme-switcher.css">
+  <link rel="stylesheet" href="./academy-teachers.css">
+  <script src="./assets/vendor/supabase.min.js"></script>
+  <script src="./assets/js/theme-switcher.js" defer></script>
+  <script src="./academy-teachers.js" defer></script>
+  <script src="./cache.js" defer></script>
+</head>
+<body>
+  <div class="teachers-page-bg" aria-hidden="true"></div>
+  <header class="teachers-header">
+    <div class="teachers-header-inner">
+      <a class="teachers-brand" href="index.html" aria-label="بازگشت به انجمن">
+        <img src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="">
+        <span><b>آموزش‌های انجمن</b><small>Editors Community Academy</small></span>
+      </a>
+      <nav class="teachers-nav" aria-label="ناوبری آموزشگاه">
+        <a href="academy.html"><i class="bi bi-collection-play"></i> همه آموزش‌ها</a>
+        <a href="academy-teachers.html" aria-current="page"><i class="bi bi-people"></i> مدرس‌ها</a>
+        <a href="index.html"><i class="bi bi-house"></i> صفحه انجمن</a>
+      </nav>
+      <button class="ec-theme-switcher teachers-theme-switcher" type="button" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر تم">
+        <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
+        <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تغییر تم</small></span>
+        <span class="ec-theme-switcher-track" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="teachers-main">
+    <section class="teachers-hero" aria-labelledby="teachersTitle">
+      <div class="teachers-hero-copy">
+        <span class="teachers-eyebrow"><i class="bi bi-patch-check"></i> یادگیری از تجربه واقعی اعضا</span>
+        <h1 id="teachersTitle">با مدرس‌های انجمن آشنا شو</h1>
+        <p>مدرس‌ها تجربه و مهارت‌شان را در قالب آموزش‌های مستقل، جزوه و دوره‌های چندجلسه‌ای با اعضای انجمن به اشتراک می‌گذارند.</p>
+        <div class="teachers-hero-actions">
+          <a class="teachers-primary-button" href="academy.html"><i class="bi bi-play-circle"></i> دیدن آموزش‌ها</a>
+          <a class="teachers-secondary-button" href="academy.html"><i class="bi bi-person-plus"></i> درخواست مدرس‌شدن</a>
+        </div>
+      </div>
+      <div class="teachers-hero-art" aria-hidden="true">
+        <span class="teachers-art-orbit teachers-art-orbit-one"></span>
+        <span class="teachers-art-orbit teachers-art-orbit-two"></span>
+        <span class="teachers-art-icon"><i class="bi bi-mortarboard"></i></span>
+        <span class="teachers-art-spark teachers-art-spark-one">✦</span>
+        <span class="teachers-art-spark teachers-art-spark-two">✧</span>
+      </div>
+    </section>
+
+    <section class="teachers-overview" aria-label="آمار مدرس‌ها">
+      <article class="teachers-stat">
+        <span class="teachers-stat-icon"><i class="bi bi-person-video3"></i></span>
+        <span><strong id="teacherTotal">—</strong><small>مدرس تأییدشده</small></span>
+      </article>
+      <article class="teachers-stat">
+        <span class="teachers-stat-icon"><i class="bi bi-patch-check-fill"></i></span>
+        <span><strong id="teacherVerified">—</strong><small>دارای تیک آبی</small></span>
+      </article>
+      <article class="teachers-stat">
+        <span class="teachers-stat-icon"><i class="bi bi-collection-play"></i></span>
+        <span><strong id="teacherCourses">—</strong><small>آموزش منتشرشده</small></span>
+      </article>
+    </section>
+
+    <section class="teachers-directory" aria-labelledby="directoryTitle">
+      <div class="teachers-section-heading">
+        <div>
+          <span class="teachers-eyebrow"><i class="bi bi-people"></i> همراهان آموزشگاه</span>
+          <h2 id="directoryTitle">فهرست مدرس‌ها</h2>
+          <p>با انتخاب هر مدرس، آموزش‌های منتشرشده او را یک‌جا ببین.</p>
+        </div>
+        <span class="teachers-result-count" id="teacherResultCount" aria-live="polite"></span>
+      </div>
+
+      <div class="teachers-toolbar">
+        <label class="teachers-search">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input id="teacherSearch" type="search" maxlength="100" placeholder="جست‌وجوی نام، تخصص یا مهارت..." autocomplete="off">
+        </label>
+        <label class="teachers-filter-label" for="teacherFilter">نمایش</label>
+        <select id="teacherFilter" class="teachers-filter">
+          <option value="all">همه مدرس‌ها</option>
+          <option value="verified">فقط دارای تیک آبی</option>
+        </select>
+      </div>
+
+      <div class="teachers-grid" id="teachersGrid" aria-live="polite">
+        <div class="teachers-loading"><span class="teachers-spinner"></span><p>در حال دریافت فهرست مدرس‌ها...</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="teachers-footer">
+    <span>انجمن ادیتوران</span>
+    <a href="academy.html">بازگشت به آموزش‌های انجمن <i class="bi bi-arrow-left"></i></a>
+  </footer>
+</body>
+</html>

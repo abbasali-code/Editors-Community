@@ -46,10 +46,13 @@
   const modalHost = $('#academyModalHost');
   const toastHost = $('#academyToast');
   const clients = {};
+  const rawTeacherFilter = new URLSearchParams(window.location.search).get('instructor') || '';
+  const TEACHER_FILTER = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawTeacherFilter) ? rawTeacherFilter : '';
+
   const state = {
     user:null, activeRole:'community', isAdmin:false, isInstructor:false,
     instructor:null, application:null, courses:[], instructors:{},
-    query:'', category:'all', tag:'', page:'home',
+    query:'', category:'all', tag:'', page:'home', teacherFilter:TEACHER_FILTER,
     course:null, lessons:[], selectedLesson:null, lessonFiles:[],
     likes:0, dislikes:0, myVote:0, reactions:[], comments:[], saved:false, bookmarked:false,
     coverUrls:{}, coverLoading:new Set()
@@ -249,8 +252,10 @@
         '<h1>مهارتت رو یاد بگیر،<br>تجربه‌ات رو به اشتراک بذار.</h1>' +
         '<p>آموزش‌های کاربردی اعضای انجمن؛ از ویدیو و جزوه تا دوره‌های چندجلسه‌ای. ساده، قابل دسترس و با امکان گفت‌وگو با مدرس.</p>' +
         '<div class="hero-actions">' + actionArea +
-        '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a></div>' +
+        '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a>' +
+        '<a class="btn secondary" href="academy-teachers.html"><i class="bi bi-people"></i> مدرس‌های انجمن</a></div>' +
       '</section>' +
+      (state.teacherFilter ? '<div class="academy-teacher-filter"><span><i class="bi bi-person-video3"></i> آموزش‌های ' + esc(state.instructors[state.teacherFilter] || 'مدرس انتخاب‌شده') + '</span><a href="academy.html">نمایش همه آموزش‌ها</a></div>' : '') +
       '<div class="academy-toolbar">' +
         '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجوی عنوان، مدرس، مهارت یا #هشتگ..." value="' + esc(state.query) + '"></label>' +
         '<select id="academyCategory" class="academy-select" aria-label="فیلتر دسته‌بندی">' +
@@ -279,6 +284,7 @@
   function filteredCourses() {
     const query = state.query.trim().toLocaleLowerCase();
     return state.courses.filter(course => {
+      if (state.teacherFilter && course.instructor_id !== state.teacherFilter) return false;
       if (state.category !== 'all' && course.category !== state.category) return false;
       if (state.tag && !(course.tags || []).some(tag => String(tag).toLowerCase() === state.tag.toLowerCase())) return false;
       if (!query) return true;
