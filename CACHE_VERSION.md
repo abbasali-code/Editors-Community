@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.9`
+Current cache version: `20261217.10`
 
 ## Release rule
 
@@ -55,3 +55,6 @@ A follow-up auth-slot correction recognizes admin/editor accounts found in the c
 ## Mobile academy floating navigation (2026-12-17)
 
 The English subtitle beneath the academy wordmark was removed. Mobile view hides the header navigation links and moves four destinations into a fixed, glass-style bottom dock with Persian labels and concept icons. The active item follows courses, teachers, and saved pages. Desktop navigation remains in the header.
+
+
+Active navigation state also keeps the teacher directory tab highlighted while viewing an individual teacher profile.

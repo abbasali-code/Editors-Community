@@ -592,7 +592,7 @@
   function syncAcademyNavigation() {
     const active = state.page === 'saved'
       ? 'saved'
-      : ACADEMY_VIEW === 'teachers' ? 'teachers' : 'courses';
+      : ACADEMY_VIEW === 'courses' ? 'courses' : 'teachers';
     document.querySelectorAll('.academy-nav [data-nav], .academy-mobile-dock [data-nav]').forEach(link => {
       if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
