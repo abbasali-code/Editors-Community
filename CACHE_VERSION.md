@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.1`
+Current cache version: `20261217.2`
 
 ## Release rule
 
@@ -25,3 +25,8 @@ No `?v=` query parameters are required for local assets.
 ## Community pages update (2026-12-14)
 
 The home page now loads `assets/css/community-pages.css` and `assets/js/community-pages.js`. Keep both paths in `PRECACHE_URLS` in `sw.js` and increment `APP_VERSION` whenever a new static release is published. News and feedback storage is defined in `database/community-content.sql`; review and apply that SQL separately before enabling those database-backed features.
+
+
+## Academy teacher directory (2026-12-17)
+
+The academy teacher directory is served by `academy-teachers.html` with `academy-teachers.css` and `academy-teachers.js`. These page assets are cached on demand by the service worker; increment `APP_VERSION` and keep this file in sync when publishing updates.

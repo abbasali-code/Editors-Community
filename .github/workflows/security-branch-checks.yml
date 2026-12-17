@@ -28,6 +28,7 @@ jobs:
         run: |
           node --check assets/js/index.js
           node --check academy.js
+          node --check academy-teachers.js
           node --check order-chat.js
           node --check cache.js
           node --check sw.js
