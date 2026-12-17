@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.2`
+Current cache version: `20261217.3`
 
 ## Release rule
 
@@ -30,3 +30,8 @@ The home page now loads `assets/css/community-pages.css` and `assets/js/communit
 ## Academy teacher directory (2026-12-17)
 
 The academy teacher directory is served by `academy-teachers.html` with `academy-teachers.css` and `academy-teachers.js`. These page assets are cached on demand by the service worker; increment `APP_VERSION` and keep this file in sync when publishing updates.
+
+
+## Unified academy routes (2026-12-17)
+
+The academy uses a single shared navigation shell. `academy.html` serves all courses by default, `academy.html?view=teachers` serves the teacher directory, and `academy.html?teacher=<user-id>` serves an individual teacher profile and only that teacher's published courses. `academy-teachers.html` remains as a compatibility redirect.
