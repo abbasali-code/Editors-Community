@@ -86,16 +86,27 @@
       {value:fa(verifiedCount),label:"عضو تأییدشده"},
       {value:"…",id:"ec-stat-courses",label:"آموزش منتشرشده"}
     ];
+    const heroStatCards=stats.map(stat=>'<article class="ec-home-hero-stat"><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><span>'+esc(stat.label)+'</span></article>').join("");
+    const homeHero=
+      '<section class="ec-home-hero" aria-labelledby="ecHomeHeroTitle">'+
+        '<div class="ec-home-hero-copy">'+
+          '<div class="ec-home-hero-brand"><span class="ec-home-hero-mark"><i class="bi bi-stars" aria-hidden="true"></i></span><span><small>جامعهٔ تخصصی</small><b>انجمن ادیتوران طراحی</b></span></div>'+
+          '<span class="ec-home-hero-kicker">از معرفی مهارت تا شروع همکاری</span>'+
+          '<h1 id="ecHomeHeroTitle">مهارتت را<br><em>به فرصت تبدیل کن.</em></h1>'+
+          '<p>پروفایل حرفه‌ای بساز، نمونه‌کارت را معرفی کن و برای همکاری‌های تازه با ادیتورها و کارفرماها ارتباط بگیر.</p>'+
+          '<div class="ec-home-hero-actions"><a class="ec-home-hero-primary" href="#/join/editor">معرفی تخصصم <i class="bi bi-arrow-left" aria-hidden="true"></i></a><a class="ec-home-hero-secondary" href="#/join/employer">ثبت پروژه <i class="bi bi-plus-lg" aria-hidden="true"></i></a></div>'+
+        '</div>'+
+        '<aside class="ec-home-hero-aside" aria-label="آمار انجمن">'+
+          '<div class="ec-home-hero-aside-head"><small>انجمن در یک نگاه</small><strong>رشد یک جامعه از همین‌جا شروع می‌شود.</strong></div>'+
+          '<div class="ec-home-hero-stats">'+heroStatCards+'</div>'+
+          '<div class="ec-home-hero-footnote"><i class="bi bi-stars" aria-hidden="true"></i><span>هر همکاری، با دیده‌شدن یک مهارت شروع می‌شود.</span></div>'+
+        '</aside>'+
+      '</section>';
     if(window.matchMedia("(max-width: 700px)").matches){
       document.body.classList.add("ec-mobile-shell");
       app().innerHTML=
         '<main class="ec-home-mobile">'+
-          '<section class="ecm-stat-strip" aria-label="آمار انجمن">'+stats.map(stat=>'<article><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><span>'+esc(stat.label)+'</span></article>').join("")+'</section>'+
-          '<section class="ecm-hero">'+
-            '<div class="ecm-topline"><span class="ecm-logo"><i class="bi bi-stars"></i></span><span><b>انجمن ادیتوران طراحی</b><small>جامعهٔ خلاق‌ها و سازندگان</small></span><span class="ecm-live"><i></i> فعال</span></div>'+
-            '<div class="ecm-hero-copy"><small class="ecm-kicker">مهارت • دیده‌شدن • همکاری</small><h1>از خلاقیتت،<br><em>یک فرصت بساز.</em></h1><p>پروفایلت را معرفی کن، هم‌تیمی پیدا کن و وارد پروژه‌های واقعی شو.</p></div>'+
-            '<div class="ecm-hero-actions"><a class="ecm-primary" href="#/join/editor">من ادیتورم <i class="bi bi-arrow-left"></i></a><a class="ecm-secondary" href="#/join/employer">پروژه دارم</a></div>'+
-          '</section>'+
+          homeHero+
           '<section class="ecm-about"><details><summary><span class="ecm-about-icon"><i class="bi bi-info-lg"></i></span><span><small>در یک نگاه</small><b>'+esc(CFG.about?.title||"انجمن برای چیست؟")+'</b></span><i class="bi bi-chevron-down ecm-chevron"></i></summary><div class="ecm-about-body"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p>'+(CFG.about?.pillars||[]).slice(0,3).map(item=>'<article><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></article>').join("")+'</div></details></section>'+
 
           '<section class="ecm-section"><div class="ecm-heading"><div><small>حوزه‌های فعالیت</small><h2>خدمات و تخصص‌ها</h2></div><a href="#/directory">اعضا <i class="bi bi-arrow-left"></i></a></div><div class="ecm-service-list">'+services.map((item,index)=>'<article><span class="ecm-service-icon">'+fa(index+1)+'</span><div><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></section>'+
@@ -111,10 +122,7 @@
     }
     app().innerHTML=
       '<div class="ec-home wrap">'+
-        '<section class="ec-home-stats" aria-label="آمار انجمن">'+
-          '<div class="ec-stats-grid">'+stats.map(stat=>'<article class="ec-stat-card"><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><span>'+esc(stat.label)+'</span></article>').join("")+'</div>'+
-          '<div class="ec-section-intro"><span class="eyebrow">انجمن ادیتوران طراحی</span><h1>جامعه‌ای برای رشد، معرفی و همکاری</h1><p>متخصصان خلاق را بشناس، توانایی‌هایت را معرفی کن و فرصت‌های همکاری را پیدا کن.</p><details class="ec-mobile-about"><summary>انجمن دقیقاً چه کاری انجام می‌دهد؟</summary><div class="ec-mobile-about-copy"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p><ul>'+(CFG.about?.pillars||[]).slice(0,3).map(item=>'<li><b>'+esc(item.title)+'</b> — '+esc(item.text)+'</li>').join("")+'</ul></div></details></div>'+
-        '</section>'+
+        homeHero+
         '<section class="ec-home-section" id="about"><div class="ec-section-heading"><div><span class="eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"هدف ما چیست؟")+'</h2></div></div>'+
           '<div class="ec-about-grid"><article class="ec-about-main"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></article>'+
           '<div class="ec-about-points">'+(CFG.about?.pillars||[]).slice(0,3).map((item,index)=>'<article><span>۰'+fa(index+1)+'</span><div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></div></section>'+

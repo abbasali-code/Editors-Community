@@ -472,3 +472,95 @@
   .ec-about-points article,.ec-rank-card,.ec-news-image,.ec-page .btn,.ec-page .chip,
   .ec-home .btn,.ecm-primary,.ecm-secondary,.ec-mobile-dock a{transition:none!important}
 }
+
+
+/* Unified homepage hero — one strong message and quiet, honest community stats */
+.ec-home-hero{
+  position:relative;isolation:isolate;display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(270px,.75fr);
+  align-items:stretch;gap:clamp(22px,4vw,48px);
+  overflow:hidden;margin:24px 0 0;padding:clamp(26px,4vw,48px);
+  border:1px solid rgba(255,255,255,.12);border-radius:29px;
+  background:linear-gradient(125deg,#172338 0%,#22344d 58%,#19283d 100%);
+  color:#fff;box-shadow:0 22px 58px rgba(15,23,42,.16);
+}
+.ec-home-hero:before,.ec-home-hero:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;
+}
+.ec-home-hero:before{
+  width:390px;height:390px;left:-185px;top:-225px;
+  background:radial-gradient(circle,rgba(250,204,21,.19),transparent 70%);
+}
+.ec-home-hero:after{
+  width:300px;height:300px;right:28%;bottom:-245px;
+  background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);
+}
+.ec-home .ec-home-hero{padding-top:clamp(26px,4vw,48px)}
+.ec-home-hero-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.ec-home-hero-brand{display:flex;align-items:center;gap:10px;margin-bottom:27px}
+.ec-home-hero-mark{width:39px;height:39px;display:grid;place-items:center;flex:0 0 39px;border-radius:13px;background:#facc15;color:#172338;font-size:19px}
+.ec-home-hero-brand>span:last-child{display:grid;gap:2px}
+.ec-home-hero-brand small{color:#cbd5e1;font-size:10px}
+.ec-home-hero-brand b{color:#fff;font-size:13px}
+.ec-home-hero-kicker{display:inline-flex;align-items:center;margin-bottom:10px;padding:6px 11px;border:1px solid rgba(250,204,21,.26);border-radius:999px;background:rgba(250,204,21,.10);color:#fde68a;font-size:11px;font-weight:800}
+.ec-home-hero h1{max-width:720px;margin:0;color:#fff;font-size:clamp(39px,5vw,65px);font-weight:900;line-height:1.42;letter-spacing:-.7px}
+.ec-home-hero h1 em{color:#facc15;font-style:normal}
+.ec-home-hero-copy>p{max-width:600px;margin:13px 0 0;color:#d4deeb;font-size:14px;line-height:2.1}
+.ec-home-hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:25px}
+.ec-home-hero-actions a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:47px;padding:11px 18px;border-radius:13px;font-size:13px;font-weight:900;text-decoration:none;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.ec-home-hero-actions a:hover{transform:translateY(-2px)}
+.ec-home-hero-primary{background:#facc15;color:#172338!important;box-shadow:0 8px 20px rgba(250,204,21,.16)}
+.ec-home-hero-primary:hover{background:#fde047}
+.ec-home-hero-secondary{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.055);color:#fff!important}
+.ec-home-hero-secondary:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.38)}
+.ec-home-hero-aside{position:relative;z-index:1;display:grid;align-content:center;gap:20px;min-width:0;padding:23px 20px;border:1px solid rgba(255,255,255,.15);border-radius:22px;background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ec-home-hero-aside-head{display:grid;gap:7px}
+.ec-home-hero-aside-head small{color:#facc15;font-size:10px;font-weight:800}
+.ec-home-hero-aside-head strong{color:#fff;font-size:17px;line-height:1.7}
+.ec-home-hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ec-home-hero-stat{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;padding:13px 5px;border:1px solid rgba(255,255,255,.10);border-radius:14px;background:rgba(15,23,42,.19);text-align:center}
+.ec-home-hero-stat strong{color:#facc15;font-size:clamp(27px,3vw,37px);font-weight:900;line-height:1.2}
+.ec-home-hero-stat span{color:#d4deeb;font-size:10px;line-height:1.6}
+.ec-home-hero-footnote{display:flex;align-items:center;gap:9px;color:#cbd5e1;font-size:11px;line-height:1.8}
+.ec-home-hero-footnote i{width:27px;height:27px;display:grid;place-items:center;flex:0 0 27px;border-radius:9px;background:rgba(250,204,21,.13);color:#facc15}
+@media(max-width:850px) and (min-width:701px){
+  .ec-home-hero{grid-template-columns:minmax(0,1.1fr) minmax(235px,.9fr);gap:18px;padding:25px}
+  .ec-home-hero-aside{padding:18px 14px}
+  .ec-home-hero h1{font-size:clamp(35px,4.5vw,48px)}
+  .ec-home-hero-aside-head strong{font-size:15px}
+  .ec-home-hero-stat{padding:11px 3px}
+  .ec-home-hero-stat span{font-size:9px}
+}
+@media(max-width:700px){
+  .ec-home-mobile{padding:8px 14px 28px}
+  .ec-home-mobile>.ec-home-hero{
+    grid-template-columns:minmax(0,1fr);gap:19px;
+    margin:2px 0 19px;padding:20px 16px 15px;border-radius:23px;
+  }
+  .ec-home-hero-brand{gap:8px;margin-bottom:21px}
+  .ec-home-hero-mark{width:34px;height:34px;flex-basis:34px;border-radius:11px;font-size:16px}
+  .ec-home-hero-brand small{font-size:9px}
+  .ec-home-hero-brand b{font-size:12px}
+  .ec-home-hero-kicker{margin-bottom:8px;padding:5px 9px;font-size:10px}
+  .ec-home-hero h1{font-size:clamp(32px,8.5vw,40px);line-height:1.48;letter-spacing:-.4px}
+  .ec-home-hero-copy>p{margin-top:9px;font-size:12px;line-height:2}
+  .ec-home-hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px;width:100%}
+  .ec-home-hero-actions a{min-height:44px;padding:9px 7px;border-radius:11px;font-size:11px;gap:6px}
+  .ec-home-hero-aside{gap:13px;padding:14px 11px;border-radius:17px}
+  .ec-home-hero-aside-head{gap:3px}
+  .ec-home-hero-aside-head small{font-size:9px}
+  .ec-home-hero-aside-head strong{font-size:12px}
+  .ec-home-hero-stats{gap:5px}
+  .ec-home-hero-stat{gap:3px;padding:9px 3px;border-radius:11px}
+  .ec-home-hero-stat strong{font-size:clamp(24px,7vw,29px)}
+  .ec-home-hero-stat span{font-size:9px}
+  .ec-home-hero-footnote{gap:7px;font-size:9px}
+  .ec-home-hero-footnote i{width:24px;height:24px;flex-basis:24px}
+}
+@media(max-width:360px){
+  .ec-home-mobile{padding-inline:11px}
+  .ec-home-mobile>.ec-home-hero{padding-inline:13px}
+  .ec-home-hero h1{font-size:30px}
+  .ec-home-hero-actions a{font-size:10px}
+  .ec-home-hero-stat span{font-size:8px}
+}
