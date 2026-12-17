@@ -556,3 +556,36 @@ img{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .course-card{transition:none!important}
 }
+
+
+/* Compact desktop teacher cards */
+@media(min-width:561px){
+  .academy-teacher-grid{
+    grid-template-columns:repeat(auto-fill,minmax(230px,260px));
+    justify-content:start;
+    align-items:start;
+    gap:18px;
+  }
+  .academy-teacher-card{
+    width:100%;
+    max-width:260px;
+    border-radius:16px;
+  }
+  .academy-teacher-card-media{aspect-ratio:1.15}
+  .academy-teacher-avatar-fallback{font-size:43px}
+  .academy-teacher-card-name{inset:auto 12px 11px}
+  .academy-teacher-card-name h3{font-size:18px}
+  .academy-teacher-card-body{gap:6px;padding:11px 12px 12px}
+  .academy-teacher-card-body strong{min-height:22px;font-size:11px}
+  .academy-teacher-card-body p{min-height:38px;font-size:10px}
+  .academy-teacher-card-action{padding-top:7px;font-size:10px}
+  .academy-teacher-card:hover{
+    transform:translateY(-2px);
+    border-color:rgba(20,36,58,.32);
+    box-shadow:0 10px 24px rgba(20,36,58,.085);
+  }
+}
+@media(min-width:561px) and (max-width:920px){
+  .academy-teacher-grid{grid-template-columns:repeat(auto-fill,minmax(210px,250px))}
+  .academy-teacher-card{max-width:250px}
+}

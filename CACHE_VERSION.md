@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.6`
+Current cache version: `20261217.7`
 
 ## Release rule
 
@@ -42,3 +42,8 @@ The mobile quick-navigation dock is now a single element with route-aware active
 ## Academy mobile filters and course layout (2026-12-17)
 
 The course directory uses category chips on wider screens and a single accessible category select on mobile. Teacher profiles retain the category select at all screen sizes. Category changes on a teacher profile refresh only that profile's course results. Course cards use a restrained hover lift on pointer devices and a stacked mobile layout. The academy script URL and service-worker cache version are updated together.
+
+
+## Teacher directory display and public profile reads (2026-12-17)
+
+Desktop teacher cards are constrained to a compact fixed maximum width while mobile layout rules remain unchanged. Academy checks a user's role before attempting community profile creation, avoiding the intentional database rejection for admin/editor accounts. The public editor metadata view is read through a non-persistent anonymous Supabase client, respecting its anon-only grant and column-level access. No production database permissions or schema were changed.

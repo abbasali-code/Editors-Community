@@ -46,6 +46,7 @@
   const modalHost = $('#academyModalHost');
   const toastHost = $('#academyToast');
   const clients = {};
+  let publicReadClient = null;
   const academyUrl = new URLSearchParams(window.location.search);
   const rawTeacherId = academyUrl.get('teacher') || academyUrl.get('instructor') || '';
   const HAS_TEACHER_PARAM = academyUrl.has('teacher') || academyUrl.has('instructor');
@@ -132,6 +133,15 @@
     if (result.error || !user) return null;
 
     if (role === 'community') {
+      // A privileged account may still have a session in the community auth slot.
+      // Detect its actual role before attempting to create a regular community profile.
+      const profileRoleResult = await client.from('profiles')
+        .select('role').eq('id', user.id).maybeSingle();
+      if (profileRoleResult.error) throw profileRoleResult.error;
+      if (profileRoleResult.data && ['admin','editor'].includes(profileRoleResult.data.role)) {
+        return null;
+      }
+
       let rowResult = await client.from('community_users')
         .select('first_name,last_name').eq('id', user.id).maybeSingle();
       if (rowResult.error) throw rowResult.error;
@@ -340,7 +350,7 @@
     const countsById = {};
 
     if (ids.length) {
-      const profileResult = await client.from('public_editors')
+      const profileResult = await publicReadClient.from('public_editors')
         .select('id,avatar_url,avatar_emoji,is_verified')
         .in('id', ids);
       if (profileResult.error) {
@@ -401,7 +411,7 @@
     }
 
     const [profileResult, courseResult] = await Promise.all([
-      client.from('public_editors')
+      publicReadClient.from('public_editors')
         .select('id,avatar_url,avatar_emoji,is_verified')
         .eq('id', teacherId)
         .maybeSingle(),
@@ -1459,6 +1469,16 @@
       return;
     }
     const preferred = activeRoleFromStorage();
+    // Public directory metadata is intentionally read with the anon role.
+    // The security-invoker view grants anon only its public profile columns.
+    publicReadClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+      auth:{
+        storageKey:'ec-public-read-academy-v1',
+        persistSession:false,
+        autoRefreshToken:false,
+        detectSessionInUrl:false
+      }
+    });
     ROLES.forEach(role => {
       clients[role] = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
         auth:{
