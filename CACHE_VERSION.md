@@ -27,11 +27,8 @@ No `?v=` query parameters are required for local assets.
 The home page now loads `assets/css/community-pages.css` and `assets/js/community-pages.js`. Keep both paths in `PRECACHE_URLS` in `sw.js` and increment `APP_VERSION` whenever a new static release is published. News and feedback storage is defined in `database/community-content.sql`; review and apply that SQL separately before enabling those database-backed features.
 
 
-## Academy teacher directory (2026-12-17)
-
-The academy teacher directory is served by `academy-teachers.html` with `academy-teachers.css` and `academy-teachers.js`. These page assets are cached on demand by the service worker; increment `APP_VERSION` and keep this file in sync when publishing updates.
-
-
 ## Unified academy routes (2026-12-17)
 
-The academy uses a single shared navigation shell. `academy.html` serves all courses by default, `academy.html?view=teachers` serves the teacher directory, and `academy.html?teacher=<user-id>` serves an individual teacher profile and only that teacher's published courses. `academy-teachers.html` remains as a compatibility redirect.
+The academy uses one shared navigation shell. `academy.html` shows all published courses, `academy.html?view=teachers` shows the teacher directory, and `academy.html?teacher=<user-id>` shows the selected teacher's profile and only that teacher's published courses. The legacy `academy-teachers.html` route redirects to the unified teacher directory. No Supabase schema changes are required.
+
+The shared academy pages load `academy.css` and `academy.js`; the service worker caches these static assets on demand. Increment `APP_VERSION` and keep this file in sync when publishing updates.
