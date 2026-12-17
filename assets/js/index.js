@@ -2247,7 +2247,7 @@ async function loadVerificationRequests(){
   }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
 }
 
-function setMenuOpen(open){const menu=$("#nav"),toggle=$("#menuToggle"),backdrop=$("#menuBackdrop");if(!menu)return;menu.classList.toggle("open",!!open);backdrop?.classList.toggle("show",!!open);document.body.classList.toggle("menu-open",!!open);toggle?.setAttribute("aria-expanded",String(!!open));toggle?.setAttribute("aria-label",open?"بستن منو":"باز کردن منو");}
+function setMenuOpen(open){const panel=$("#ecMorePanel"),toggle=$("[data-more-toggle]"),backdrop=$("#menuBackdrop");if(!panel)return;panel.classList.toggle("is-open",!!open);backdrop?.classList.toggle("show",!!open);document.body.classList.toggle("menu-open",!!open);toggle?.setAttribute("aria-expanded",String(!!open));panel.setAttribute("aria-hidden",String(!open));}
 
 
 document.addEventListener("click",async ev=>{
@@ -2274,7 +2274,7 @@ document.addEventListener("click",async ev=>{
 
 document.addEventListener("click", ev => {
   const t = ev.target;
-  const menuToggle=t.closest("[data-menu-toggle]");if(menuToggle){setMenuOpen(!$("#nav")?.classList.contains("open"));return;}
+  const moreToggle=t.closest("[data-more-toggle]");if(moreToggle){setMenuOpen(!$("#ecMorePanel")?.classList.contains("is-open"));return;}
   if(t.closest("[data-menu-close]")){setMenuOpen(false);return;}
   const navLink=t.closest("#nav a");if(navLink){setMenuOpen(false);}
   const deleteOpen = t.closest("[data-pf-delete-open]");

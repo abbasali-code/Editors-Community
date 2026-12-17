@@ -40,9 +40,9 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
 .ec-shell-brand .mk{width:38px;height:38px;object-fit:contain;border-radius:11px}
 #brand{display:block;font-size:16px;font-weight:900;line-height:1.4}#brandSub{display:block;color:#cbd5e1;font-size:10px}
 #navUserSlot{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
-.ec-shell-menu{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-size:20px}
-.ec-shell-top .nav{max-width:1180px;margin:auto;padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:7px}
-.ec-shell-top .nav a{padding:8px 12px;border-radius:10px;color:#dbe4f0;font-size:12px}.ec-shell-top .nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+
+
+.ec-shell-top .nav a:hover{background:rgba(255,255,255,.1);color:#fff}
 .ec-shell-main{width:min(1180px,calc(100% - 32px));margin:18px auto 45px;min-height:60vh}
 .ec-shell-footer{background:#121c30;color:#dbe4f0;padding:34px 0 20px}.ec-shell-footer>.wrap{width:min(1180px,calc(100% - 32px));margin:auto}
 .ec-shell-footer h3,.ec-shell-footer h4{color:#fff}.ec-shell-footer .community-social-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:17px}
@@ -62,9 +62,9 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
  .ec-shell-brand{gap:8px}.ec-shell-brand .mk{width:33px;height:33px}
  #brand{font-size:13px}#brandSub{font-size:9px}#navUserSlot{margin-inline-start:auto}
  .ec-shell-top .ec-theme-switcher{transform:scale(.86);transform-origin:center}
- .ec-shell-menu{width:37px;height:37px;font-size:18px}
- .ec-shell-top .nav{position:fixed;top:62px;right:0;bottom:0;z-index:999;width:min(300px,84vw);max-width:none;margin:0;padding:16px 13px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;background:#17233b;box-shadow:-15px 0 40px #0003;overflow-y:auto;transform:translateX(110%);transition:transform .22s ease}
- .ec-shell-top .nav.open{transform:translateX(0)}.ec-shell-top .nav a{display:flex;align-items:center;gap:10px;padding:13px;border-radius:12px;font-size:13px}
+ 
+ 
+ 
  .ec-shell-main{width:100%;margin:8px auto 25px;min-height:60vh}
  .ec-shell-footer{padding:24px 0 15px}.ec-shell-footer>.wrap{width:100%;padding:0 13px}
  .ec-shell-footer .community-social-head{display:block;margin-bottom:13px}.ec-shell-footer .community-social-head h3{font-size:18px}
@@ -77,7 +77,74 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
  .ec-shell-footer .copy{display:grid;gap:5px;font-size:9px;line-height:1.8}
 }
 @media(max-width:360px){.ec-shell-top>.wrap{padding-inline:8px}#brand{font-size:12px}#brandSub{font-size:8px}.ec-shell-footer .community-social-card{padding:8px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ec-shell-top .nav{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Unified floating glass navigation + accessible offcanvas */
+body{padding-bottom:112px}
+.ec-floating-nav{
+  position:fixed;left:50%;bottom:max(15px,env(safe-area-inset-bottom));z-index:1020;
+  display:grid;grid-template-columns:repeat(4,minmax(76px,1fr));gap:5px;
+  width:min(440px,calc(100vw - 28px));padding:7px;
+  border:1px solid rgba(148,163,184,.28);border-radius:22px;
+  background:rgba(255,255,255,.78);color:var(--tx,#1e293b);
+  box-shadow:0 12px 42px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.8);
+  -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);
+  transform:translateX(-50%);
+}
+.ec-floating-nav a,.ec-floating-nav button{
+  min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:7px 10px;border:0;border-radius:15px;background:transparent;color:var(--mu,#64748b);
+  font:700 11px/1.5 var(--fb,Arial,sans-serif);text-decoration:none;cursor:pointer;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.ec-floating-nav a i,.ec-floating-nav button i{font-size:19px;line-height:1}
+.ec-floating-nav a:hover,.ec-floating-nav button:hover{background:rgba(250,204,21,.14);color:var(--tx,#1e293b)}
+.ec-floating-nav a.is-active,.ec-floating-nav button.is-active{
+  background:var(--pri,#facc15);color:#1e293b;box-shadow:inset 0 0 0 1px rgba(30,41,59,.08);
+}
+.ec-floating-nav a:active,.ec-floating-nav button:active{transform:scale(.96)}
+.ec-more-backdrop{z-index:1100;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
+.ec-more-backdrop.show{pointer-events:auto}
+.ec-more-panel{
+  position:fixed;inset:0 0 0 auto;z-index:1110;width:min(390px,90vw);height:100vh;height:100dvh;
+  padding:22px 18px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+  border-left:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.94);color:var(--tx,#1e293b);
+  box-shadow:-20px 0 60px rgba(15,23,42,.2);-webkit-backdrop-filter:blur(26px) saturate(160%);backdrop-filter:blur(26px) saturate(160%);
+  transform:translateX(105%);visibility:hidden;pointer-events:none;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;
+}
+.ec-more-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+.ec-more-panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 2px 18px;margin-bottom:12px;border-bottom:1px solid rgba(100,116,139,.18)}
+.ec-more-panel-head strong{display:block;font:800 19px/1.6 var(--fd,Arial,sans-serif)}
+.ec-more-panel-head small{display:block;color:var(--mu,#64748b);font-size:11px}
+.ec-more-close{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:1px solid rgba(100,116,139,.2);border-radius:12px;background:rgba(248,250,252,.9);color:var(--tx,#1e293b);cursor:pointer}
+#ecMorePanel #nav{
+  position:static!important;inset:auto!important;display:flex!important;flex-direction:column!important;gap:5px!important;
+  width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;
+  margin:0!important;padding:0 0 18px!important;overflow:visible!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  transform:none!important;visibility:visible!important;pointer-events:auto!important;
+}
+#ecMorePanel #nav .nav-head{padding:0;margin:0 0 7px;border:0}
+#ecMorePanel #nav .nav-head strong{font:700 12px/1.6 var(--fd,Arial,sans-serif);color:var(--mu,#64748b)}
+#ecMorePanel #nav .nav-head .menu-close{display:none!important}
+#ecMorePanel #nav a{
+  display:flex!important;align-items:center;gap:11px;min-height:43px;padding:10px 12px!important;
+  border:1px solid transparent;border-radius:12px;color:var(--tx,#1e293b)!important;
+  background:transparent;font:700 13px/1.7 var(--fb,Arial,sans-serif)!important;text-align:right;
+}
+#ecMorePanel #nav a:hover,#ecMorePanel #nav a.on{border-color:rgba(250,204,21,.34);background:rgba(250,204,21,.14);color:#1e293b!important}
+#ecMorePanel #nav a.admlink{border-color:rgba(100,116,139,.2);font-size:13px!important}
+body.menu-open{overflow:hidden}
+@media(max-width:480px){
+  .ec-floating-nav{width:calc(100vw - 22px);grid-template-columns:repeat(4,minmax(0,1fr));bottom:max(10px,env(safe-area-inset-bottom));border-radius:19px}
+  .ec-floating-nav a,.ec-floating-nav button{min-height:51px;padding:6px 3px;font-size:10px}
+  .ec-floating-nav a i,.ec-floating-nav button i{font-size:18px}
+  .ec-more-panel{width:min(360px,92vw);padding:17px 14px calc(20px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  .ec-floating-nav a,.ec-floating-nav button,.ec-more-panel,.ec-more-backdrop{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -89,15 +156,25 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
     <a href="#/" class="brand ec-shell-brand"><img class="mk" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن"><span><span id="brand"></span><small id="brandSub"></small></span></a>
     <div class="nav-user-slot" id="navUserSlot" aria-live="polite"></div>
     <button class="ec-theme-switcher" type="button" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر تم"><span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span><span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تم</small></span><span class="ec-theme-switcher-track" aria-hidden="true"></span></button>
-    <button class="menu-toggle ec-shell-menu" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false" data-menu-toggle><i class="bi bi-list" aria-hidden="true"></i></button>
   </div>
-  <nav class="nav" id="nav" aria-label="منوی اصلی"></nav>
 </header>
-<div class="menu-backdrop" id="menuBackdrop" data-menu-close aria-hidden="true"></div>
 
 <div id="banner"></div>
 <main id="app" class="ec-shell-main" tabindex="-1"></main>
-<nav class="ec-mobile-dock" id="ecMobileDock" aria-label="دسترسی سریع موبایل"><a href="#/" aria-label="خانه"><i class="bi bi-house-door"></i><span>خانه</span></a><a href="#/directory" aria-label="اعضا"><i class="bi bi-people"></i><span>اعضا</span></a><a href="#/projects" aria-label="پروژه‌ها"><i class="bi bi-briefcase"></i><span>پروژه‌ها</span></a><a href="#/news" aria-label="خبرها"><i class="bi bi-newspaper"></i><span>خبرها</span></a></nav>
+<nav class="ec-floating-nav" aria-label="ناوبری اصلی">
+  <a href="#/" data-floating-route="#/" aria-label="خانه"><i class="bi bi-house-door" aria-hidden="true"></i><span>خانه</span></a>
+  <a href="#/directory" data-floating-route="#/directory" aria-label="اعضا"><i class="bi bi-people" aria-hidden="true"></i><span>اعضا</span></a>
+  <a href="#/projects" data-floating-route="#/projects" aria-label="پروژه‌ها"><i class="bi bi-briefcase" aria-hidden="true"></i><span>پروژه‌ها</span></a>
+  <button type="button" data-more-toggle aria-expanded="false" aria-controls="ecMorePanel"><i class="bi bi-grid" aria-hidden="true"></i><span>بیشتر</span></button>
+</nav>
+<div class="menu-backdrop ec-more-backdrop" id="menuBackdrop" data-menu-close aria-hidden="true"></div>
+<aside class="ec-more-panel" id="ecMorePanel" aria-label="بخش‌های بیشتر انجمن" aria-hidden="true">
+  <div class="ec-more-panel-head">
+    <div><strong>بخش‌های بیشتر</strong><small>همهٔ مسیرها و امکانات انجمن</small></div>
+    <button type="button" class="ec-more-close" data-menu-close aria-label="بستن پنل"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <nav class="nav" id="nav" aria-label="بخش‌های بیشتر"></nav>
+</aside>
 
 <footer class="ec-shell-footer">
   <div class="wrap">
