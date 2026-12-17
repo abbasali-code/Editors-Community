@@ -641,3 +641,19 @@ img{max-width:100%}
   .academy-mobile-dock-item i{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.academy-mobile-dock-item{transition:none!important}}
+
+
+/* Quiet stale-while-revalidate status */
+.academy-sync-status{
+  width:min(1180px,92%);
+  margin:8px auto 0;
+  padding:7px 11px;
+  border:1px solid rgba(20,36,58,.09);
+  border-radius:10px;
+  background:rgba(255,255,255,.72);
+  color:#64748B;
+  font-size:10px;
+  line-height:1.6;
+  text-align:right;
+}
+.academy-sync-status[hidden]{display:none}

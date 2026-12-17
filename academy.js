@@ -45,6 +45,11 @@
   const main = $('#academyMain');
   const modalHost = $('#academyModalHost');
   const toastHost = $('#academyToast');
+  const syncStatusHost = $('#academySyncStatus');
+  const ACADEMY_PUBLIC_CACHE_PREFIX = 'ec-academy-public:v1:';
+  const ACADEMY_PUBLIC_CACHE_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
+  const PUBLIC_COURSE_FIELDS = 'id,instructor_id,title,description,category,tags,course_type,created_at,cover_path';
+  let syncStatusTimer = null;
   const clients = {};
   let publicReadClient = null;
   const academyUrl = new URLSearchParams(window.location.search);
@@ -65,6 +70,79 @@
     likes:0, dislikes:0, myVote:0, reactions:[], comments:[], saved:false, bookmarked:false,
     coverUrls:{}, coverLoading:new Set()
   };
+
+  function readPublicCache(key) {
+    try {
+      const raw = window.localStorage.getItem(ACADEMY_PUBLIC_CACHE_PREFIX + key);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      const age = Date.now() - Number(entry && entry.savedAt);
+      if (!entry || entry.schema !== 1 || !entry.data || !Number.isFinite(age) || age < 0 || age > ACADEMY_PUBLIC_CACHE_MAX_AGE) {
+        window.localStorage.removeItem(ACADEMY_PUBLIC_CACHE_PREFIX + key);
+        return null;
+      }
+      return {data:entry.data,savedAt:entry.savedAt,age:age};
+    } catch (error) {
+      console.warn('Academy public cache read skipped:', error);
+      return null;
+    }
+  }
+
+  function writePublicCache(key, data) {
+    try {
+      const raw = JSON.stringify({schema:1,savedAt:Date.now(),data:data});
+      // Avoid filling the browser's storage quota with oversized content.
+      if (raw.length > 1800000) return false;
+      window.localStorage.setItem(ACADEMY_PUBLIC_CACHE_PREFIX + key, raw);
+      return true;
+    } catch (error) {
+      console.warn('Academy public cache write skipped:', error);
+      return false;
+    }
+  }
+
+  function setSyncStatus(message, duration) {
+    if (!syncStatusHost) return;
+    if (syncStatusTimer) window.clearTimeout(syncStatusTimer);
+    syncStatusTimer = null;
+    if (!message) {
+      syncStatusHost.hidden = true;
+      syncStatusHost.textContent = '';
+      return;
+    }
+    syncStatusHost.textContent = message;
+    syncStatusHost.hidden = false;
+    if (duration > 0) {
+      syncStatusTimer = window.setTimeout(() => {
+        syncStatusHost.hidden = true;
+        syncStatusHost.textContent = '';
+        syncStatusTimer = null;
+      }, duration);
+    }
+  }
+
+  function applyCachedCourses(cache) {
+    if (!cache || !Array.isArray(cache.data && cache.data.courses) || !cache.data.instructors || typeof cache.data.instructors !== 'object') return false;
+    state.courses = cache.data.courses;
+    state.instructors = cache.data.instructors;
+    return true;
+  }
+
+  function applyCachedTeacherDirectory(cache) {
+    if (!cache || !Array.isArray(cache.data && cache.data.teachers)) return false;
+    state.teachers = cache.data.teachers;
+    return true;
+  }
+
+  function applyCachedTeacherProfile(cache) {
+    if (!cache || !cache.data || !cache.data.teacherProfile || !Array.isArray(cache.data.courses)) return false;
+    state.teacherProfile = cache.data.teacherProfile;
+    state.courses = cache.data.courses;
+    state.instructors = cache.data.instructors && typeof cache.data.instructors === 'object' ? cache.data.instructors : {};
+    state.teacherFilter = TEACHER_ID;
+    return true;
+  }
+
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -247,6 +325,8 @@
       host.innerHTML = '<button type="button" class="btn small" data-action="google-login"><i class="bi bi-google"></i> ورود با گوگل</button>';
       if (mineLink) mineLink.hidden = true;
       if (savedLink) savedLink.hidden = true;
+      const homeActions = $('#academyHomeActions');
+      if (homeActions) homeActions.innerHTML = homeActionMarkup();
       return;
     }
     const avatar = state.user.avatar
@@ -256,6 +336,8 @@
       esc(state.user.name) + '</span></div>';
     if (mineLink) mineLink.hidden = !state.isInstructor;
     if (savedLink) savedLink.hidden = false;
+    const homeActions = $('#academyHomeActions');
+    if (homeActions) homeActions.innerHTML = homeActionMarkup();
   }
 
   async function signInGoogle() {
@@ -273,24 +355,27 @@
   }
 
   async function loadCourses() {
-    const client = clientFor(state.activeRole);
-    const result = await client.from('academy_courses').select('*')
-      .eq('status','published').order('created_at',{ascending:false}).limit(100);
-    if (result.error) throw result.error;
-    state.courses = result.data || [];
-    const ids = Array.from(new Set(state.courses.map(course => course.instructor_id)));
+    if (!publicReadClient) throw new Error('اتصال عمومی آموزشگاه آماده نیست.');
+    // Both public data sets are independent, so fetch them in parallel.
+    const [courseResult, teacherResult] = await Promise.all([
+      publicReadClient.from('academy_courses').select(PUBLIC_COURSE_FIELDS)
+        .eq('status','published').order('created_at',{ascending:false}).limit(100),
+      publicReadClient.from('academy_instructors').select('user_id,display_name')
+    ]);
+    if (courseResult.error) throw courseResult.error;
+    if (teacherResult.error) throw teacherResult.error;
+
+    state.courses = courseResult.data || [];
+    const ids = new Set(state.courses.map(course => course.instructor_id));
     state.instructors = {};
-    if (ids.length) {
-      const teachers = await client.from('academy_instructors').select('user_id,display_name').in('user_id',ids);
-      if (teachers.error) throw teachers.error;
-      (teachers.data || []).forEach(item => { state.instructors[item.user_id] = item.display_name; });
-    }
+    (teacherResult.data || []).forEach(item => {
+      if (ids.has(item.user_id)) state.instructors[item.user_id] = item.display_name;
+    });
+    writePublicCache('courses',{courses:state.courses,instructors:state.instructors});
   }
 
-  function renderHome() {
-    state.page = 'home';
-    state.teacherFilter = '';
-    const actionArea = !state.user
+  function homeActionMarkup() {
+    return !state.user
       ? '<button class="btn" data-action="google-login"><i class="bi bi-google"></i> ورود برای تعامل و تدریس</button>'
       : state.isInstructor
         ? '<button class="btn" data-action="my-area"><i class="bi bi-easel2"></i> آموزش‌های من</button>'
@@ -299,13 +384,18 @@
           : state.application && state.application.status === 'rejected'
             ? '<button class="btn" data-action="apply-teacher">ثبت دوباره درخواست تدریس</button>'
             : '<button class="btn" data-action="apply-teacher"><i class="bi bi-person-video3"></i> درخواست مدرس شدن</button>';
+  }
+
+  function renderHome() {
+    state.page = 'home';
+    state.teacherFilter = '';
 
     main.innerHTML =
       '<section class="academy-hero" id="academyHome">' +
         '<span class="eyebrow"><i class="bi bi-stars"></i> یادگیری از تجربه اعضای انجمن</span>' +
         '<h1>مهارتت رو یاد بگیر،<br>تجربه‌ات رو به اشتراک بذار.</h1>' +
         '<p>آموزش‌های کاربردی اعضای انجمن؛ از ویدیو و جزوه تا دوره‌های چندجلسه‌ای. ساده، قابل دسترس و با امکان گفت‌وگو با مدرس.</p>' +
-        '<div class="hero-actions">' + actionArea +
+        '<div class="hero-actions"><span id="academyHomeActions">' + homeActionMarkup() + '</span>' +
         '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a>' +
         '<a class="btn secondary" href="academy-teachers.html"><i class="bi bi-people"></i> مدرس‌های انجمن</a></div>' +
       '</section>' +
@@ -356,7 +446,8 @@
   }
 
   async function loadTeacherDirectory() {
-    const client = clientFor(state.activeRole);
+    const client = publicReadClient;
+    if (!client) throw new Error('اتصال عمومی آموزشگاه آماده نیست.');
     const result = await client.from('academy_instructors')
       .select('user_id,display_name,bio,expertise,approved_at')
       .order('approved_at', {ascending:false});
@@ -413,10 +504,12 @@
       if (aCount !== bCount) return bCount - aCount;
       return new Date(b.approved_at).getTime() - new Date(a.approved_at).getTime();
     });
+    writePublicCache('teachers',{teachers:state.teachers});
   }
 
   async function loadTeacherProfile(teacherId) {
-    const client = clientFor(state.activeRole);
+    const client = publicReadClient;
+    if (!client) throw new Error('اتصال عمومی آموزشگاه آماده نیست.');
     const teacherResult = await client.from('academy_instructors')
       .select('user_id,display_name,bio,expertise,approved_at')
       .eq('user_id', teacherId)
@@ -429,12 +522,12 @@
     }
 
     const [profileResult, courseResult] = await Promise.all([
-      publicReadClient.from('public_editors')
+      client.from('public_editors')
         .select('id,avatar_url,avatar_emoji,is_verified')
         .eq('id', teacherId)
         .maybeSingle(),
       client.from('academy_courses')
-        .select('*', {count:'exact'})
+        .select(PUBLIC_COURSE_FIELDS, {count:'exact'})
         .eq('instructor_id', teacherId)
         .eq('status', 'published')
         .order('created_at', {ascending:false})
@@ -455,6 +548,11 @@
     state.courses = courseResult.data || [];
     state.teacherFilter = teacherId;
     state.instructors = {...state.instructors, [teacherId]:teacher.display_name};
+    writePublicCache('teacher:' + teacherId,{
+      teacherProfile:state.teacherProfile,
+      courses:state.courses,
+      instructors:state.instructors
+    });
   }
 
   function teacherCardMarkup(teacher) {
@@ -646,24 +744,34 @@
         '</div>' +
       '</article>';
     }).join('');
-    $$('.course-card-cover[data-cover-path]',host).forEach(button => {
-      const path = button.dataset.coverPath;
-      if (!path || state.coverUrls[path] || state.coverLoading.has(path)) return;
-      state.coverLoading.add(path);
-      clientFor(state.activeRole).storage.from('academy-files').createSignedUrl(path,3600)
+    // Sign all missing covers in one Storage request instead of one request per card.
+    const coverButtons = $('.course-card-cover[data-cover-path]',host);
+    const pendingPaths = Array.from(new Set(coverButtons
+      .map(button => button.dataset.coverPath)
+      .filter(path => path && !state.coverUrls[path] && !state.coverLoading.has(path))));
+    if (pendingPaths.length && publicReadClient) {
+      pendingPaths.forEach(path => state.coverLoading.add(path));
+      publicReadClient.storage.from('academy-files').createSignedUrls(pendingPaths,3600)
         .then(({data,error}) => {
-          if (error || !data || !data.signedUrl) return;
-          state.coverUrls[path] = data.signedUrl;
-          if (!button.isConnected) return;
-          const image = document.createElement('img');
-          image.src = data.signedUrl;
-          image.alt = '';
-          image.loading = 'lazy';
-          button.prepend(image);
+          if (error) throw error;
+          (data || []).forEach((item,index) => {
+            const path = item.path || pendingPaths[index];
+            if (item.signedUrl) state.coverUrls[path] = item.signedUrl;
+          });
+          // The grid may have been re-rendered while URLs were being signed.
+          $('.course-card-cover[data-cover-path]',main).forEach(button => {
+            const url = state.coverUrls[button.dataset.coverPath];
+            if (!url || button.querySelector('img')) return;
+            const image = document.createElement('img');
+            image.src = url;
+            image.alt = '';
+            image.loading = 'lazy';
+            button.prepend(image);
+          });
         })
-        .catch(error => console.warn('Academy cover image:',error))
-        .finally(() => state.coverLoading.delete(path));
-    });
+        .catch(error => console.warn('Academy cover images:',error))
+        .finally(() => pendingPaths.forEach(path => state.coverLoading.delete(path)));
+    }
   }
 
   function applicationFormMarkup() {
@@ -1358,9 +1466,26 @@
   }
 
   async function loadLanding() {
-    main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
-    await loadCourses();
-    renderHome();
+    const cached = readPublicCache('courses');
+    const hasCachedCourses = applyCachedCourses(cached);
+    if (hasCachedCourses) {
+      renderHome();
+      setSyncStatus('آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...', 0);
+    } else {
+      main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
+    }
+    try {
+      await loadCourses();
+      if (state.page === 'home') {
+        if (hasCachedCourses) renderCourseGrid();
+        else renderHome();
+      }
+      setSyncStatus(hasCachedCourses ? 'اطلاعات آموزش‌ها به‌روز شد.' : '', hasCachedCourses ? 1800 : 0);
+    } catch (error) {
+      if (!hasCachedCourses) throw error;
+      console.warn('Academy background course refresh failed:', error);
+      setSyncStatus('اتصال برقرار نشد؛ آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود.', 4500);
+    }
   }
 
   function handleClick(event) {
@@ -1486,12 +1611,11 @@
 
   async function init() {
     if (!window.supabase || !window.supabase.createClient) {
-      main.innerHTML = '<div class="empty-state"><b>کتابخانه اتصال بارگذاری نشد</b><span>صفحه را دوباره بارگذاری کن.</span></div>';
+      main.innerHTML = '<div class="empty-state"><b>کتابخانه اتصال بارگذاری نشد</b><span>کتابخانه موردنیاز بارگذاری نشد؛ اتصال اینترنت را بررسی کن.</span></div>';
       return;
     }
     const preferred = activeRoleFromStorage();
-    // Public directory metadata is intentionally read with the anon role.
-    // The security-invoker view grants anon only its public profile columns.
+    // Public content is fetched with anon permissions; user sessions are checked independently.
     publicReadClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
       auth:{
         storageKey:'ec-public-read-academy-v1',
@@ -1510,21 +1634,74 @@
         }
       });
     });
+
+    // Never let account/session checks delay public cached content.
+    const authTask = initializeAuth().catch(error => {
+      console.warn('Academy account initialization failed:',error);
+      syncAccount();
+    });
+    syncAcademyNavigation();
+
     try {
-      await initializeAuth();
-      syncAcademyNavigation();
       if (ACADEMY_VIEW === 'teachers') {
-        main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت فهرست مدرس‌ها...</p></section>';
-        await loadTeacherDirectory();
-        renderTeacherDirectory();
+        const cached = readPublicCache('teachers');
+        const hasCached = applyCachedTeacherDirectory(cached);
+        if (hasCached) {
+          renderTeacherDirectory();
+          setSyncStatus('آخرین فهرست ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...', 0);
+        } else {
+          main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت فهرست مدرس‌ها...</p></section>';
+        }
+        try {
+          await loadTeacherDirectory();
+          if (state.page === 'teachers') renderTeacherDirectory();
+          setSyncStatus(hasCached ? 'فهرست مدرس‌ها به‌روز شد.' : '', hasCached ? 1800 : 0);
+        } catch (error) {
+          if (!hasCached) throw error;
+          console.warn('Academy background teacher refresh failed:',error);
+          setSyncStatus('اتصال برقرار نشد؛ آخرین فهرست ذخیره‌شده نمایش داده می‌شود.',4500);
+        }
       } else if (ACADEMY_VIEW === 'teacher') {
-        main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت صفحه مدرس...</p></section>';
-        await loadTeacherProfile(TEACHER_ID);
-        renderTeacherProfile();
+        const cached = readPublicCache('teacher:' + TEACHER_ID);
+        const hasCached = applyCachedTeacherProfile(cached);
+        if (hasCached) {
+          renderTeacherProfile();
+          setSyncStatus('آخرین صفحه ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...',0);
+        } else {
+          main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت صفحه مدرس...</p></section>';
+        }
+        try {
+          await loadTeacherProfile(TEACHER_ID);
+          if (state.page === 'teacher') renderTeacherProfile();
+          setSyncStatus(hasCached ? 'صفحه مدرس به‌روز شد.' : '',hasCached ? 1800 : 0);
+        } catch (error) {
+          if (!hasCached) throw error;
+          console.warn('Academy background teacher profile refresh failed:',error);
+          setSyncStatus('اتصال برقرار نشد؛ آخرین صفحه ذخیره‌شده نمایش داده می‌شود.',4500);
+        }
       } else if (ACADEMY_VIEW === 'not-found') {
         renderTeacherNotFound();
       } else {
-        await loadLanding();
+        const cached = readPublicCache('courses');
+        const hasCached = applyCachedCourses(cached);
+        if (hasCached) {
+          renderHome();
+          setSyncStatus('آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...',0);
+        } else {
+          main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
+        }
+        try {
+          await loadCourses();
+          if (state.page === 'home') {
+            if (hasCached) renderCourseGrid();
+            else renderHome();
+          }
+          setSyncStatus(hasCached ? 'اطلاعات آموزش‌ها به‌روز شد.' : '',hasCached ? 1800 : 0);
+        } catch (error) {
+          if (!hasCached) throw error;
+          console.warn('Academy background course refresh failed:',error);
+          setSyncStatus('اتصال برقرار نشد؛ آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود.',4500);
+        }
       }
     } catch (error) {
       console.error(error);
@@ -1539,6 +1716,8 @@
         esc(errorMessage) +
         '</span><p class="panel-note">' + esc(diagnosticHint) + '</p><a class="btn secondary" href="index.html">بازگشت به انجمن</a></div>';
     }
+    // Authentication continues independently; its result updates the account controls and CTA.
+    await authTask;
   }
 
   init();
