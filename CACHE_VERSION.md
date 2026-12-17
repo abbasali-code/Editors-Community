@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.8`
+Current cache version: `20261217.9`
 
 ## Release rule
 
@@ -50,3 +50,8 @@ Desktop teacher cards are constrained to a compact fixed maximum width while mob
 
 
 A follow-up auth-slot correction recognizes admin/editor accounts found in the community auth slot without attempting a community profile insert. The existing session client remains the active request client, while admin UI capability is derived from the verified database role.
+
+
+## Mobile academy floating navigation (2026-12-17)
+
+The English subtitle beneath the academy wordmark was removed. Mobile view hides the header navigation links and moves four destinations into a fixed, glass-style bottom dock with Persian labels and concept icons. The active item follows courses, teachers, and saved pages. Desktop navigation remains in the header.

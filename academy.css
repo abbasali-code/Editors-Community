@@ -589,3 +589,55 @@ img{max-width:100%}
   .academy-teacher-grid{grid-template-columns:repeat(auto-fill,minmax(210px,250px))}
   .academy-teacher-card{max-width:250px}
 }
+
+
+/* Mobile academy navigation — floating Telegram-style glass dock */
+.academy-mobile-dock{display:none}
+@media(max-width:720px){
+  .academy-header-inner{flex-wrap:nowrap;gap:9px}
+  .academy-nav{display:none!important}
+  .academy-brand{flex:1 1 auto;min-width:0;gap:8px}
+  .academy-brand b{font-size:16px;white-space:nowrap}
+  .academy-brand small{display:none!important}
+  .academy-account{flex:0 1 auto;min-width:0;max-width:112px}
+  .academy-account .account-pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .academy-mobile-dock{
+    position:fixed;z-index:90;right:50%;
+    bottom:calc(11px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;
+    width:min(540px,calc(100vw - 24px));padding:8px 9px;
+    border:1px solid rgba(255,255,255,.72);border-radius:21px;
+    background:rgba(255,255,255,.82);
+    box-shadow:0 12px 38px rgba(20,36,58,.17),inset 0 1px 0 rgba(255,255,255,.88);
+    -webkit-backdrop-filter:blur(22px) saturate(1.45);backdrop-filter:blur(22px) saturate(1.45);
+    transform:translateX(50%);
+  }
+  .academy-mobile-dock-item{
+    position:relative;display:flex;min-width:0;min-height:57px;
+    flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:5px 2px 4px;border:0;border-radius:14px;background:transparent;
+    color:#64748B;text-decoration:none;font:600 10px/1.35 var(--fb,Arial,sans-serif);
+    white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background-color .2s ease,color .2s ease,transform .2s ease;
+  }
+  .academy-mobile-dock-item i{font-size:20px;line-height:1}
+  .academy-mobile-dock-item span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .academy-mobile-dock-item[aria-current="page"]{background:rgba(var(--primary-rgb),.2);color:#14243A;font-weight:900}
+  .academy-mobile-dock-item[aria-current="page"]::before{
+    content:"";position:absolute;top:0;left:50%;width:17px;height:3px;
+    border-radius:0 0 99px 99px;background:#EAB308;transform:translateX(-50%);
+  }
+  .academy-mobile-dock-item:active{transform:scale(.94)}
+  .academy-mobile-dock-item:focus-visible{outline:2px solid #14243A;outline-offset:2px}
+  .academy-main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){
+  .academy-header-inner{gap:7px}
+  .academy-brand-mark{width:34px;height:34px;flex-basis:34px}
+  .academy-brand b{font-size:14px}
+  .academy-account{max-width:92px}
+  .academy-mobile-dock{width:calc(100vw - 18px);padding:7px 6px;border-radius:19px}
+  .academy-mobile-dock-item{min-height:55px;font-size:9px}
+  .academy-mobile-dock-item i{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.academy-mobile-dock-item{transition:none!important}}

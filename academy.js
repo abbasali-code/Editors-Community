@@ -590,8 +590,10 @@
   }
 
   function syncAcademyNavigation() {
-    const active = ACADEMY_VIEW === 'courses' ? 'courses' : 'teachers';
-    document.querySelectorAll('.academy-nav [data-nav]').forEach(link => {
+    const active = state.page === 'saved'
+      ? 'saved'
+      : ACADEMY_VIEW === 'teachers' ? 'teachers' : 'courses';
+    document.querySelectorAll('.academy-nav [data-nav], .academy-mobile-dock [data-nav]').forEach(link => {
       if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
@@ -944,6 +946,7 @@
       return;
     }
     state.page = 'saved';
+    syncAcademyNavigation();
     main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت فهرست شخصی...</p></section>';
     const client = clientFor(state.activeRole);
     const [savedResult, bookmarkResult] = await Promise.all([

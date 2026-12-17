@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./assets/css/theme-switcher.css">
   <script src="./assets/vendor/supabase.min.js"></script>
   <script src="./assets/js/theme-switcher.js" defer></script>
-  <script src="academy.js?v=20261217.8" defer></script>
+  <script src="academy.js?v=20261217.9" defer></script>
   <script src="cache.js" defer></script>
 </head>
 <body>
@@ -39,12 +39,12 @@
     <div class="academy-header-inner">
       <a class="academy-brand" href="index.html" aria-label="بازگشت به انجمن">
         <img class="academy-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
-        <span><b>آموزش‌های انجمن</b><small>Editors Community Academy</small></span>
+        <span><b>آموزش‌های انجمن</b></span>
       </a>
       <nav class="academy-nav" aria-label="ناوبری آموزش‌ها">
         <a href="academy.html" data-nav="courses">همه آموزش‌ها</a>
         <a href="academy.html?view=teachers" data-nav="teachers">مدرس‌ها</a>
-        <button type="button" class="academy-nav-link" data-action="saved-list" id="savedNav" hidden>ذخیره‌ها</button>
+        <button type="button" class="academy-nav-link" data-action="saved-list" data-nav="saved" id="savedNav" hidden>ذخیره‌ها</button>
         <button type="button" class="academy-nav-link" data-action="my-area" id="myAreaNav" hidden>آموزش‌های من</button>
         <a href="index.html" class="academy-back"><i class="bi bi-arrow-return-right"></i> بازگشت به انجمن</a>
       </nav>
@@ -58,6 +58,21 @@
       </div>
     </div>
   </header>
+
+  <nav class="academy-mobile-dock" aria-label="ناوبری آموزشگاه">
+    <a class="academy-mobile-dock-item" href="academy.html" data-nav="courses" aria-label="همه آموزش‌ها">
+      <i class="bi bi-collection-play" aria-hidden="true"></i><span>همه آموزش‌ها</span>
+    </a>
+    <a class="academy-mobile-dock-item" href="academy.html?view=teachers" data-nav="teachers" aria-label="مدرس‌ها">
+      <i class="bi bi-people" aria-hidden="true"></i><span>مدرس‌ها</span>
+    </a>
+    <button class="academy-mobile-dock-item" type="button" data-action="saved-list" data-nav="saved" aria-label="ذخیره‌ها">
+      <i class="bi bi-bookmark-heart" aria-hidden="true"></i><span>ذخیره‌ها</span>
+    </button>
+    <a class="academy-mobile-dock-item" href="index.html" aria-label="بازگشت به انجمن" title="بازگشت به انجمن">
+      <i class="bi bi-house-door" aria-hidden="true"></i><span>بازگشت</span>
+    </a>
+  </nav>
 
   <main id="academyMain" class="academy-main" tabindex="-1">
     <section class="academy-loading-state">
