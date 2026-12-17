@@ -302,7 +302,6 @@
         console.warn('Academy auth slot check failed:', role, error);
       }
     }
-    syncAccount();
     if (state.user) {
       const [instructorResult, applicationResult] = await Promise.all([
         clientFor(state.activeRole).from('academy_instructors').select('*').eq('user_id',state.user.id).maybeSingle(),
@@ -314,6 +313,8 @@
       state.isInstructor = !!state.instructor;
       state.application = applicationResult.data && applicationResult.data[0] || null;
     }
+    // Refresh account controls only after instructor and application state is known.
+    syncAccount();
   }
 
   function syncAccount() {

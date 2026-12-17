@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.11`
+Current cache version: `20261217.12`
 
 ## Release rule
 
@@ -65,3 +65,6 @@ Active navigation state also keeps the teacher directory tab highlighted while v
 Public course listings, teacher directory entries, and individual teacher profiles are cached in browser localStorage for up to 14 days. The academy renders cached public data immediately and refreshes it from Supabase in the background without a full page reload. Only public, published course metadata and public teacher profile fields are cached; account state, saved lists, bookmarks, comments, reactions, lesson files, and signed Storage URLs are not persisted in this cache. Public course and instructor reads use the anon client and run independently of account-session initialization.
 
 Course cover URLs are signed in one Storage batch request per visible set rather than one request per card. Signed URLs remain memory-only and are regenerated after navigation or reload.
+
+
+The account controls are synchronized again after the authenticated user's instructor/application status has loaded, so background authentication updates the mobile and desktop actions without re-rendering the public page.
