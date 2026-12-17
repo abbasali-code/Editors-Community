@@ -1477,9 +1477,16 @@
       }
     } catch (error) {
       console.error(error);
+      const errorMessage = error && error.message ? error.message : 'خطای نامشخصی رخ داد.';
+      const errorCode = error && error.code ? String(error.code) : '';
+      const missingSchema = errorCode === '42P01' || errorCode === '42703' ||
+        /relation .* does not exist|column .* does not exist|schema cache/i.test(errorMessage);
+      const diagnosticHint = missingSchema
+        ? 'به‌نظر می‌رسد بخشی از ساختار دیتابیس آموزش‌ها وجود ندارد یا در schema cache در دسترس نیست؛ migration مربوط به آموزش‌ها را بررسی کن.'
+        : 'این خطا لزوماً به migration مربوط نیست. جزئیات فنی آن در Console مرورگر ثبت شده است.';
       main.innerHTML = '<div class="empty-state"><i class="bi bi-cloud-slash"></i><b>دریافت اطلاعات آموزش‌ها ممکن نشد</b><span>' +
-        esc(error.message || 'ابتدا فایل database/academy.sql را در SQL Editor سوپابیس اجرا کن.') +
-        '</span><p class="panel-note">برای فعال‌شدن این بخش، ابتدا migration آموزش‌ها و Storage را در Supabase اجرا کن.</p><a class="btn secondary" href="index.html">بازگشت به انجمن</a></div>';
+        esc(errorMessage) +
+        '</span><p class="panel-note">' + esc(diagnosticHint) + '</p><a class="btn secondary" href="index.html">بازگشت به انجمن</a></div>';
     }
   }
 
