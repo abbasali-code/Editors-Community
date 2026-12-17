@@ -138,8 +138,25 @@
       const profileRoleResult = await client.from('profiles')
         .select('role').eq('id', user.id).maybeSingle();
       if (profileRoleResult.error) throw profileRoleResult.error;
-      if (profileRoleResult.data && ['admin','editor'].includes(profileRoleResult.data.role)) {
-        return null;
+      const detectedRole = profileRoleResult.data && profileRoleResult.data.role;
+      if (detectedRole === 'admin' || detectedRole === 'editor') {
+        let name = user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name) || 'عضو انجمن';
+        let avatar = user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture) || '';
+        if (detectedRole === 'editor') {
+          const editorResult = await client.from('editors')
+            .select('name,avatar_url').eq('id', user.id).maybeSingle();
+          if (editorResult.error) throw editorResult.error;
+          if (!editorResult.data) return null;
+          name = editorResult.data.name || name;
+          avatar = editorResult.data.avatar_url || avatar;
+        } else {
+          name = 'مدیریت انجمن';
+        }
+        // Keep the original auth-slot client; only the account's actual role changes.
+        return {
+          id:user.id, email:user.email || '', name:name, role:detectedRole,
+          avatar:avatar, client:client, raw:user
+        };
       }
 
       let rowResult = await client.from('community_users')
@@ -198,7 +215,8 @@
         const account = await inspectRole(role);
         if (account) {
           state.user = account;
-          state.isAdmin = role === 'admin';
+          state.isAdmin = account.role === 'admin';
+          // Persist the auth storage slot, not the role inferred from profiles.
           setActiveRole(role);
           break;
         }

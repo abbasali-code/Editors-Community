@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.7`
+Current cache version: `20261217.8`
 
 ## Release rule
 
@@ -47,3 +47,6 @@ The course directory uses category chips on wider screens and a single accessibl
 ## Teacher directory display and public profile reads (2026-12-17)
 
 Desktop teacher cards are constrained to a compact fixed maximum width while mobile layout rules remain unchanged. Academy checks a user's role before attempting community profile creation, avoiding the intentional database rejection for admin/editor accounts. The public editor metadata view is read through a non-persistent anonymous Supabase client, respecting its anon-only grant and column-level access. No production database permissions or schema were changed.
+
+
+A follow-up auth-slot correction recognizes admin/editor accounts found in the community auth slot without attempting a community profile insert. The existing session client remains the active request client, while admin UI capability is derived from the verified database role.
