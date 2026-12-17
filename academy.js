@@ -793,7 +793,7 @@
       '</article>';
     }).join('');
     // Sign all missing covers in one Storage request instead of one request per card.
-    const coverButtons = $('.course-card-cover[data-cover-path]',host);
+    const coverButtons = $$('.course-card-cover[data-cover-path]',host);
     const pendingPaths = Array.from(new Set(coverButtons
       .map(button => button.dataset.coverPath)
       .filter(path => path && !state.coverUrls[path] && !state.coverLoading.has(path))));
@@ -807,7 +807,7 @@
             if (item.signedUrl) state.coverUrls[path] = item.signedUrl;
           });
           // The grid may have been re-rendered while URLs were being signed.
-          $('.course-card-cover[data-cover-path]',main).forEach(button => {
+          $$('.course-card-cover[data-cover-path]',main).forEach(button => {
             const url = state.coverUrls[button.dataset.coverPath];
             if (!url || button.querySelector('img')) return;
             const image = document.createElement('img');

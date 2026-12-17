@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.13`
+Current cache version: `20261217.14`
 
 ## Release rule
 
@@ -71,3 +71,6 @@ The account controls are synchronized again after the authenticated user's instr
 
 
 Background refresh of cached teacher-directory and teacher-profile routes now updates their existing stats, card grid, profile details, and course grid in place, retaining the surrounding page and scroll position.
+
+
+Fixed cover-grid selectors to use the all-elements helper before map/forEach. Updated the Academy script URL and service-worker cache version to 20261217.14.
