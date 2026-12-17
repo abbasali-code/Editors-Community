@@ -95,6 +95,24 @@
   function categoryIcon(id) {
     return (CATEGORY_LIST.find(item => item.id === id) || {}).icon || 'bi-book';
   }
+  function categorySelectMarkup(extraClass = '') {
+    return '<label class="academy-category-mobile ' + extraClass + '">' +
+      '<span class="academy-category-select-label"><i class="bi bi-funnel" aria-hidden="true"></i> دسته‌بندی آموزش‌ها</span>' +
+      '<span class="academy-category-select-control">' +
+        '<select id="academyCategory" class="academy-select" aria-label="انتخاب دسته‌بندی آموزش‌ها">' +
+          '<option value="all"' + (state.category === 'all' ? ' selected' : '') + '>همه دسته‌بندی‌ها</option>' +
+          CATEGORY_LIST.map(item => '<option value="' + item.id + '"' + (state.category === item.id ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('') +
+        '</select>' +
+        '<i class="bi bi-chevron-down" aria-hidden="true"></i>' +
+      '</span>' +
+    '</label>';
+  }
+  function categoryChipsMarkup() {
+    return '<div class="category-chips">' +
+      '<button class="chip ' + (state.category === 'all' ? 'active' : '') + '" data-category="all">همه</button>' +
+      CATEGORY_LIST.map(item => '<button class="chip ' + (state.category === item.id ? 'active' : '') + '" data-category="' + item.id + '">' + esc(item.label) + '</button>').join('') +
+    '</div>';
+  }
   function activeRoleFromStorage() {
     try {
       const role = localStorage.getItem(ACTIVE_KEY);
@@ -263,17 +281,11 @@
         '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a>' +
         '<a class="btn secondary" href="academy-teachers.html"><i class="bi bi-people"></i> مدرس‌های انجمن</a></div>' +
       '</section>' +
-      '<div class="academy-toolbar">' +
+      '<div class="academy-toolbar academy-toolbar--courses">' +
         '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجوی عنوان، مدرس، مهارت یا #هشتگ..." value="' + esc(state.query) + '"></label>' +
-        '<select id="academyCategory" class="academy-select" aria-label="فیلتر دسته‌بندی">' +
-          '<option value="all">همه دسته‌بندی‌ها</option>' +
-          CATEGORY_LIST.map(item => '<option value="' + item.id + '"' + (state.category === item.id ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('') +
-        '</select>' +
       '</div>' +
-      '<div class="category-chips">' +
-        '<button class="chip ' + (state.category === 'all' ? 'active' : '') + '" data-category="all">همه</button>' +
-        CATEGORY_LIST.map(item => '<button class="chip ' + (state.category === item.id ? 'active' : '') + '" data-category="' + item.id + '">' + esc(item.label) + '</button>').join('') +
-      '</div>' +
+      categorySelectMarkup() +
+      categoryChipsMarkup() +
       (state.tag ? '<div class="tag-cloud"><span class="chip active">#' + esc(state.tag) + ' <button type="button" data-action="clear-tag" aria-label="حذف فیلتر">×</button></span></div>' : '') +
       '<section aria-labelledby="latestCoursesTitle">' +
         '<div class="section-heading"><div><h2 id="latestCoursesTitle">تازه‌ترین آموزش‌ها</h2><p>آموزش‌ها به ترتیب زمان انتشار نمایش داده می‌شوند.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
@@ -542,10 +554,7 @@
         '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-collection-play"></i> محتوای آموزشی مدرس</span><h2 id="academyTeacherCoursesTitle">آموزش‌های ' + esc(teacher.display_name) + '</h2><p>در این بخش فقط آموزش‌های منتشرشده همین مدرس نمایش داده می‌شود.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
         '<div class="academy-toolbar">' +
           '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجو در آموزش‌های این مدرس..." value="' + esc(state.query) + '"></label>' +
-          '<select id="academyCategory" class="academy-select" aria-label="فیلتر دسته‌بندی">' +
-            '<option value="all">همه دسته‌بندی‌ها</option>' +
-            CATEGORY_LIST.map(item => '<option value="' + item.id + '"' + (state.category === item.id ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('') +
-          '</select>' +
+          categorySelectMarkup('academy-category-mobile--profile') +
         '</div>' +
         '<div class="course-grid" id="academyCourseGrid"></div>' +
       '</section>';
@@ -1394,7 +1403,8 @@
     if (event.target.id === 'academyCategory') {
       state.category = event.target.value || 'all';
       state.tag = '';
-      renderHome();
+      if (state.page === 'teacher') renderCourseGrid();
+      else renderHome();
     } else if (event.target.id === 'academyTeacherVerifiedOnly') {
       state.teacherVerifiedOnly = event.target.checked;
       renderTeacherDirectoryGrid();

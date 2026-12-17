@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.5`
+Current cache version: `20261217.6`
 
 ## Release rule
 
@@ -37,3 +37,8 @@ The shared academy pages load `academy.css` and `academy.js`; the service worker
 ## UI refinement (2026-12-17)
 
 The mobile quick-navigation dock is now a single element with route-aware active state. Community pages and the Academy use subtle entrance, hover, press, and focus feedback. Reduced-motion preferences are respected. JavaScript syntax validation also includes `assets/js/community-pages.js`.
+
+
+## Academy mobile filters and course layout (2026-12-17)
+
+The course directory uses category chips on wider screens and a single accessible category select on mobile. Teacher profiles retain the category select at all screen sizes. Category changes on a teacher profile refresh only that profile's course results. Course cards use a restrained hover lift on pointer devices and a stacked mobile layout. The academy script URL and service-worker cache version are updated together.
