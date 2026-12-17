@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.4`
+Current cache version: `20261217.5`
 
 ## Release rule
 
@@ -32,3 +32,8 @@ The home page now loads `assets/css/community-pages.css` and `assets/js/communit
 The academy uses one shared navigation shell. `academy.html` shows all published courses, `academy.html?view=teachers` shows the teacher directory, and `academy.html?teacher=<user-id>` shows the selected teacher's profile and only that teacher's published courses. The legacy `academy-teachers.html` route redirects to the unified teacher directory. No Supabase schema changes are required.
 
 The shared academy pages load `academy.css` and `academy.js`; the service worker caches these static assets on demand. Increment `APP_VERSION` and keep this file in sync when publishing updates.
+
+
+## UI refinement (2026-12-17)
+
+The mobile quick-navigation dock is now a single element with route-aware active state. Community pages and the Academy use subtle entrance, hover, press, and focus feedback. Reduced-motion preferences are respected. JavaScript syntax validation also includes `assets/js/community-pages.js`.

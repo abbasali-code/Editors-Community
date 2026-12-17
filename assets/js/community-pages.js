@@ -448,8 +448,26 @@
     if(customTab)setTab(initialTab);
   };
 
+  function syncMobileDock(){
+    const dock=document.getElementById("ecMobileDock");
+    if(!dock)return;
+    const hash=location.hash||"#/";
+    let active=null;
+    if(hash==="#"||hash==="#/"||hash==="#about"||hash==="#services")active="#/";
+    else if(hash==="#/directory"||hash.startsWith("#/directory/")||hash==="#/#editors"||hash==="#editors")active="#/directory";
+    else if(hash==="#/projects"||hash==="#announcements")active="#/projects";
+    else if(hash==="#/news"||hash.startsWith("#/news/"))active="#/news";
+    dock.querySelectorAll("a[href]").forEach(link=>{
+      const current=active!==null&&link.getAttribute("href")===active;
+      link.classList.toggle("is-active",current);
+      if(current)link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
   const originalRoute=route;
   route=async function(){
+    syncMobileDock();
     const hash=location.hash||"#/";
     if(hash==="#/#editors"||hash==="#editors"||hash==="#announcements"){
       setMenuOpen(false);
@@ -483,6 +501,7 @@
   };
   removeEventListener("hashchange",originalRoute);
   addEventListener("hashchange",route);
+  syncMobileDock();
 
   document.addEventListener("submit",event=>{
     if(event.target.id==="ecFeedbackForm"){

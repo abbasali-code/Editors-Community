@@ -55,9 +55,9 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
 .ec-shell-footer .community-social-arrow{font-size:12px;color:#facc15}.ec-shell-footer .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;margin:27px 0}
 .ec-shell-footer .fg h4{font-size:14px;margin-bottom:10px}.ec-shell-footer .fg p,.ec-shell-footer .fg a{font-size:12px;color:#aebdd0;line-height:2}.ec-shell-footer .fg a{display:block}
 .ec-shell-footer .copy{display:flex;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:#94a3b8}
-.ec-shell-bottom-nav{display:none}.menu-backdrop{z-index:998}
+.menu-backdrop{z-index:998}
 @media(max-width:700px){
- body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
  .ec-shell-top>.wrap{width:100%;min-height:62px;padding:7px 12px;gap:8px}
  .ec-shell-brand{gap:8px}.ec-shell-brand .mk{width:33px;height:33px}
  #brand{font-size:13px}#brandSub{font-size:9px}#navUserSlot{margin-inline-start:auto}
@@ -75,9 +75,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
  .ec-shell-footer .fg{grid-template-columns:1fr;gap:15px;margin:20px 0}.ec-shell-footer .fg>div{padding-bottom:12px;border-bottom:1px solid #ffffff12}
  .ec-shell-footer .fg h4{font-size:13px;margin-bottom:6px}.ec-shell-footer .fg p,.ec-shell-footer .fg a{font-size:11px}
  .ec-shell-footer .copy{display:grid;gap:5px;font-size:9px;line-height:1.8}
- .ec-shell-bottom-nav{position:fixed;right:0;left:0;bottom:0;z-index:997;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(23,35,59,.97);border-top:1px solid #ffffff1c;backdrop-filter:blur(18px)}
- .ec-shell-bottom-nav a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:48px;border-radius:12px;color:#cbd5e1;font-size:9px;text-decoration:none}
- .ec-shell-bottom-nav a i{font-size:18px;color:#facc15}.ec-shell-bottom-nav a:hover{background:#ffffff12;color:#fff}
 }
 @media(max-width:360px){.ec-shell-top>.wrap{padding-inline:8px}#brand{font-size:12px}#brandSub{font-size:8px}.ec-shell-footer .community-social-card{padding:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ec-shell-top .nav{transition:none}}
@@ -100,8 +97,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
 
 <div id="banner"></div>
 <main id="app" class="ec-shell-main" tabindex="-1"></main>
-<nav class="ec-shell-bottom-nav" aria-label="دسترسی سریع موبایل"><a href="#/"><i class="bi bi-house-door"></i><span>خانه</span></a><a href="#/directory"><i class="bi bi-people"></i><span>اعضا</span></a><a href="#/projects"><i class="bi bi-briefcase"></i><span>همکاری</span></a><a href="#/news"><i class="bi bi-newspaper"></i><span>اخبار</span></a></nav>
-<nav class="ec-mobile-dock" id="ecMobileDock" aria-label="دسترسی سریع موبایل"><a href="#/" aria-label="خانه"><i class="bi bi-house-door"></i><span>خانه</span></a><a href="#/directory" aria-label="اعضا"><i class="bi bi-people"></i><span>اعضا</span></a><a href="#/projects" aria-label="پروژه‌ها"><i class="bi bi-briefcase"></i><span>پروژه‌ها</span></a><a href="#/news" aria-label="خبرها"><i class="bi bi-newspaper"></i><span>خبرها</span></a></nav>
 <nav class="ec-mobile-dock" id="ecMobileDock" aria-label="دسترسی سریع موبایل"><a href="#/" aria-label="خانه"><i class="bi bi-house-door"></i><span>خانه</span></a><a href="#/directory" aria-label="اعضا"><i class="bi bi-people"></i><span>اعضا</span></a><a href="#/projects" aria-label="پروژه‌ها"><i class="bi bi-briefcase"></i><span>پروژه‌ها</span></a><a href="#/news" aria-label="خبرها"><i class="bi bi-newspaper"></i><span>خبرها</span></a></nav>
 
 <footer class="ec-shell-footer">

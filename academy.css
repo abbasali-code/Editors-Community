@@ -374,3 +374,89 @@ img{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .academy-teacher-card,.academy-teacher-avatar-image{transition:none}
 }
+
+
+/* UI refinement: consistent motion and stronger interaction states */
+.academy-nav a,.academy-nav-link{
+  position:relative;
+  min-height:38px;
+  transition:color .18s ease,background-color .18s ease;
+}
+.academy-nav a::after{
+  content:"";
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  height:2px;
+  border-radius:99px;
+  background:var(--primary);
+  transform:scaleX(0);
+  transform-origin:right;
+  transition:transform .2s ease;
+}
+.academy-nav a:hover::after,.academy-nav a[aria-current="page"]::after{transform:scaleX(1)}
+.btn,.chip,.reaction-pill,.course-tags button,.tag-cloud button{
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease,color .18s ease;
+}
+.btn:active,.chip:active,.reaction-pill:active{transform:scale(.97)}
+.btn:focus-visible,.chip:focus-visible,.reaction-pill:focus-visible,
+.academy-nav a:focus-visible,.academy-nav-link:focus-visible,
+.course-card a:focus-visible,.academy-teacher-card-link:focus-visible{
+  outline:2px solid var(--navy);
+  outline-offset:3px;
+}
+.search-box input,.academy-select,.academy-input,.academy-textarea{
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.course-card-cover img{transition:transform .48s cubic-bezier(.2,.7,.25,1)}
+@keyframes academy-ui-enter{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.academy-main>.academy-hero,.academy-main>.academy-teacher-profile,
+.academy-main>.academy-toolbar,.academy-main>.section-heading{
+  animation:academy-ui-enter .38s cubic-bezier(.2,.7,.25,1) both;
+}
+.course-card,.academy-teacher-card{
+  animation:academy-ui-enter .36s ease backwards;
+}
+.course-card:nth-child(2),.academy-teacher-card:nth-child(2){animation-delay:.04s}
+.course-card:nth-child(3),.academy-teacher-card:nth-child(3){animation-delay:.08s}
+.course-card:nth-child(4),.academy-teacher-card:nth-child(4){animation-delay:.12s}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover{box-shadow:0 7px 18px rgba(20,36,58,.13)}
+  .course-card:hover .course-card-cover img{transform:scale(1.045)}
+  .academy-teacher-card:hover .academy-teacher-avatar-image{transform:scale(1.045)}
+}
+@media(hover:none){
+  .course-card:hover,.academy-teacher-card:hover{
+    transform:none;
+    border-color:var(--line);
+    box-shadow:none;
+  }
+  .course-card:hover .course-card-cover img,.academy-teacher-card:hover .academy-teacher-avatar-image{transform:none}
+}
+@media(max-width:420px){
+  .academy-teacher-grid{grid-template-columns:1fr}
+  .academy-teacher-card-link{
+    display:grid;
+    grid-template-columns:minmax(112px,.85fr) minmax(0,1.15fr);
+  }
+  .academy-teacher-card-media{aspect-ratio:auto;min-height:180px}
+  .academy-teacher-card-body{align-content:center;gap:7px;padding:12px}
+  .academy-teacher-card-body strong{min-height:0;font-size:11px}
+  .academy-teacher-card-body p{min-height:0;font-size:10px;line-height:1.75}
+  .academy-teacher-card-name h3{font-size:16px}
+  .academy-teacher-card-action{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .academy-main>.academy-hero,.academy-main>.academy-teacher-profile,
+  .academy-main>.academy-toolbar,.academy-main>.section-heading,
+  .course-card,.academy-teacher-card{animation:none!important}
+  .academy-nav a,.academy-nav-link,.btn,.chip,.reaction-pill,
+  .course-tags button,.tag-cloud button,.search-box input,.academy-select,
+  .academy-input,.academy-textarea,.course-card-cover img,.academy-teacher-avatar-image{
+    transition:none!important;
+  }
+}
