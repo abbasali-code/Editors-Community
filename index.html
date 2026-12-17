@@ -80,29 +80,29 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Unified floating glass navigation + accessible offcanvas */
-body{padding-bottom:112px}
+body{padding-bottom:88px}
 .ec-floating-nav{
-  position:fixed;left:50%;bottom:max(15px,env(safe-area-inset-bottom));z-index:1020;
-  display:grid;grid-template-columns:repeat(4,minmax(76px,1fr));gap:5px;
-  width:min(440px,calc(100vw - 28px));padding:7px;
-  border:1px solid rgba(148,163,184,.28);border-radius:22px;
-  background:rgba(255,255,255,.78);color:var(--tx,#1e293b);
-  box-shadow:0 12px 42px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.8);
-  -webkit-backdrop-filter:blur(24px) saturate(175%);backdrop-filter:blur(24px) saturate(175%);
+  position:fixed;left:50%;bottom:max(13px,env(safe-area-inset-bottom));z-index:1020;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
+  width:min(410px,calc(100vw - 28px));padding:5px;
+  border:1px solid rgba(148,163,184,.24);border-radius:999px;
+  background:rgba(255,255,255,.76);color:var(--tx,#1e293b);
+  box-shadow:0 8px 28px rgba(15,23,42,.12),inset 0 1px 0 rgba(255,255,255,.82);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   transform:translateX(-50%);
 }
 .ec-floating-nav a,.ec-floating-nav button{
-  min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  padding:7px 10px;border:0;border-radius:15px;background:transparent;color:var(--mu,#64748b);
-  font:700 11px/1.5 var(--fb,Arial,sans-serif);text-decoration:none;cursor:pointer;
+  min-width:0;min-height:39px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
+  padding:6px 9px;border:0;border-radius:999px;background:transparent;color:var(--mu,#64748b);
+  font:700 10px/1.4 var(--fb,Arial,sans-serif);white-space:nowrap;text-decoration:none;cursor:pointer;
   transition:background .18s ease,color .18s ease,transform .18s ease;
 }
-.ec-floating-nav a i,.ec-floating-nav button i{font-size:19px;line-height:1}
-.ec-floating-nav a:hover,.ec-floating-nav button:hover{background:rgba(250,204,21,.14);color:var(--tx,#1e293b)}
+.ec-floating-nav a i,.ec-floating-nav button i{font-size:15px;line-height:1}
+.ec-floating-nav a:hover,.ec-floating-nav button:hover{background:rgba(250,204,21,.12);color:var(--tx,#1e293b)}
 .ec-floating-nav a.is-active,.ec-floating-nav button.is-active{
-  background:var(--pri,#facc15);color:#1e293b;box-shadow:inset 0 0 0 1px rgba(30,41,59,.08);
+  background:rgba(250,204,21,.24);color:#1e293b;box-shadow:inset 0 0 0 1px rgba(250,204,21,.24);
 }
-.ec-floating-nav a:active,.ec-floating-nav button:active{transform:scale(.96)}
+.ec-floating-nav a:active,.ec-floating-nav button:active{transform:scale(.97)}
 .ec-more-backdrop{z-index:1100;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
 .ec-more-backdrop.show{pointer-events:auto}
 .ec-more-panel{
@@ -137,9 +137,9 @@ body{padding-bottom:112px}
 #ecMorePanel #nav a.admlink{border-color:rgba(100,116,139,.2);font-size:13px!important}
 body.menu-open{overflow:hidden}
 @media(max-width:480px){
-  .ec-floating-nav{width:calc(100vw - 22px);grid-template-columns:repeat(4,minmax(0,1fr));bottom:max(10px,env(safe-area-inset-bottom));border-radius:19px}
-  .ec-floating-nav a,.ec-floating-nav button{min-height:51px;padding:6px 3px;font-size:10px}
-  .ec-floating-nav a i,.ec-floating-nav button i{font-size:18px}
+  .ec-floating-nav{width:calc(100vw - 24px);grid-template-columns:repeat(4,minmax(0,1fr));bottom:max(10px,env(safe-area-inset-bottom));border-radius:999px;padding:4px;gap:1px}
+  .ec-floating-nav a,.ec-floating-nav button{min-height:36px;padding:5px 2px;gap:4px;font-size:9px}
+  .ec-floating-nav a i,.ec-floating-nav button i{font-size:14px}
   .ec-more-panel{width:min(360px,92vw);padding:17px 14px calc(20px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){

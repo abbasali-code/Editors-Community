@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.15`
+Current cache version: `20261217.16`
 
 ## Release rule
 
