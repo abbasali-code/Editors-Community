@@ -554,7 +554,7 @@
 
   function syncAcademyNavigation() {
     const active = ACADEMY_VIEW === 'courses' ? 'courses' : 'teachers';
-    $('.academy-nav [data-nav]').forEach(link => {
+    document.querySelectorAll('.academy-nav [data-nav]').forEach(link => {
       if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
