@@ -419,7 +419,7 @@
     const nav=document.getElementById("nav");
     if(!nav)return;
     nav.querySelectorAll('a[data-sec],a[href="#announcements"]').forEach(link=>link.remove());
-    const links='<a href="#about"><i class="bi bi-info-circle"></i> دربارهٔ انجمن</a><a href="#services"><i class="bi bi-grid"></i> خدمات</a><a href="#/directory"><i class="bi bi-people"></i> فهرست اعضا</a><a href="#/projects"><i class="bi bi-briefcase"></i> فرصت‌های همکاری</a><a href="#/news"><i class="bi bi-newspaper"></i> اخبار و رویدادها</a><a href="#/leaderboard"><i class="bi bi-trophy"></i> ادیتوران برتر</a>';
+    const links='<a href="#about"><i class="bi bi-info-circle"></i> دربارهٔ انجمن</a><a href="#services"><i class="bi bi-grid"></i> خدمات</a><a href="#/directory"><i class="bi bi-people"></i> فهرست اعضا</a><a href="#/projects"><i class="bi bi-briefcase"></i> فرصت‌های همکاری</a><a href="academy.html"><i class="bi bi-mortarboard"></i> آموزشگاه</a><a href="#/news"><i class="bi bi-newspaper"></i> اخبار و رویدادها</a><a href="#/leaderboard"><i class="bi bi-trophy"></i> ادیتوران برتر</a>';
     const marker=nav.querySelector('a[href="#/join"]');
     if(marker)marker.insertAdjacentHTML("beforebegin",links);
     else nav.insertAdjacentHTML("beforeend",links);
