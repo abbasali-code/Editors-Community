@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.12`
+Current cache version: `20261217.13`
 
 ## Release rule
 
@@ -68,3 +68,6 @@ Course cover URLs are signed in one Storage batch request per visible set rather
 
 
 The account controls are synchronized again after the authenticated user's instructor/application status has loaded, so background authentication updates the mobile and desktop actions without re-rendering the public page.
+
+
+Background refresh of cached teacher-directory and teacher-profile routes now updates their existing stats, card grid, profile details, and course grid in place, retaining the surrounding page and scroll position.

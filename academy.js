@@ -605,12 +605,24 @@
     host.innerHTML = items.map(teacherCardMarkup).join('');
   }
 
-  function renderTeacherDirectory() {
-    state.page = 'teachers';
-    state.teacherFilter = '';
+  function teacherDirectoryStatsMarkup() {
     const verifiedCount = state.teachers.filter(teacher => teacher.is_verified).length;
     const countsKnown = state.teachers.every(teacher => Number.isInteger(teacher.course_count));
     const courseCount = state.teachers.reduce((sum, teacher) => sum + (Number.isInteger(teacher.course_count) ? teacher.course_count : 0), 0);
+    return '<div><strong>' + fa(state.teachers.length) + '</strong><span>مدرس تأییدشده آموزشگاه</span></div>' +
+      '<div><strong>' + fa(verifiedCount) + '</strong><span>دارای تیک آبی انجمن</span></div>' +
+      '<div><strong>' + (countsKnown ? fa(courseCount) : '—') + '</strong><span>آموزش منتشرشده</span></div>';
+  }
+
+  function refreshTeacherDirectoryView() {
+    const stats = $('.academy-teacher-stats',main);
+    if (stats) stats.innerHTML = teacherDirectoryStatsMarkup();
+    renderTeacherDirectoryGrid();
+  }
+
+  function renderTeacherDirectory() {
+    state.page = 'teachers';
+    state.teacherFilter = '';
 
     main.innerHTML =
       '<section class="academy-hero academy-teachers-hero">' +
@@ -620,9 +632,7 @@
         '<div class="hero-actions"><a class="btn" href="academy.html"><i class="bi bi-collection-play"></i> همه آموزش‌ها</a></div>' +
       '</section>' +
       '<section class="academy-teacher-stats" aria-label="آمار مدرس‌ها">' +
-        '<div><strong>' + fa(state.teachers.length) + '</strong><span>مدرس تأییدشده آموزشگاه</span></div>' +
-        '<div><strong>' + fa(verifiedCount) + '</strong><span>دارای تیک آبی انجمن</span></div>' +
-        '<div><strong>' + (countsKnown ? fa(courseCount) : '—') + '</strong><span>آموزش منتشرشده</span></div>' +
+        teacherDirectoryStatsMarkup() +
       '</section>' +
       '<section aria-labelledby="academyTeacherDirectoryTitle">' +
         '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-people"></i> فهرست مدرس‌ها</span><h2 id="academyTeacherDirectoryTitle">انتخاب مدرس</h2><p>برای دیدن پروفایل و آموزش‌های هر مدرس روی کارت او بزن.</p></div><span class="result-count" id="academyTeacherResultCount"></span></div>' +
@@ -685,6 +695,43 @@
         '</div>' +
         '<div class="course-grid" id="academyCourseGrid"></div>' +
       '</section>';
+    renderCourseGrid();
+  }
+
+  function refreshTeacherProfileView() {
+    const teacher = state.teacherProfile;
+    if (!teacher) {
+      renderTeacherNotFound();
+      return;
+    }
+    const avatarHost = $('.academy-teacher-profile-avatar',main);
+    if (avatarHost) avatarHost.innerHTML = teacherAvatarMarkup(teacher,'academy-teacher-avatar-image');
+
+    const copy = $('.academy-teacher-profile-copy',main);
+    if (copy) {
+      const title = $('h1',copy);
+      if (title) title.textContent = teacher.display_name || 'مدرس انجمن';
+
+      const existingBadge = $('.academy-teacher-profile-verified',copy);
+      if (teacher.is_verified && !existingBadge && title) {
+        title.insertAdjacentHTML('afterend','<span class="academy-teacher-profile-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> هویت تأییدشده انجمن</span>');
+      } else if (!teacher.is_verified && existingBadge) {
+        existingBadge.remove();
+      }
+
+      const expertise = $('h2',copy);
+      if (expertise) expertise.textContent = teacher.expertise || 'تخصص ثبت نشده';
+      const bio = $('p',copy);
+      if (bio) bio.textContent = teacher.bio || 'این مدرس تجربه و مهارت‌های خود را از طریق آموزش‌های انجمن با دیگر اعضا به اشتراک می‌گذارد.';
+      const stats = $('.academy-teacher-profile-stats',copy);
+      if (stats) {
+        const courseCount = Number.isInteger(teacher.course_count) ? fa(teacher.course_count) : '—';
+        stats.innerHTML = '<span><strong>' + courseCount + '</strong><small>آموزش منتشرشده</small></span>' +
+          '<span><strong>' + fa(formatDate(teacher.approved_at)) + '</strong><small>تاریخ پیوستن به آموزشگاه</small></span>';
+      }
+    }
+    const courseHeading = $('#academyTeacherCoursesTitle',main);
+    if (courseHeading) courseHeading.textContent = 'آموزش‌های ' + (teacher.display_name || 'مدرس');
     renderCourseGrid();
   }
 
@@ -1655,7 +1702,10 @@
         }
         try {
           await loadTeacherDirectory();
-          if (state.page === 'teachers') renderTeacherDirectory();
+          if (state.page === 'teachers') {
+            if (hasCached) refreshTeacherDirectoryView();
+            else renderTeacherDirectory();
+          }
           setSyncStatus(hasCached ? 'فهرست مدرس‌ها به‌روز شد.' : '', hasCached ? 1800 : 0);
         } catch (error) {
           if (!hasCached) throw error;
@@ -1673,7 +1723,10 @@
         }
         try {
           await loadTeacherProfile(TEACHER_ID);
-          if (state.page === 'teacher') renderTeacherProfile();
+          if (state.page === 'teacher') {
+            if (hasCached) refreshTeacherProfileView();
+            else renderTeacherProfile();
+          }
           setSyncStatus(hasCached ? 'صفحه مدرس به‌روز شد.' : '',hasCached ? 1800 : 0);
         } catch (error) {
           if (!hasCached) throw error;
