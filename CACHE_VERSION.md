@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.9`
+Current cache version: `20261218.10`
 
 ## Release rule
 
@@ -99,3 +99,6 @@ All desktop dock destinations use the same inline expanding label beside the ico
 ## Shared desktop dock across Academy (2026-12-18)
 
 The Academy now includes the same desktop floating dock across its course, teacher, saved-list, and instructor-area views. Academy-only actions follow the authenticated user's saved-list and approved-instructor state. The existing four-item mobile Academy dock remains in place.
+
+
+Active desktop Academy dock destinations now use the same highlighted current-route state as the community dock.
