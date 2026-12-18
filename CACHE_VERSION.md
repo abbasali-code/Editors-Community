@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.7`
+Current cache version: `20261218.8`
 
 ## Release rule
 
@@ -89,3 +89,8 @@ The community header no longer contains a primary link row or a second More trig
 ## Desktop dock hover refinement (2026-12-18)
 
 Desktop dock icons remain stationary on hover. Labels now appear beside the icon with a subtle horizontal fade/slide; hover no longer changes icon size or dock-item width, and mobile navigation is unchanged.
+
+
+## Desktop Dock inline labels (2026-12-18)
+
+All desktop dock destinations use the same inline expanding label beside the icon. A short underline uses the current site theme color. Hover expands the selected item and the dock width smoothly; browser-native title tooltips are removed. Mobile navigation remains unchanged.
