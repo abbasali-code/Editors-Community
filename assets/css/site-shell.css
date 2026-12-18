@@ -366,7 +366,7 @@ body.menu-open{overflow:hidden}
     width:0;max-width:0;height:auto;margin:0;padding:0;overflow:hidden;
     border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;
     direction:rtl;text-align:start;white-space:nowrap;
-    font:800 10px/1.45 var(--fb,"AdobeArabic",Arial,sans-serif);
+    font:800 12px/1.5 var(--fb,var(--body,"AdobeArabic",Arial,sans-serif))!important;
     opacity:0;visibility:hidden;pointer-events:none;transform:translateX(5px);
     transition:width .42s cubic-bezier(.22,.72,.24,1),max-width .42s cubic-bezier(.22,.72,.24,1),
       margin-inline-start .32s ease,opacity .28s ease,transform .36s ease,visibility .28s ease;
@@ -390,7 +390,7 @@ body.menu-open{overflow:hidden}
   .ec-macos-dock .ec-dock-item:hover .ec-dock-label,
   .ec-macos-dock .ec-dock-item:focus-visible .ec-dock-label,
   .ec-macos-dock .ec-dock-item[aria-expanded="true"] .ec-dock-label{
-    width:max-content;max-width:110px;margin-inline-start:8px;
+    width:max-content;max-width:125px;margin-inline-start:8px;
     opacity:1;visibility:visible;transform:translateX(0);
   }
   .ec-macos-dock .ec-dock-item:hover .ec-dock-label::after,
