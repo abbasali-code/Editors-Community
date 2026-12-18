@@ -691,6 +691,7 @@
     const marker=nav.querySelector('a[href="#/join"]');
     if(marker)marker.insertAdjacentHTML("beforebegin",links);
     else nav.insertAdjacentHTML("beforeend",links);
+    nav.querySelectorAll('a[href="#about"],a[href="#services"],a[href="#/directory"],a[href="#/projects"],a[href="academy.html"],a[href="academy.html?view=teachers"],a[href="#/news"],a[href="#/leaderboard"]').forEach(link=>link.remove());
     const footerNav=document.getElementById("fNav");
     if(footerNav)footerNav.innerHTML='<a href="#about">دربارهٔ انجمن</a><a href="#services">خدمات</a><a href="#/directory">فهرست اعضا</a><a href="#/projects">فرصت‌های همکاری</a><a href="#/news">اخبار و رویدادها</a><a href="#/leaderboard">ادیتوران برتر</a>';
     if(ROLE==="admin")nav.insertAdjacentHTML("beforeend",'<a href="#/admin/news"><i class="bi bi-newspaper"></i> مدیریت اخبار</a><a href="#/admin/feedback"><i class="bi bi-chat-square-text"></i> بازخوردها</a>');
@@ -720,11 +721,14 @@
     const nav=document.querySelector(".ec-floating-nav");
     if(!nav)return;
     const hash=location.hash||"#/";
-    let active=null;
-    if(hash==="#"||hash==="#/"||hash==="#about"||hash==="#services")active="#/";
-    else if(hash==="#/directory"||hash.startsWith("#/directory/")||hash==="#/#editors"||hash==="#editors")active="#/directory";
-    else if(hash==="#/projects"||hash==="#announcements")active="#/projects";
-    else if(hash==="#/news"||hash.startsWith("#/news/"))active="#/more";
+    let active="#/";
+    if(hash.startsWith("#/directory")||hash.startsWith("#/editor/")||hash.startsWith("#/employer/")||hash==="#editors"||hash==="#/#editors")active="#/directory";
+    else if(hash.startsWith("#/projects")||hash==="#announcements"||hash.startsWith("#/employer-panel"))active="#/projects";
+    else if(hash.startsWith("#/news"))active="#/news";
+    else if(hash.startsWith("#/leaderboard"))active="#/leaderboard";
+    else if(hash.startsWith("#/join")||hash.startsWith("#/verification"))active="#/join";
+    else if(hash==="#"||hash==="#/"||hash==="#about"||hash==="#services"||hash.startsWith("#/account"))active="#/";
+    else active=null;
     nav.querySelectorAll("[data-floating-route]").forEach(link=>{
       const current=link.dataset.floatingRoute===active;
       link.classList.toggle("is-active",current);
@@ -732,7 +736,7 @@
       else link.removeAttribute("aria-current");
     });
     const more=nav.querySelector("[data-more-toggle]");
-    const moreActive=active===null||active==="#/more";
+    const moreActive=active===null;
     more?.classList.toggle("is-active",moreActive);
     if(moreActive)more?.setAttribute("aria-current","page");
     else more?.removeAttribute("aria-current");
@@ -812,15 +816,7 @@
 
   // The main app initializer invokes the wrapped router after session and data loading.
 
-  function syncShellNavigation(){
-    const hash=location.hash||"#/";
-    const route=hash.startsWith("#/directory")?"#/directory":hash.startsWith("#/projects")?"#/projects":hash.startsWith("#/news")?"#/news":hash==="#/"||hash==="#"? "#/":null;
-    document.querySelectorAll("[data-shell-route],[data-floating-route]").forEach(link=>{
-      const target=link.dataset.shellRoute||link.dataset.floatingRoute;
-      if(route&&target===route)link.setAttribute("aria-current","page");
-      else link.removeAttribute("aria-current");
-    });
-  }
+  function syncShellNavigation(){syncFloatingNav();}
   window.addEventListener("hashchange",syncShellNavigation);
   syncShellNavigation();
 })();
