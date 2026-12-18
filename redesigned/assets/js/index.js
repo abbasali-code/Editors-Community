@@ -10,7 +10,7 @@ if (!window.supabase || typeof window.supabase.createClient !== "function") {
    ================================================== */
 const UI_DEFAULT = {
     navAdmin: 'مدیریت', navAdminIn: 'پنل مدیریت',
-    footerQuick: 'دسترسی سریع', footerContact: 'تماس', footerBadge: 'ساخته‌شده با ✦',
+    footerQuick: 'دسترسی سریع', footerContact: 'تماس', footerBadge: 'ساخته‌شده با عشق و هنر',
     searchPlaceholder: 'جستجوی نام، تخصص یا مهارت…', noEditors: 'ادیتوری با این مشخصات پیدا نشد',
     cardAdminBtn: 'ویرایش در پنل', backToEditors: '← بازگشت به ادیتورها',
     notFoundTitle: 'ادیتور پیدا نشد', notFoundText: 'این پروفایل وجود ندارد یا حذف شده است.',

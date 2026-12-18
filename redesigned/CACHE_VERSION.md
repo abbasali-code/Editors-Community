@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.24`
+Current cache version: `20261218.27`
 
 ## Release rule
 
@@ -153,3 +153,8 @@ The Community home and Academy footers were rebuilt with shared semantic markup 
 ## Compact unified footer card (2026-12-18)
 
 The Community and Academy now use one compact, shared boxed footer layout. Social links sit together in a compact yellow header panel; about, quick navigation, and support are grouped into aligned inner cards, followed by a compact copyright strip. The Academy content area no longer adds a large minimum-height or bottom gap before the footer. The shared footer stylesheet remains loaded by both content pages. Cache version: `20261218.24`.
+
+
+## Readable, non-floating footer (2026-12-18)
+
+The shared footer is now full-width and flush with the page rather than appearing as a floating card. Typography and social/support controls are larger on desktop and mobile. The heart icon beside the credit was removed and the label now reads "ساخته‌شده با عشق و هنر". Cache version: `20261218.27`.
