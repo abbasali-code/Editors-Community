@@ -435,6 +435,7 @@ async function toggleAccountSwitcher(){
   menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div>'+(accounts.length?accounts.map(account=>{const active=account.slot===ACTIVE_AUTH_ROLE;return '<div class="account-switcher-row"><button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-switch-role="'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(account.name)+'</b><small>'+accountRoleTitle(account.slot)+(active?" · در حال استفاده":"")+'</small></span>'+(active?'<i class="bi bi-check-circle-fill account-switcher-check" aria-label="حساب فعال"></i>':'<i class="bi bi-arrow-left-short account-switcher-arrow" aria-hidden="true"></i>')+'</button><button type="button" class="account-switcher-signout" data-account-signout-role="'+account.slot+'" title="خروج از این حساب" aria-label="خروج از حساب '+esc(account.name)+'"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div>';}).join(""):'<p class="account-switcher-empty">حساب دیگری روی این دستگاه وارد نشده است.</p>')+'<div class="account-switcher-foot">برای افزودن حساب، از صفحه ورود همان نقش استفاده کن.</div>';
 }
 function renderNavUser(){
+  const loginAction=$("#ec-shell-login");if(loginAction)loginAction.hidden=!!ROLE;
   const host=$("#navUserSlot");if(!host)return;
   if(!ROLE){host.innerHTML="";host.classList.remove("has-user");return;}
   let profile=MY_NAV_PROFILE||{};
