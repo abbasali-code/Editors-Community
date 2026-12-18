@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.13`
+Current cache version: `20261218.14`
 
 ## Release rule
 
@@ -115,3 +115,6 @@ Community and Academy use the same compact palette-icon control. The current the
 
 
 The shared site-shell override now keeps the compact palette control at the same 36px height and 24px icon size in both headers. The stylesheet URL is explicitly versioned in both pages to avoid stale browser CSS.
+
+
+The palette icon in the compact theme control has no filled square or tile behind it; the icon itself uses the current theme accent.
