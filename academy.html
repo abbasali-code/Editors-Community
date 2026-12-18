@@ -32,34 +32,37 @@
   <script src="./assets/js/theme-switcher.js" defer></script>
   <script src="academy.js?v=20261217.14" defer></script>
   <script src="cache.js" defer></script>
+  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.5">
 </head>
-<body>
+<body class="ec-academy-shell">
   <div class="academy-bg" aria-hidden="true"></div>
-  <header class="academy-header">
-    <div class="academy-header-inner">
-      <a class="academy-brand" href="index.html" aria-label="بازگشت به انجمن">
-        <img class="academy-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
-        <span><b>آموزش‌های انجمن</b></span>
+  <header class="academy-header ec-site-header">
+    <div class="academy-header-inner ec-site-header-inner">
+      <a class="academy-brand ec-site-brand" href="index.html" aria-label="بازگشت به انجمن">
+        <img class="academy-brand-mark ec-site-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
+        <span class="ec-site-brand-copy"><b>آموزش‌های انجمن</b><small>یادگیری، آموزش و رشد</small></span>
       </a>
-      <nav class="academy-nav" aria-label="ناوبری آموزش‌ها">
+      <nav class="academy-nav ec-site-primary-nav" aria-label="ناوبری آموزش‌ها">
         <a href="academy.html" data-nav="courses">همه آموزش‌ها</a>
         <a href="academy.html?view=teachers" data-nav="teachers">مدرس‌ها</a>
         <button type="button" class="academy-nav-link" data-action="saved-list" data-nav="saved" id="savedNav" hidden>ذخیره‌ها</button>
         <button type="button" class="academy-nav-link" data-action="my-area" id="myAreaNav" hidden>آموزش‌های من</button>
-        <a href="index.html" class="academy-back"><i class="bi bi-arrow-return-right"></i> بازگشت به انجمن</a>
+        <a href="index.html" class="academy-back"><i class="bi bi-arrow-return-right" aria-hidden="true"></i> بازگشت به انجمن</a>
       </nav>
-      <button class="ec-theme-switcher academy-theme-switcher" type="button" data-theme-switcher aria-label="تغییر به تم نارنجی" aria-pressed="false" title="تغییر رنگ‌بندی سایت">
-        <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
-        <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تغییر تم</small></span>
-        <span class="ec-theme-switcher-track" aria-hidden="true"></span>
-      </button>
-      <div class="academy-account" id="academyAccount">
-        <span class="account-loading">در حال بررسی حساب...</span>
+      <div class="ec-site-header-actions">
+        <button class="ec-theme-switcher academy-theme-switcher" type="button" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر رنگ‌بندی سایت">
+          <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
+          <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تم</small></span>
+          <span class="ec-theme-switcher-track" aria-hidden="true"></span>
+        </button>
+        <div class="academy-account ec-site-account" id="academyAccount">
+          <span class="account-loading">در حال بررسی حساب...</span>
+        </div>
       </div>
     </div>
   </header>
 
-  <nav class="academy-mobile-dock" aria-label="ناوبری آموزشگاه">
+  <nav class="academy-mobile-dock ec-mobile-bottom-nav" aria-label="ناوبری آموزشگاه">
     <a class="academy-mobile-dock-item" href="academy.html" data-nav="courses" aria-label="همه آموزش‌ها">
       <i class="bi bi-collection-play" aria-hidden="true"></i><span>همه آموزش‌ها</span>
     </a>
@@ -83,6 +86,33 @@
     </section>
   </main>
 
+  <footer class="ec-site-footer academy-site-footer" aria-label="پایان آموزش‌های انجمن">
+    <div class="academy-footer-inner">
+      <div class="academy-footer-grid">
+        <div class="academy-footer-brand">
+          <img src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
+          <div><strong>آموزش‌های انجمن</strong><p>فضایی برای یادگیری، آموزش و به‌اشتراک‌گذاری تجربه‌ها در جامعهٔ ادیتوران و طراحان.</p></div>
+        </div>
+        <div>
+          <span class="academy-footer-title">دسترسی سریع</span>
+          <nav class="academy-footer-nav" aria-label="پیوندهای آموزشگاه">
+            <a href="academy.html">همهٔ آموزش‌ها</a>
+            <a href="academy.html?view=teachers">فهرست مدرس‌ها</a>
+            <a href="index.html">صفحهٔ اصلی انجمن</a>
+          </nav>
+        </div>
+        <div>
+          <span class="academy-footer-title">ارتباط با انجمن</span>
+          <div class="academy-footer-social">
+            <a href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer"><i class="bi bi-telegram" aria-hidden="true"></i> تلگرام</a>
+            <a href="https://instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer"><i class="bi bi-instagram" aria-hidden="true"></i> اینستاگرام</a>
+            <a href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> روبیکا</a>
+          </div>
+        </div>
+      </div>
+      <div class="academy-footer-bottom"><span>© انجمن ادیتوران · همهٔ حقوق محفوظ است.</span><strong>ساخته‌شده برای یادگیری و همکاری</strong></div>
+    </div>
+  </footer>
   <div class="academy-toast" id="academyToast" role="status" aria-live="polite"></div>
   <div id="academyModalHost"></div>
 </body>
