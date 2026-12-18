@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.17`
+Current cache version: `20261218.18`
 
 ## Release rule
 
@@ -133,3 +133,8 @@ The Academy header and footer now reuse the same Home HTML structure and shared 
 ## Separate redesigned Pages copy
 
 This copy is published from the `feature/redesigned-shell` branch at `/redesigned/`. Its service worker uses the separate cache namespace `ec-redesigned-static-*` so activating it cannot delete the main site's `ec-static-*` caches. The manifest and worker paths remain relative to this subdirectory so the Academy and community routes stay inside the redesigned copy.
+
+
+## Desktop unified dock and floating profile capsule (2026-12-18)
+
+Desktop navigation has been consolidated into the floating dock on both Community and Academy pages. The shared brand block and soft divider sit at the left edge, while the theme control and guest login action are dock items. The authenticated profile capsule remains floating near the upper-right corner. All desktop-only dock additions are hidden at the mobile breakpoint; the mobile header and navigation remain unchanged. Cache version: `20261218.18`.

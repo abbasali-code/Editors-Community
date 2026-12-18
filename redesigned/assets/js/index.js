@@ -436,6 +436,7 @@ async function toggleAccountSwitcher(){
 }
 function renderNavUser(){
   const loginAction=$("#ec-shell-login");if(loginAction)loginAction.hidden=!!ROLE;
+  const dockLoginAction=$("#ec-shell-login-dock");if(dockLoginAction)dockLoginAction.hidden=!!ROLE;
   const host=$("#navUserSlot");if(!host)return;
   if(!ROLE){host.innerHTML="";host.classList.remove("has-user");return;}
   let profile=MY_NAV_PROFILE||{};

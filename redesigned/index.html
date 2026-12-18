@@ -143,7 +143,7 @@ body.menu-open{overflow:hidden}
   .ec-floating-nav a,.ec-floating-nav button,.ec-more-panel,.ec-more-backdrop{transition:none!important}
 }
 </style>
-  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.16">
+  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.18">
 </head>
 <body class="ec-community-shell">
 <div class="bgfx" aria-hidden="true"></div>
@@ -171,6 +171,8 @@ body.menu-open{overflow:hidden}
 <div id="banner"></div>
 <main id="app" class="ec-shell-main" tabindex="-1"></main>
 <nav class="ec-floating-nav ec-macos-dock" aria-label="ناوبری اصلی">
+  <a class="ec-dock-item ec-dock-login ec-dock-desktop-only" id="ec-shell-login-dock" href="#/account" aria-label="ورود به انجمن"><i class="bi bi-person-circle" aria-hidden="true"></i><span class="ec-dock-label">ورود به انجمن</span></a>
+  <button type="button" class="ec-dock-item ec-dock-theme ec-dock-desktop-only" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر تم"><i class="bi bi-palette-fill" aria-hidden="true"></i><span class="ec-dock-label">تم</span></button>
   <a class="ec-dock-item" href="#/" data-floating-route="#/" aria-label="خانه"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span class="ec-dock-label">خانه</span></a>
   <a class="ec-dock-item" href="#/directory" data-floating-route="#/directory" aria-label="اعضای انجمن"><i class="bi bi-people-fill" aria-hidden="true"></i><span class="ec-dock-label">اعضای انجمن</span></a>
   <a class="ec-dock-item" href="#/projects" data-floating-route="#/projects" aria-label="پروژه‌ها"><i class="bi bi-briefcase-fill" aria-hidden="true"></i><span class="ec-dock-label">پروژه‌ها</span></a>
@@ -182,6 +184,11 @@ body.menu-open{overflow:hidden}
   <a class="ec-dock-item ec-dock-desktop-only" href="#about" aria-label="دربارهٔ انجمن"><i class="bi bi-info-circle-fill" aria-hidden="true"></i><span class="ec-dock-label">دربارهٔ انجمن</span></a>
   <a class="ec-dock-item ec-dock-desktop-only" href="#services" aria-label="خدمات انجمن"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span class="ec-dock-label">خدمات</span></a>
   <button type="button" class="ec-dock-item ec-dock-more" data-more-toggle aria-label="باز کردن بخش‌های بیشتر" aria-expanded="false" aria-controls="ecMorePanel"><i class="bi bi-three-dots" aria-hidden="true"></i><span class="ec-dock-label">بیشتر</span></button>
+  <span class="ec-dock-divider ec-dock-desktop-only" aria-hidden="true"></span>
+  <a href="#/" class="ec-dock-brand-block ec-dock-desktop-only" aria-label="صفحهٔ اصلی انجمن">
+    <img class="ec-dock-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="">
+    <span class="ec-dock-brand-copy"><strong>انجمن ادیتوران طراحی</strong><small>جامعهٔ ادیتورهای حرفه‌ای ایران</small></span>
+  </a>
 </nav>
 <div class="menu-backdrop ec-more-backdrop" id="menuBackdrop" data-menu-close aria-hidden="true"></div>
 <aside class="ec-more-panel" id="ecMorePanel" aria-label="بخش‌های بیشتر انجمن" aria-hidden="true">

@@ -320,11 +320,13 @@
   function syncAccount() {
     const host = $('#academyAccount');
     const login = $('#academyLogin');
+    const dockLogin = $('#academyLoginDock');
     const mineLinks = document.querySelectorAll('.academy-desktop-dock [data-nav="mine"]');
     const savedLinks = document.querySelectorAll('.academy-desktop-dock [data-nav="saved"], .academy-mobile-dock [data-nav="saved"]');
     if (!host) return;
     if (!state.user) {
       if (login) login.hidden = false;
+      if (dockLogin) dockLogin.hidden = false;
       host.hidden = true;
       host.innerHTML = '';
       mineLinks.forEach(link => { link.hidden = true; });
@@ -334,6 +336,7 @@
       return;
     }
     if (login) login.hidden = true;
+    if (dockLogin) dockLogin.hidden = true;
     host.hidden = false;
     const avatar = state.user.avatar
       ? '<img src="' + esc(state.user.avatar) + '" alt="" referrerpolicy="no-referrer">'
