@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.11`
+Current cache version: `20261218.12`
 
 ## Release rule
 
@@ -107,3 +107,8 @@ Active desktop Academy dock destinations now use the same highlighted current-ro
 ## Shared desktop dock typography (2026-12-18)
 
 Community and Academy desktop dock labels now share the same 12px bold type scale and consistent Adobe Arabic font token, with enough inline label width for longer Persian destinations.
+
+
+## Minimal theme switcher (2026-12-18)
+
+Community and Academy use the same compact palette-icon control. The current theme name remains visible on desktop; the secondary instruction and slider track are removed. Mobile headers show the palette icon in a compact square. The theme toggle behavior and per-device saved preference remain unchanged.
