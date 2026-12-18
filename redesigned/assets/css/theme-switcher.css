@@ -1,0 +1,63 @@
+/* Editors Community — shared visual theme layer */
+:root{
+  --ec-bg:#F8FAFC;--ec-surface:#FFFFFF;--ec-surface-2:#F1F5F9;
+  --ec-accent:#FACC15;--ec-accent-2:#EAB308;--ec-accent-rgb:250,204,21;
+  --ec-accent-soft:#FEF08A;--ec-accent-strong:#EAB308;--ec-accent-contrast:#1E293B;
+  --ec-text:#1E293B;--ec-muted:#64748B;--ec-border:rgba(30,41,59,.12);--ec-glow:rgba(250,204,21,.24);
+  --ec-yellow:#FACC15;--ec-orange:#F97316;--pri-rgb:250,204,21;--primary-rgb:250,204,21;
+}
+:root[data-ec-theme="orange"]{color-scheme:light}
+body,.top,.academy-header,footer,.box,.erow,.srow,.tcard,.collaboration-card,
+.academy-hero,.course-card,.panel,.course-intro,.lesson-content,.comments-section,
+.order-chat-dialog,.order-chat-head,.order-chat-composer,.order-chat-message{
+  transition:background-color .2s ease,border-color .2s ease,color .2s ease;
+}
+/* Compact, icon-led theme control shared by Community and Academy */
+.ec-theme-switcher{
+  position:relative;isolation:isolate;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+  gap:7px;min-width:82px;min-height:36px;padding:4px 9px 4px 6px;overflow:hidden;
+  border:1px solid var(--ec-border);border-radius:11px;background:var(--ec-surface);
+  color:var(--ec-text);box-shadow:none;
+  font:700 11px/1.2 var(--fb,"AdobeArabic",sans-serif);white-space:nowrap;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.ec-theme-switcher::after{display:none}
+.ec-theme-switcher:hover{
+  border-color:color-mix(in srgb,var(--ec-accent) 32%,var(--ec-border));
+  background:color-mix(in srgb,var(--ec-accent) 8%,var(--ec-surface));
+}
+.ec-theme-switcher:active{transform:scale(.98)}
+.ec-theme-switcher:focus-visible{outline:2px solid var(--ec-accent-strong);outline-offset:3px}
+.ec-theme-switcher-mark{
+  display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;
+  border:0;border-radius:0;background:transparent;
+  color:var(--ec-accent-strong);box-shadow:none;
+}
+.ec-theme-switcher-mark i{font-size:15px;line-height:1}
+.ec-theme-switcher-copy{display:flex;align-items:center;gap:0;min-width:0;text-align:right}
+.ec-theme-switcher-text{display:block;color:var(--ec-text);font-size:11px;font-weight:800}
+.ec-theme-switcher-hint,.ec-theme-switcher-track{display:none!important}
+.account-dropdown[open]{box-shadow:0 5px 20px rgba(var(--ec-accent-rgb),.08)}
+.notice-stamp.info{background:var(--ec-accent);color:var(--ec-accent-contrast)}
+.verified-badge{color:var(--ec-accent);filter:drop-shadow(0 1px 1px rgba(var(--ec-accent-rgb),.2))}
+.employer-order-state.closed{color:var(--ec-text);border-color:rgba(var(--ec-accent-rgb),.35);background:rgba(var(--ec-accent-rgb),.08)}
+@media(max-width:700px){
+  .top .wrap{gap:7px}
+  .brand{flex:1 1 0;max-width:none;min-width:0}
+  .nav-user-slot{flex:0 0 auto;max-width:none;margin-inline:0}
+  .ec-theme-switcher{min-width:80px;min-height:40px;padding:4px 7px;gap:6px;border-radius:13px}
+  .ec-theme-switcher-mark{display:grid}
+  .ec-theme-switcher-copy{gap:0}
+  .ec-theme-switcher-text{font-size:11px}
+  .ec-theme-switcher-hint{display:none}
+  .menu-toggle{width:38px;height:38px;flex-basis:38px}
+}
+@media(max-width:390px){
+  .ec-theme-switcher{min-width:36px;width:36px;min-height:36px;padding:5px;gap:0}
+  .ec-theme-switcher-mark{width:24px;height:24px;flex-basis:24px}
+  .brand{gap:6px}
+}
+@media(max-width:350px){.ec-theme-switcher-copy{display:none}.ec-theme-switcher{min-width:36px;width:36px;padding:4px;gap:0}}
+@media(max-width:560px){.academy-theme-switcher{min-width:80px;min-height:38px;padding:4px 7px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.ec-theme-switcher,.ec-theme-switcher-track::after,body,.top,.academy-header,footer{transition:none!important}}
