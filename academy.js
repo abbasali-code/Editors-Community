@@ -319,13 +319,13 @@
 
   function syncAccount() {
     const host = $('#academyAccount');
-    const mineLink = $('#myAreaNav');
-    const savedLink = $('#savedNav');
+    const mineLinks = document.querySelectorAll('#myAreaNav, .academy-desktop-dock [data-nav="mine"]');
+    const savedLinks = document.querySelectorAll('#savedNav, .academy-desktop-dock [data-nav="saved"]');
     if (!host) return;
     if (!state.user) {
       host.innerHTML = '<button type="button" class="btn small" data-action="google-login"><i class="bi bi-google"></i> ورود با گوگل</button>';
-      if (mineLink) mineLink.hidden = true;
-      if (savedLink) savedLink.hidden = true;
+      mineLinks.forEach(link => { link.hidden = true; });
+      savedLinks.forEach(link => { link.hidden = true; });
       const homeActions = $('#academyHomeActions');
       if (homeActions) homeActions.innerHTML = homeActionMarkup();
       return;
@@ -335,8 +335,8 @@
       : '<i class="bi bi-person"></i>';
     host.innerHTML = '<div class="account-pill"><span class="account-avatar">' + avatar + '</span><span>' +
       esc(state.user.name) + '</span></div>';
-    if (mineLink) mineLink.hidden = !state.isInstructor;
-    if (savedLink) savedLink.hidden = false;
+    mineLinks.forEach(link => { link.hidden = !state.isInstructor; });
+    savedLinks.forEach(link => { link.hidden = false; });
     const homeActions = $('#academyHomeActions');
     if (homeActions) homeActions.innerHTML = homeActionMarkup();
   }
@@ -738,8 +738,9 @@
   function syncAcademyNavigation() {
     const active = state.page === 'saved'
       ? 'saved'
-      : ACADEMY_VIEW === 'courses' ? 'courses' : 'teachers';
-    document.querySelectorAll('.academy-nav [data-nav], .academy-mobile-dock [data-nav]').forEach(link => {
+      : state.page === 'mine' ? 'mine'
+        : ACADEMY_VIEW === 'courses' ? 'courses' : 'teachers';
+    document.querySelectorAll('.academy-nav [data-nav], .academy-mobile-dock [data-nav], .academy-desktop-dock [data-nav]').forEach(link => {
       if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
