@@ -31,7 +31,7 @@ body,.top,.academy-header,footer,.box,.erow,.srow,.tcard,.collaboration-card,
 .ec-theme-switcher:focus-visible{outline:2px solid var(--ec-accent-strong);outline-offset:3px}
 .ec-theme-switcher-mark{
   display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;
-  border:0;border-radius:8px;background:color-mix(in srgb,var(--ec-accent) 13%,transparent);
+  border:0;border-radius:0;background:transparent;
   color:var(--ec-accent-strong);box-shadow:none;
 }
 .ec-theme-switcher-mark i{font-size:15px;line-height:1}
