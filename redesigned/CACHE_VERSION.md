@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.19`
+Current cache version: `20261218.20`
 
 ## Release rule
 
@@ -143,3 +143,8 @@ Desktop navigation has been consolidated into the floating dock on both Communit
 ## Dock brand alignment correction (2026-12-18)
 
 The desktop brand block is the first child of the RTL dock, so it renders at the right side, followed immediately by the soft divider. The desktop dock brand displays only "انجمن ادیتوران طراحی"; its secondary subtitle was removed. Mobile header/dock copy and layout remain unchanged. Cache version: `20261218.19`.
+
+
+## Unified footer visual refresh (2026-12-18)
+
+The Community home and Academy now load `assets/css/footer-overrides.css` after the shared shell stylesheet. It gives both footers one responsive navy-and-yellow design while preserving the existing footer markup, social destinations, and JavaScript-populated content. The new stylesheet is included in `PRECACHE_URLS`; the redesigned service-worker cache is `20261218.20`.
