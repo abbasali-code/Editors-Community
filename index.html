@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="order-chat.css">
   <link rel="stylesheet" href="./assets/css/theme-switcher.css">
   <script src="cache.js" defer></script>
-<link rel="stylesheet" href="assets/css/community-pages.css?v=20261218.4">
+<link rel="stylesheet" href="assets/css/community-pages.css?v=20261218.5">
 <style>
 /* New mobile-first index shell: independent header, drawer, app canvas and fixed quick navigation */
 html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-height:100vh}
@@ -146,16 +146,36 @@ body.menu-open{overflow:hidden}
   .ec-floating-nav a,.ec-floating-nav button,.ec-more-panel,.ec-more-backdrop{transition:none!important}
 }
 </style>
+  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.5">
 </head>
-<body>
+<body class="ec-community-shell">
 <div class="bgfx" aria-hidden="true"></div>
 <div class="pbar" id="pbar"></div>
 
-<header class="top ec-shell-top">
-  <div class="wrap">
-    <a href="#/" class="brand ec-shell-brand"><img class="mk" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن"><span><span id="brand"></span><small id="brandSub"></small></span></a>
-    <div class="nav-user-slot" id="navUserSlot" aria-live="polite"></div>
-    <button class="ec-theme-switcher" type="button" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر تم"><span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span><span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تم</small></span><span class="ec-theme-switcher-track" aria-hidden="true"></span></button>
+<header class="top ec-shell-top ec-site-header">
+  <div class="wrap ec-site-header-inner">
+    <a href="#/" class="brand ec-shell-brand ec-site-brand" aria-label="صفحهٔ اصلی انجمن">
+      <img class="mk ec-site-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
+      <span class="ec-site-brand-copy"><strong id="brand"></strong><small id="brandSub"></small></span>
+    </a>
+    <nav class="ec-site-primary-nav" aria-label="ناوبری اصلی">
+      <a href="#/" data-shell-route="#/"><i class="bi bi-house-door" aria-hidden="true"></i> خانه</a>
+      <a href="#/directory" data-shell-route="#/directory"><i class="bi bi-people" aria-hidden="true"></i> اعضا</a>
+      <a href="#/projects" data-shell-route="#/projects"><i class="bi bi-briefcase" aria-hidden="true"></i> پروژه‌ها</a>
+      <a href="academy.html"><i class="bi bi-mortarboard" aria-hidden="true"></i> آموزشگاه</a>
+    </nav>
+    <div class="ec-site-header-actions">
+      <a class="ec-site-login-link" id="ec-shell-login" href="#/account"><i class="bi bi-person-circle" aria-hidden="true"></i> ورود به انجمن</a>
+      <div class="nav-user-slot ec-site-account" id="navUserSlot" aria-live="polite"></div>
+      <button class="ec-theme-switcher" type="button" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر تم">
+        <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
+        <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تم</small></span>
+        <span class="ec-theme-switcher-track" aria-hidden="true"></span>
+      </button>
+      <button class="ec-site-more-toggle" type="button" data-more-toggle aria-expanded="false" aria-controls="ecMorePanel" aria-label="باز کردن منوی بیشتر">
+        <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i><span>بیشتر</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -176,7 +196,7 @@ body.menu-open{overflow:hidden}
   <nav class="nav" id="nav" aria-label="بخش‌های بیشتر"></nav>
 </aside>
 
-<footer class="ec-shell-footer">
+<footer class="ec-shell-footer ec-site-footer">
   <div class="wrap">
     <section class="community-social" aria-labelledby="communitySocialTitle">
       <div class="community-social-head">
@@ -209,12 +229,12 @@ body.menu-open{overflow:hidden}
         </a>
       </div>
     </section>
-    <div class="fg">
+    <div class="fg ec-site-footer-grid">
       <div><h4 id="fBrand"></h4><p id="fAbout"></p></div>
       <div><h4 id="fQuickT"></h4><div id="fNav"></div></div>
       <div><h4 id="fContactT"></h4><div id="fContact"></div></div>
     </div>
-    <div class="copy"><span id="fCopy"></span><span id="fBadge"></span></div>
+    <div class="copy ec-site-footer-bottom"><span id="fCopy"></span><span id="fBadge"></span></div>
   </div>
 </footer>
 
@@ -223,8 +243,8 @@ body.menu-open{overflow:hidden}
 
 <script src="./assets/js/theme-switcher.js"></script>
 <script src="./assets/vendor/supabase.min.js"></script>
-<script src="./assets/js/index.js?v=20261218.4"></script>
-<script src="./assets/js/community-pages.js?v=20261218.4"></script>
+<script src="./assets/js/index.js?v=20261218.5"></script>
+<script src="./assets/js/community-pages.js?v=20261218.5"></script>
 <script src="order-chat.js"></script>
 </body>
 </html>
