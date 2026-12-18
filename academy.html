@@ -27,36 +27,63 @@
   <link rel="preconnect" href="https://vtjgszcsmlwjtmebwqnp.supabase.co" crossorigin>
   <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="academy.css">
-  <link rel="stylesheet" href="./assets/css/theme-switcher.css">
+  <link rel="stylesheet" href="./assets/css/theme-switcher.css?v=20261218.14">
   <script src="./assets/vendor/supabase.min.js"></script>
   <script src="./assets/js/theme-switcher.js" defer></script>
-  <script src="academy.js" defer></script>
+  <script src="academy.js?v=20261218.16" defer></script>
   <script src="cache.js" defer></script>
+  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.16">
 </head>
-<body>
+<body class="ec-academy-shell">
   <div class="academy-bg" aria-hidden="true"></div>
-  <header class="academy-header">
-    <div class="academy-header-inner">
-      <a class="academy-brand" href="index.html" aria-label="بازگشت به انجمن">
-        <img class="academy-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
-        <span><b>آموزش‌های انجمن</b><small>Editors Community Academy</small></span>
-      </a>
-      <nav class="academy-nav" aria-label="ناوبری آموزش‌ها">
-        <a href="#academyHome" data-nav="home">همه آموزش‌ها</a>
-        <button type="button" class="academy-nav-link" data-action="saved-list" id="savedNav" hidden>ذخیره‌ها</button>
-        <button type="button" class="academy-nav-link" data-action="my-area" id="myAreaNav" hidden>آموزش‌های من</button>
-        <a href="index.html" class="academy-back"><i class="bi bi-arrow-return-right"></i> بازگشت به انجمن</a>
-      </nav>
-      <button class="ec-theme-switcher academy-theme-switcher" type="button" data-theme-switcher aria-label="تغییر به تم نارنجی" aria-pressed="false" title="تغییر رنگ‌بندی سایت">
-        <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette2"></i></span>
-        <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span><small class="ec-theme-switcher-hint">تغییر تم</small></span>
-        <span class="ec-theme-switcher-track" aria-hidden="true"></span>
+  <header class="top ec-shell-top ec-site-header">
+  <div class="wrap ec-site-header-inner">
+    <a href="index.html" class="brand ec-shell-brand ec-site-brand" aria-label="بازگشت به صفحهٔ اصلی انجمن">
+      <img class="mk ec-site-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
+      <span class="ec-site-brand-copy"><strong id="brand">انجمن ادیتوران طراحی</strong><small id="brandSub">جامعهٔ ادیتورهای حرفه‌ای ایران</small></span>
+    </a>
+    
+    <div class="ec-site-header-actions">
+      <button class="ec-site-login-link" id="academyLogin" type="button" data-action="google-login"><i class="bi bi-person-circle" aria-hidden="true"></i> ورود به انجمن</button>
+      <div class="nav-user-slot ec-site-account" id="academyAccount" aria-live="polite" hidden></div>
+      <button class="ec-theme-switcher" type="button" data-theme-switcher aria-label="تغییر رنگ‌بندی سایت" aria-pressed="false" title="تغییر تم">
+        <span class="ec-theme-switcher-mark" aria-hidden="true"><i class="bi bi-palette-fill"></i></span>
+        <span class="ec-theme-switcher-copy"><span class="ec-theme-switcher-text">زرد</span></span>
       </button>
-      <div class="academy-account" id="academyAccount">
-        <span class="account-loading">در حال بررسی حساب...</span>
-      </div>
+      
     </div>
-  </header>
+  </div>
+</header>
+
+  <nav class="ec-floating-nav ec-macos-dock academy-desktop-dock" aria-label="ناوبری آموزشگاه و انجمن">
+    <a class="ec-dock-item" href="index.html" data-nav="community-home" aria-label="خانه"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span class="ec-dock-label">خانه</span></a>
+    <a class="ec-dock-item" href="index.html#/directory" data-nav="members" aria-label="اعضای انجمن"><i class="bi bi-people-fill" aria-hidden="true"></i><span class="ec-dock-label">اعضای انجمن</span></a>
+    <a class="ec-dock-item" href="index.html#/projects" data-nav="projects" aria-label="پروژه‌ها"><i class="bi bi-briefcase-fill" aria-hidden="true"></i><span class="ec-dock-label">پروژه‌ها</span></a>
+    <a class="ec-dock-item" href="academy.html" data-nav="courses" aria-label="همه آموزش‌ها"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i><span class="ec-dock-label">همه آموزش‌ها</span></a>
+    <a class="ec-dock-item" href="academy.html?view=teachers" data-nav="teachers" aria-label="مدرس‌ها"><i class="bi bi-person-video3" aria-hidden="true"></i><span class="ec-dock-label">مدرس‌ها</span></a>
+    <button class="ec-dock-item" type="button" data-action="saved-list" data-nav="saved" aria-label="ذخیره‌ها" hidden><i class="bi bi-bookmark-heart" aria-hidden="true"></i><span class="ec-dock-label">ذخیره‌ها</span></button>
+    <button class="ec-dock-item" type="button" data-action="my-area" data-nav="mine" aria-label="آموزش‌های من" hidden><i class="bi bi-easel2-fill" aria-hidden="true"></i><span class="ec-dock-label">آموزش‌های من</span></button>
+    <a class="ec-dock-item" href="index.html#/news" data-nav="news" aria-label="اخبار"><i class="bi bi-newspaper" aria-hidden="true"></i><span class="ec-dock-label">اخبار و رویدادها</span></a>
+    <a class="ec-dock-item" href="index.html#/leaderboard" data-nav="leaders" aria-label="ادیتوران برتر"><i class="bi bi-trophy-fill" aria-hidden="true"></i><span class="ec-dock-label">ادیتوران برتر</span></a>
+    <a class="ec-dock-item" href="index.html#/join" data-nav="join" aria-label="عضویت"><i class="bi bi-person-plus-fill" aria-hidden="true"></i><span class="ec-dock-label">درخواست عضویت</span></a>
+  </nav>
+
+  <nav class="academy-mobile-dock ec-mobile-bottom-nav" aria-label="ناوبری آموزشگاه">
+    <a class="academy-mobile-dock-item" href="academy.html" data-nav="courses" aria-label="همه آموزش‌ها">
+      <i class="bi bi-collection-play" aria-hidden="true"></i><span>همه آموزش‌ها</span>
+    </a>
+    <a class="academy-mobile-dock-item" href="academy.html?view=teachers" data-nav="teachers" aria-label="مدرس‌ها">
+      <i class="bi bi-people" aria-hidden="true"></i><span>مدرس‌ها</span>
+    </a>
+    <button class="academy-mobile-dock-item" type="button" data-action="saved-list" data-nav="saved" aria-label="ذخیره‌ها">
+      <i class="bi bi-bookmark-heart" aria-hidden="true"></i><span>ذخیره‌ها</span>
+    </button>
+    <a class="academy-mobile-dock-item" href="index.html" aria-label="بازگشت به انجمن" title="بازگشت به انجمن">
+      <i class="bi bi-house-door" aria-hidden="true"></i><span>بازگشت</span>
+    </a>
+  </nav>
+
+  <div class="academy-sync-status" id="academySyncStatus" role="status" aria-live="polite" hidden></div>
 
   <main id="academyMain" class="academy-main" tabindex="-1">
     <section class="academy-loading-state">
@@ -65,6 +92,47 @@
     </section>
   </main>
 
+  <footer class="ec-shell-footer ec-site-footer">
+  <div class="wrap">
+    <section class="community-social" aria-labelledby="communitySocialTitle">
+      <div class="community-social-head">
+        <div>
+          <h3 id="academyCommunitySocialTitle">همراه انجمن طراحی باشید</h3>
+          <p>از آخرین اطلاعیه‌ها، خبرها و فعالیت‌های انجمن در شبکه‌های اجتماعی باخبر شوید.</p>
+        </div>
+        <span class="community-social-note">راه‌های ارتباطی رسمی انجمن</span>
+      </div>
+      <div class="community-social-grid">
+        <a class="community-social-card" href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی انجمن طراحی در تلگرام">
+          <span class="community-social-icon"><i class="bi bi-telegram" aria-hidden="true"></i></span>
+          <span class="community-social-meta"><span class="community-social-name">تلگرام</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        </a>
+        <a class="community-social-card" href="https://Instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه رسمی انجمن طراحی در اینستاگرام">
+          <span class="community-social-icon"><i class="bi bi-instagram" aria-hidden="true"></i></span>
+          <span class="community-social-meta"><span class="community-social-name">اینستاگرام</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        </a>
+        <a class="community-social-card" href="https://x.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه رسمی انجمن طراحی در ایکس">
+          <span class="community-social-icon"><i class="bi bi-twitter-x" aria-hidden="true"></i></span>
+          <span class="community-social-meta"><span class="community-social-name">ایکس (X)</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        </a>
+        <a class="community-social-card" href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی انجمن طراحی در روبیکا">
+          <span class="community-social-icon"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
+          <span class="community-social-meta"><span class="community-social-name">روبیکا</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+    <div class="fg ec-site-footer-grid">
+      <div><h4 id="fBrand">انجمن ادیتوران طراحی</h4><p id="fAbout">انجمن ادیتوران؛ جامعه‌ای برای ادیتورهای حرفه‌ای ایران.</p></div>
+      <div><h4 id="fQuickT">دسترسی سریع</h4><div id="fNav"><a href="index.html#about">دربارهٔ انجمن</a><a href="index.html#editors">ادیتورها</a><a href="index.html#services">خدمات</a><a href="index.html#process">روند کار</a><a href="index.html#testimonials">نظرات</a><a href="index.html#faq">سوالات متداول</a><a href="index.html#contact">تماس</a></div></div>
+      <div><h4 id="fContactT">تماس</h4><div id="fContact"><a href="https://rubika.ir/Sobhan12546" target="_blank" rel="noopener noreferrer">پشتیبانی اصلی در روبیکا: @Sobhan12546</a><a href="https://rubika.ir/Mr_Rezu" target="_blank" rel="noopener noreferrer">پشتیبان دوم در روبیکا: @Mr_Rezu</a><a href="https://eitaa.com/Abbas_agha4933" target="_blank" rel="noopener noreferrer">پشتیبانی فنی سایت در ایتا: @Abbas_agha4933</a></div></div>
+    </div>
+    <div class="copy ec-site-footer-bottom"><span id="fCopy">© ۲۰۲۶ انجمن ادیتوران طراحی — تمامی حقوق محفوظ است.</span><span id="fBadge">ساخته‌شده با ✦</span></div>
+  </div>
+</footer>
   <div class="academy-toast" id="academyToast" role="status" aria-live="polite"></div>
   <div id="academyModalHost"></div>
 </body>

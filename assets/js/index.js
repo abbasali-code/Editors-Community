@@ -435,6 +435,7 @@ async function toggleAccountSwitcher(){
   menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div>'+(accounts.length?accounts.map(account=>{const active=account.slot===ACTIVE_AUTH_ROLE;return '<div class="account-switcher-row"><button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-switch-role="'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(account.name)+'</b><small>'+accountRoleTitle(account.slot)+(active?" · در حال استفاده":"")+'</small></span>'+(active?'<i class="bi bi-check-circle-fill account-switcher-check" aria-label="حساب فعال"></i>':'<i class="bi bi-arrow-left-short account-switcher-arrow" aria-hidden="true"></i>')+'</button><button type="button" class="account-switcher-signout" data-account-signout-role="'+account.slot+'" title="خروج از این حساب" aria-label="خروج از حساب '+esc(account.name)+'"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div>';}).join(""):'<p class="account-switcher-empty">حساب دیگری روی این دستگاه وارد نشده است.</p>')+'<div class="account-switcher-foot">برای افزودن حساب، از صفحه ورود همان نقش استفاده کن.</div>';
 }
 function renderNavUser(){
+  const loginAction=$("#ec-shell-login");if(loginAction)loginAction.hidden=!!ROLE;
   const host=$("#navUserSlot");if(!host)return;
   if(!ROLE){host.innerHTML="";host.classList.remove("has-user");return;}
   let profile=MY_NAV_PROFILE||{};
@@ -451,6 +452,7 @@ function renderNav(){
     + `<a href="#/verification">درخواست تیک آبی</a>`
     + `<a href="#announcements">تابلو اعلانات</a>`
     + `<a href="academy.html"><i class="bi bi-mortarboard"></i> آموزش‌های انجمن</a>`
+    + `<a href="academy.html?view=teachers"><i class="bi bi-person-video3"></i> مدرس‌های انجمن</a>`
     + (ROLE === "employer" ? "" : `<a href="#/account">${ROLE === "community_user" || ROLE === "editor" ? "حساب من" : "ورود با گوگل"}</a>`)
     + (ROLE === "community_user" ? `<a href="#/" data-act="communityLogout">خروج</a>` : "")
     + (ROLE === "editor" ? `<a href="#/editor/${esc(MY_ID)}">پروفایل و پنل من</a>` : "")
@@ -2246,7 +2248,7 @@ async function loadVerificationRequests(){
   }catch(error){panel.innerHTML='<div class="card"><h3>خطا</h3><p class="err">'+esc(error.message)+'</p></div>';}
 }
 
-function setMenuOpen(open){const menu=$("#nav"),toggle=$("#menuToggle"),backdrop=$("#menuBackdrop");if(!menu)return;menu.classList.toggle("open",!!open);backdrop?.classList.toggle("show",!!open);document.body.classList.toggle("menu-open",!!open);toggle?.setAttribute("aria-expanded",String(!!open));toggle?.setAttribute("aria-label",open?"بستن منو":"باز کردن منو");}
+function setMenuOpen(open){const panel=$("#ecMorePanel"),toggle=$("[data-more-toggle]"),backdrop=$("#menuBackdrop");if(!panel)return;panel.classList.toggle("is-open",!!open);backdrop?.classList.toggle("show",!!open);document.body.classList.toggle("menu-open",!!open);toggle?.setAttribute("aria-expanded",String(!!open));panel.setAttribute("aria-hidden",String(!open));}
 
 
 document.addEventListener("click",async ev=>{
@@ -2273,7 +2275,7 @@ document.addEventListener("click",async ev=>{
 
 document.addEventListener("click", ev => {
   const t = ev.target;
-  const menuToggle=t.closest("[data-menu-toggle]");if(menuToggle){setMenuOpen(!$("#nav")?.classList.contains("open"));return;}
+  const moreToggle=t.closest("[data-more-toggle]");if(moreToggle){setMenuOpen(!$("#ecMorePanel")?.classList.contains("is-open"));return;}
   if(t.closest("[data-menu-close]")){setMenuOpen(false);return;}
   const navLink=t.closest("#nav a");if(navLink){setMenuOpen(false);}
   const deleteOpen = t.closest("[data-pf-delete-open]");
@@ -2761,7 +2763,10 @@ addEventListener("scroll", () => {
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
   applyTheme();
-  if (!location.hash || location.hash === "#/") renderHome();
+  if (!location.hash || location.hash === "#/") {
+    const root=$("#app");
+    if(root)root.innerHTML='<div class="ec-app-preload" role="status"><span class="ec-app-preload-mark"><i class="bi bi-stars" aria-hidden="true"></i></span><strong>در حال آماده‌سازی انجمن…</strong><small>در حال دریافت اطلاعات و حساب کاربری</small></div>';
+  }
 
   await initializeAuthSlots();
   await checkSession();
