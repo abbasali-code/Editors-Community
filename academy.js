@@ -319,22 +319,28 @@
 
   function syncAccount() {
     const host = $('#academyAccount');
-    const mineLinks = document.querySelectorAll('#myAreaNav, .academy-desktop-dock [data-nav="mine"]');
-    const savedLinks = document.querySelectorAll('#savedNav, .academy-desktop-dock [data-nav="saved"]');
+    const login = $('#academyLogin');
+    const mineLinks = document.querySelectorAll('.academy-desktop-dock [data-nav="mine"]');
+    const savedLinks = document.querySelectorAll('.academy-desktop-dock [data-nav="saved"], .academy-mobile-dock [data-nav="saved"]');
     if (!host) return;
     if (!state.user) {
-      host.innerHTML = '<button type="button" class="btn small" data-action="google-login"><i class="bi bi-google"></i> ورود با گوگل</button>';
+      if (login) login.hidden = false;
+      host.hidden = true;
+      host.innerHTML = '';
       mineLinks.forEach(link => { link.hidden = true; });
       savedLinks.forEach(link => { link.hidden = true; });
       const homeActions = $('#academyHomeActions');
       if (homeActions) homeActions.innerHTML = homeActionMarkup();
       return;
     }
+    if (login) login.hidden = true;
+    host.hidden = false;
     const avatar = state.user.avatar
       ? '<img src="' + esc(state.user.avatar) + '" alt="" referrerpolicy="no-referrer">'
       : '<i class="bi bi-person"></i>';
-    host.innerHTML = '<div class="account-pill"><span class="account-avatar">' + avatar + '</span><span>' +
-      esc(state.user.name) + '</span></div>';
+    host.innerHTML = '<div class="nav-user-pill" aria-label="حساب آموزشگاه"><span class="nav-user-avatar">' + avatar +
+      '</span><span class="nav-user-name">' + esc(state.user.name) +
+      '</span><i class="bi bi-chevron-down nav-user-chevron" aria-hidden="true"></i></div>';
     mineLinks.forEach(link => { link.hidden = !state.isInstructor; });
     savedLinks.forEach(link => { link.hidden = false; });
     const homeActions = $('#academyHomeActions');
