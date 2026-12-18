@@ -169,7 +169,6 @@ body.menu-open{overflow:hidden}
   .ec-floating-nav button.is-active,.ec-floating-nav button[aria-expanded="true"]{
     background:rgba(250,204,21,.22);color:#14243A;box-shadow:inset 0 0 0 1px rgba(234,179,8,.2);
   }
-  .ec-community-shell{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
 }
 @media(max-width:420px){
   .ec-site-header-inner,.ec-site-header .wrap{width:calc(100% - 20px)!important;min-height:63px}
@@ -333,8 +332,6 @@ body.menu-open{overflow:hidden}
   .ec-macos-dock .ec-dock-item[aria-current="page"]{
     border-color:rgba(234,179,8,.28);background:rgba(250,204,21,.16);color:#14243A;
   }
-  .ec-community-shell{padding-bottom:104px!important}
-  .ec-academy-shell{padding-bottom:104px!important}
 }
 @media(max-width:900px){
   .academy-desktop-dock{display:none!important}

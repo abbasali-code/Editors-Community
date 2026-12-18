@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.27`
+Current cache version: `20261218.28`
 
 ## Release rule
 
@@ -158,3 +158,8 @@ The Community and Academy now use one compact, shared boxed footer layout. Socia
 ## Readable, non-floating footer (2026-12-18)
 
 The shared footer is now full-width and flush with the page rather than appearing as a floating card. Typography and social/support controls are larger on desktop and mobile. The heart icon beside the credit was removed and the label now reads "ساخته‌شده با عشق و هنر". Cache version: `20261218.27`.
+
+
+## Full-width legacy-style footer (2026-12-18)
+
+Academy now uses the Home footer HTML structure exactly, with initial static content retained for the Academy's navigation and support links. The shared footer uses a true full-width, full-bleed background: one yellow social strip, one uninterrupted white three-column area, and a full-width copyright band. Individual content columns are no longer floating cards. All footer type scales have been increased to readable desktop and mobile sizes. The fixed-navigation clearance is now inside the footer background rather than body padding after the footer. Cache version: `20261218.28`.
