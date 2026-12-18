@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.28`
+Current cache version: `20261218.29`
 
 ## Release rule
 
@@ -163,3 +163,6 @@ The shared footer is now full-width and flush with the page rather than appearin
 ## Full-width legacy-style footer (2026-12-18)
 
 Academy now uses the Home footer HTML structure exactly, with initial static content retained for the Academy's navigation and support links. The shared footer uses a true full-width, full-bleed background: one yellow social strip, one uninterrupted white three-column area, and a full-width copyright band. Individual content columns are no longer floating cards. All footer type scales have been increased to readable desktop and mobile sizes. The fixed-navigation clearance is now inside the footer background rather than body padding after the footer. Cache version: `20261218.28`.
+
+
+A small responsive spacing syntax correction was applied to the full-width footer. Cache version: `20261218.29`.

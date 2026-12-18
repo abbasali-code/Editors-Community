@@ -223,7 +223,7 @@ body.ec-community-shell,body.ec-academy-shell{padding-bottom:0!important}
   .ec-footer-connect{grid-template-columns:1fr;gap:16px;padding:24px clamp(20px,4vw,42px)}
   .ec-footer-connect p{max-width:650px}
   .ec-footer-main{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:30px;padding-bottom:26px}
-  .ec-footer-about{grid-column:1/-1;padding-inline:0 0 22px;border-bottom:1px solid #E8EDF3!important}
+  .ec-footer-about{grid-column:1/-1;padding:0 0 22px;border-bottom:1px solid #E8EDF3!important}
   .ec-footer-column{padding:22px 18px 8px}
   .ec-footer-column:nth-child(2){border-inline-start:0!important}
 }
