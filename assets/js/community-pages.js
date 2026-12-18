@@ -86,27 +86,64 @@
       {value:fa(verifiedCount),label:"عضو تأییدشده"},
       {value:"…",id:"ec-stat-courses",label:"آموزش منتشرشده"}
     ];
-    const heroStatCards=stats.map(stat=>'<article class="ec-home-hero-stat"><strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong><span>'+esc(stat.label)+'</span></article>').join("");
-    const homeHero=
-      '<section class="ec-home-hero" aria-labelledby="ecHomeHeroTitle">'+
-        '<div class="ec-home-hero-copy">'+
-          '<div class="ec-home-hero-brand"><span class="ec-home-hero-mark"><i class="bi bi-stars" aria-hidden="true"></i></span><span><small>جامعهٔ تخصصی</small><b>انجمن ادیتوران طراحی</b></span></div>'+
-          '<span class="ec-home-hero-kicker">از معرفی مهارت تا شروع همکاری</span>'+
-          '<h1 id="ecHomeHeroTitle">مهارتت را<br><em>به فرصت تبدیل کن.</em></h1>'+
-          '<p>پروفایل حرفه‌ای بساز، نمونه‌کارت را معرفی کن و برای همکاری‌های تازه با ادیتورها و کارفرماها ارتباط بگیر.</p>'+
-          '<div class="ec-home-hero-actions"><a class="ec-home-hero-primary" href="#/join/editor">معرفی تخصصم <i class="bi bi-arrow-left" aria-hidden="true"></i></a><a class="ec-home-hero-secondary" href="#/join/employer">ثبت پروژه <i class="bi bi-plus-lg" aria-hidden="true"></i></a></div>'+
+    const heroStatCards=stats.map(stat=>
+      '<article class="ec-home-cta-stat">'+
+        '<strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong>'+
+        '<span>'+esc(stat.label)+'</span>'+
+      '</article>'
+    ).join("");
+
+    const homeHeroDesktop=
+      '<section class="ec-home-cta ec-home-cta-desktop" aria-labelledby="ecHomeHeroTitle">'+
+        '<div class="ec-home-cta-main">'+
+          '<div class="ec-home-cta-brand">'+
+            '<span class="ec-home-cta-logo"><i class="bi bi-stars" aria-hidden="true"></i></span>'+
+            '<span><small>جامعهٔ تخصصی</small><strong>انجمن ادیتوران طراحی</strong></span>'+
+            '<span class="ec-home-cta-status"><i aria-hidden="true"></i> فضای همکاری</span>'+
+          '</div>'+
+          '<div class="ec-home-cta-copy">'+
+            '<span class="ec-home-cta-kicker">از دیده‌شدن مهارت تا شروع همکاری</span>'+
+            '<h1 id="ecHomeHeroTitle">مهارتت را به<br><em>فرصت تبدیل کن.</em></h1>'+
+            '<p>جایگاه حرفه‌ای خودت را بساز، نمونه‌کارت را به نمایش بگذار و با ادیتورها و کارفرماهایی که به تخصصت نیاز دارند آشنا شو.</p>'+
+          '</div>'+
+          '<div class="ec-home-cta-actions">'+
+            '<a class="ec-home-cta-primary" href="#/join/editor">معرفی تخصصم <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
+            '<a class="ec-home-cta-secondary" href="#/join/employer">ثبت یک پروژه <i class="bi bi-plus-lg" aria-hidden="true"></i></a>'+
+          '</div>'+
         '</div>'+
-        '<aside class="ec-home-hero-aside" aria-label="آمار انجمن">'+
-          '<div class="ec-home-hero-aside-head"><small>انجمن در یک نگاه</small><strong>رشد یک جامعه از همین‌جا شروع می‌شود.</strong></div>'+
-          '<div class="ec-home-hero-stats">'+heroStatCards+'</div>'+
-          '<div class="ec-home-hero-footnote"><i class="bi bi-stars" aria-hidden="true"></i><span>هر همکاری، با دیده‌شدن یک مهارت شروع می‌شود.</span></div>'+
+        '<aside class="ec-home-cta-panel" aria-label="آمار انجمن">'+
+          '<div class="ec-home-cta-panel-heading"><span>انجمن در یک نگاه</span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>'+
+          '<p>یک جامعهٔ تخصصی برای معرفی توانایی‌ها و ساختن همکاری‌های تازه.</p>'+
+          '<div class="ec-home-cta-stats">'+heroStatCards+'</div>'+
+          '<div class="ec-home-cta-note"><i class="bi bi-lightbulb" aria-hidden="true"></i><span>قدم اول، دیده‌شدن مهارت توست.</span></div>'+
         '</aside>'+
+      '</section>';
+
+    const homeHeroMobile=
+      '<section class="ec-home-cta ec-home-cta-mobile" aria-labelledby="ecHomeHeroTitle">'+
+        '<div class="ec-home-cta-mobile-brand">'+
+          '<span class="ec-home-cta-logo"><i class="bi bi-stars" aria-hidden="true"></i></span>'+
+          '<span><small>جامعهٔ خلاق‌ها و سازندگان</small><strong>انجمن ادیتوران طراحی</strong></span>'+
+        '</div>'+
+        '<div class="ec-home-cta-mobile-copy">'+
+          '<span class="ec-home-cta-mobile-kicker">مهارتت ارزش دیده‌شدن دارد</span>'+
+          '<h1 id="ecHomeHeroTitle">اینجا، مهارتت<br><em>دیده می‌شود.</em></h1>'+
+          '<p>نمونه‌کارت را معرفی کن، پروفایل بساز و مسیر همکاری بعدی‌ات را پیدا کن.</p>'+
+        '</div>'+
+        '<div class="ec-home-cta-mobile-actions">'+
+          '<a class="ec-home-cta-primary" href="#/join/editor">ساخت پروفایل ادیتور <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
+          '<a class="ec-home-cta-secondary" href="#/join/employer">من کارفرما هستم</a>'+
+        '</div>'+
+        '<div class="ec-home-cta-mobile-stats" aria-label="آمار انجمن">'+
+          '<span class="ec-home-cta-mobile-stats-label">انجمن در یک نگاه</span>'+
+          '<div class="ec-home-cta-stats">'+heroStatCards+'</div>'+
+        '</div>'+
       '</section>';
     if(window.matchMedia("(max-width: 700px)").matches){
       document.body.classList.add("ec-mobile-shell");
       app().innerHTML=
         '<main class="ec-home-mobile">'+
-          homeHero+
+          homeHeroMobile+
           '<section class="ecm-about"><details><summary><span class="ecm-about-icon"><i class="bi bi-info-lg"></i></span><span><small>در یک نگاه</small><b>'+esc(CFG.about?.title||"انجمن برای چیست؟")+'</b></span><i class="bi bi-chevron-down ecm-chevron"></i></summary><div class="ecm-about-body"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p>'+(CFG.about?.pillars||[]).slice(0,3).map(item=>'<article><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></article>').join("")+'</div></details></section>'+
 
           '<section class="ecm-section"><div class="ecm-heading"><div><small>حوزه‌های فعالیت</small><h2>خدمات و تخصص‌ها</h2></div><a href="#/directory">اعضا <i class="bi bi-arrow-left"></i></a></div><div class="ecm-service-list">'+services.map((item,index)=>'<article><span class="ecm-service-icon">'+fa(index+1)+'</span><div><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></section>'+
@@ -122,7 +159,7 @@
     }
     app().innerHTML=
       '<div class="ec-home wrap">'+
-        homeHero+
+        homeHeroDesktop+
         '<section class="ec-home-section" id="about"><div class="ec-section-heading"><div><span class="eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"هدف ما چیست؟")+'</h2></div></div>'+
           '<div class="ec-about-grid"><article class="ec-about-main"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></article>'+
           '<div class="ec-about-points">'+(CFG.about?.pillars||[]).slice(0,3).map((item,index)=>'<article><span>۰'+fa(index+1)+'</span><div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></div></section>'+
