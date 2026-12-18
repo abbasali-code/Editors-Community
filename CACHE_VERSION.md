@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.15`
+Current cache version: `20261218.16`
 
 ## Release rule
 
@@ -123,3 +123,8 @@ The palette icon in the compact theme control has no filled square or tile behin
 ## Unified responsive shell geometry (2026-12-18)
 
 The Community and Academy now use one shared sizing system for the sticky header, desktop dock, mobile dock, and footer. Header heights, brand marks, account controls, dock item sizes, spacing, and responsive breakpoints are normalized in `assets/css/site-shell.css`. The Academy footer now uses the same social links, three-column footer grid, content width, and mobile layout as the Community footer. The Academy-specific legacy mobile-dock rules were removed so the shared shell remains the single source of navigation geometry. Cache version: `20261218.15`.
+
+
+## Exact Home shell reused on Academy (2026-12-18)
+
+The Academy header and footer now reuse the same Home HTML structure and shared component classes, rather than separate Academy-specific designs. The Academy keeps its Google sign-in, user identity, saved-list and instructor actions within the shared header and dock slots. The desktop dock styling is restored to the original Home implementation; the later fixed flex-basis override that prevented hover expansion has been removed. The Academy mobile dock continues to expose Academy destinations but uses the same shared Home dock presentation. Cache version: `20261218.16`.
