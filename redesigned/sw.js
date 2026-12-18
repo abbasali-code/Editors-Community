@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261218.20';
+const APP_VERSION = '20261218.21';
 const CACHE_PREFIX = 'ec-redesigned-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -20,7 +20,7 @@ const PRECACHE_URLS = [
   './assets/css/index.css',
   './assets/css/community-pages.css',
   './assets/css/site-shell.css',
-  './assets/css/footer-overrides.css',
+  './assets/css/footer.css',
   './assets/css/theme-switcher.css',
   './assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
   './cache.js',

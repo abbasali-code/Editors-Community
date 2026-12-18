@@ -44,17 +44,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
 
 .ec-shell-top .nav a:hover{background:rgba(255,255,255,.1);color:#fff}
 .ec-shell-main{width:min(1180px,calc(100% - 32px));margin:18px auto 45px;min-height:60vh}
-.ec-shell-footer{background:#121c30;color:#dbe4f0;padding:34px 0 20px}.ec-shell-footer>.wrap{width:min(1180px,calc(100% - 32px));margin:auto}
-.ec-shell-footer h3,.ec-shell-footer h4{color:#fff}.ec-shell-footer .community-social-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:17px}
-.ec-shell-footer .community-social-head p{color:#aebdd0;font-size:12px;margin-top:5px}.ec-shell-footer .community-social-note{font-size:11px;color:#facc15}
-.ec-shell-footer .community-social-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ec-shell-footer .community-social-card{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid rgba(255,255,255,.12);border-radius:14px;color:#fff;background:rgba(255,255,255,.04)}
-.ec-shell-footer .community-social-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:rgba(250,204,21,.15);color:#facc15}
-.ec-shell-footer .community-social-meta{min-width:0;flex:1}.ec-shell-footer .community-social-name,.ec-shell-footer .community-social-handle{display:block}
-.ec-shell-footer .community-social-name{font-size:12px;font-weight:800}.ec-shell-footer .community-social-handle{font-size:10px;color:#aebdd0;direction:ltr;text-align:right}
-.ec-shell-footer .community-social-arrow{font-size:12px;color:#facc15}.ec-shell-footer .fg{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;margin:27px 0}
-.ec-shell-footer .fg h4{font-size:14px;margin-bottom:10px}.ec-shell-footer .fg p,.ec-shell-footer .fg a{font-size:12px;color:#aebdd0;line-height:2}.ec-shell-footer .fg a{display:block}
-.ec-shell-footer .copy{display:flex;justify-content:space-between;gap:12px;padding-top:15px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:#94a3b8}
+
 .menu-backdrop{z-index:998}
 @media(max-width:700px){
  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
@@ -63,17 +53,9 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}body{overflow-x:hidden;min-h
  #brand{font-size:13px}#brandSub{font-size:9px}#navUserSlot{margin-inline-start:auto}
 
  .ec-shell-main{width:100%;margin:8px auto 25px;min-height:60vh}
- .ec-shell-footer{padding:24px 0 15px}.ec-shell-footer>.wrap{width:100%;padding:0 13px}
- .ec-shell-footer .community-social-head{display:block;margin-bottom:13px}.ec-shell-footer .community-social-head h3{font-size:18px}
- .ec-shell-footer .community-social-head p{font-size:11px;line-height:1.8}.ec-shell-footer .community-social-note{display:inline-block;margin-top:6px}
- .ec-shell-footer .community-social-grid{grid-template-columns:1fr 1fr;gap:8px}
- .ec-shell-footer .community-social-card{padding:10px;gap:7px;border-radius:12px}.ec-shell-footer .community-social-icon{width:30px;height:30px;flex:0 0 30px}
- .ec-shell-footer .community-social-name{font-size:11px}.ec-shell-footer .community-social-handle{font-size:8px}
- .ec-shell-footer .fg{grid-template-columns:1fr;gap:15px;margin:20px 0}.ec-shell-footer .fg>div{padding-bottom:12px;border-bottom:1px solid #ffffff12}
- .ec-shell-footer .fg h4{font-size:13px;margin-bottom:6px}.ec-shell-footer .fg p,.ec-shell-footer .fg a{font-size:11px}
- .ec-shell-footer .copy{display:grid;gap:5px;font-size:9px;line-height:1.8}
+ 
 }
-@media(max-width:360px){.ec-shell-top>.wrap{padding-inline:8px}#brand{font-size:12px}#brandSub{font-size:8px}.ec-shell-footer .community-social-card{padding:8px}}
+@media(max-width:360px){.ec-shell-top>.wrap{padding-inline:8px}#brand{font-size:12px}#brandSub{font-size:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* Unified floating glass navigation + accessible offcanvas */
@@ -144,7 +126,8 @@ body.menu-open{overflow:hidden}
 }
 </style>
   <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.18">
-<link rel="stylesheet" href="./assets/css/footer-overrides.css">
+  <link rel="stylesheet" href="./assets/css/footer.css">
+<link rel="stylesheet" href="./assets/css/footer.css">
 </head>
 <body class="ec-community-shell">
 <div class="bgfx" aria-hidden="true"></div>
@@ -201,45 +184,66 @@ body.menu-open{overflow:hidden}
   <nav class="nav" id="nav" aria-label="بخش‌های بیشتر"></nav>
 </aside>
 
-<footer class="ec-shell-footer ec-site-footer">
-  <div class="wrap">
-    <section class="community-social" aria-labelledby="communitySocialTitle">
-      <div class="community-social-head">
-        <div>
-          <h3 id="communitySocialTitle">همراه انجمن طراحی باشید</h3>
-          <p>از آخرین اطلاعیه‌ها، خبرها و فعالیت‌های انجمن در شبکه‌های اجتماعی باخبر شوید.</p>
-        </div>
-        <span class="community-social-note">راه‌های ارتباطی رسمی انجمن</span>
+<footer class="ec-site-footer ec-shell-footer" aria-label="پاورقی انجمن ادیتوران طراحی">
+  <div class="ec-footer-wrap">
+    <section class="ec-footer-connect" aria-labelledby="ecFooterConnectTitle">
+      <div class="ec-footer-connect-copy">
+        <span class="ec-footer-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> کنار هم، خلاق‌تر</span>
+        <h2 id="ecFooterConnectTitle">همراه انجمن طراحی باش!</h2>
+        <p>خبرها، آموزش‌ها و تازه‌ترین فعالیت‌های انجمن را در شبکه‌های اجتماعی دنبال کن.</p>
       </div>
-      <div class="community-social-grid">
-        <a class="community-social-card" href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی انجمن طراحی در تلگرام">
-          <span class="community-social-icon"><i class="bi bi-telegram" aria-hidden="true"></i></span>
-          <span class="community-social-meta"><span class="community-social-name">تلگرام</span><span class="community-social-handle">@AnjomanTarahi</span></span>
-          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+      <nav class="ec-footer-socials" aria-label="شبکه‌های اجتماعی انجمن">
+        <a class="ec-footer-social-link" href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="تلگرام انجمن">
+          <span class="ec-footer-social-icon"><i class="bi bi-telegram" aria-hidden="true"></i></span>
+          <span class="ec-footer-social-text"><strong>تلگرام</strong><small dir="ltr">@AnjomanTarahi</small></span>
+          <i class="bi bi-arrow-up-left" aria-hidden="true"></i>
         </a>
-        <a class="community-social-card" href="https://Instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه رسمی انجمن طراحی در اینستاگرام">
-          <span class="community-social-icon"><i class="bi bi-instagram" aria-hidden="true"></i></span>
-          <span class="community-social-meta"><span class="community-social-name">اینستاگرام</span><span class="community-social-handle">@AnjomanTarahi</span></span>
-          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        <a class="ec-footer-social-link" href="https://instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام انجمن">
+          <span class="ec-footer-social-icon"><i class="bi bi-instagram" aria-hidden="true"></i></span>
+          <span class="ec-footer-social-text"><strong>اینستاگرام</strong><small dir="ltr">@AnjomanTarahi</small></span>
+          <i class="bi bi-arrow-up-left" aria-hidden="true"></i>
         </a>
-        <a class="community-social-card" href="https://x.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه رسمی انجمن طراحی در ایکس">
-          <span class="community-social-icon"><i class="bi bi-twitter-x" aria-hidden="true"></i></span>
-          <span class="community-social-meta"><span class="community-social-name">ایکس (X)</span><span class="community-social-handle">@AnjomanTarahi</span></span>
-          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        <a class="ec-footer-social-link" href="https://x.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه انجمن در ایکس">
+          <span class="ec-footer-social-icon"><i class="bi bi-twitter-x" aria-hidden="true"></i></span>
+          <span class="ec-footer-social-text"><strong>ایکس (X)</strong><small dir="ltr">@AnjomanTarahi</small></span>
+          <i class="bi bi-arrow-up-left" aria-hidden="true"></i>
         </a>
-        <a class="community-social-card" href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی انجمن طراحی در روبیکا">
-          <span class="community-social-icon"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
-          <span class="community-social-meta"><span class="community-social-name">روبیکا</span><span class="community-social-handle">@AnjomanTarahi</span></span>
-          <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+        <a class="ec-footer-social-link" href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="روبیکای انجمن">
+          <span class="ec-footer-social-icon"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
+          <span class="ec-footer-social-text"><strong>روبیکا</strong><small dir="ltr">@AnjomanTarahi</small></span>
+          <i class="bi bi-arrow-up-left" aria-hidden="true"></i>
         </a>
-      </div>
+      </nav>
     </section>
-    <div class="fg ec-site-footer-grid">
-      <div><h4 id="fBrand"></h4><p id="fAbout"></p></div>
-      <div><h4 id="fQuickT"></h4><div id="fNav"></div></div>
-      <div><h4 id="fContactT"></h4><div id="fContact"></div></div>
+
+    <div class="ec-footer-main">
+      <section class="ec-footer-about" aria-label="دربارهٔ انجمن">
+        <a class="ec-footer-brand" href="./index.html" aria-label="صفحهٔ اصلی انجمن">
+          <span class="ec-footer-brand-mark"><i class="bi bi-brush-fill" aria-hidden="true"></i></span>
+          <span class="ec-footer-brand-copy">
+            <strong id="fBrand"></strong>
+            <small>جامعه‌ای برای خلاقیت و همکاری</small>
+          </span>
+        </a>
+        <p id="fAbout"></p>
+        <a class="ec-footer-home-link" href="./index.html"><i class="bi bi-house-door" aria-hidden="true"></i> بازگشت به صفحهٔ اصلی</a>
+      </section>
+
+      <nav class="ec-footer-column ec-footer-navigation" aria-label="دسترسی سریع">
+        <h3 id="fQuickT"></h3>
+        <div id="fNav" class="ec-footer-link-list"></div>
+      </nav>
+
+      <section class="ec-footer-column ec-footer-contact" aria-label="راه‌های پشتیبانی">
+        <h3 id="fContactT"></h3>
+        <div id="fContact" class="ec-footer-contact-list"></div>
+      </section>
     </div>
-    <div class="copy ec-site-footer-bottom"><span id="fCopy"></span><span id="fBadge"></span></div>
+
+    <div class="ec-footer-bottom">
+      <span id="fCopy"></span>
+      <span class="ec-footer-credit"><i class="bi bi-heart-fill" aria-hidden="true"></i> <span id="fBadge"></span></span>
+    </div>
   </div>
 </footer>
 
