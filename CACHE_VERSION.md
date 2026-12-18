@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.12`
+Current cache version: `20261218.13`
 
 ## Release rule
 
@@ -112,3 +112,6 @@ Community and Academy desktop dock labels now share the same 12px bold type scal
 ## Minimal theme switcher (2026-12-18)
 
 Community and Academy use the same compact palette-icon control. The current theme name remains visible on desktop; the secondary instruction and slider track are removed. Mobile headers show the palette icon in a compact square. The theme toggle behavior and per-device saved preference remain unchanged.
+
+
+The shared site-shell override now keeps the compact palette control at the same 36px height and 24px icon size in both headers. The stylesheet URL is explicitly versioned in both pages to avoid stale browser CSS.
