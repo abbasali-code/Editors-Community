@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.6`
+Current cache version: `20261218.7`
 
 ## Release rule
 
@@ -84,3 +84,8 @@ The main community and Academy now share the same header and footer design syste
 ## macOS-style desktop navigation dock (2026-12-18)
 
 The community header no longer contains a primary link row or a second More trigger. Main routes now live in a desktop floating icon dock with expandable labels on hover/focus; mobile keeps its compact four-item navigation. The drawer remains available from the dock for secondary and account-specific actions. The dock uses the existing route handlers and does not add new backend dependencies.
+
+
+## Desktop dock hover refinement (2026-12-18)
+
+Desktop dock icons remain stationary on hover. Labels now appear beside the icon with a subtle horizontal fade/slide; hover no longer changes icon size or dock-item width, and mobile navigation is unchanged.
