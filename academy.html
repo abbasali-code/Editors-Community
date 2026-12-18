@@ -32,7 +32,7 @@
   <script src="./assets/js/theme-switcher.js" defer></script>
   <script src="academy.js?v=20261218.14" defer></script>
   <script src="cache.js" defer></script>
-  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.14">
+  <link rel="stylesheet" href="assets/css/site-shell.css?v=20261218.15">
 </head>
 <body class="ec-academy-shell">
   <div class="academy-bg" aria-hidden="true"></div>
@@ -98,31 +98,66 @@
     </section>
   </main>
 
-  <footer class="ec-site-footer academy-site-footer" aria-label="پایان آموزش‌های انجمن">
-    <div class="academy-footer-inner">
-      <div class="academy-footer-grid">
-        <div class="academy-footer-brand">
-          <img src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="لوگوی انجمن">
-          <div><strong>آموزش‌های انجمن</strong><p>فضایی برای یادگیری، آموزش و به‌اشتراک‌گذاری تجربه‌ها در جامعهٔ ادیتوران و طراحان.</p></div>
+  <footer class="ec-site-footer ec-shell-footer academy-site-footer" aria-label="پایان آموزش‌های انجمن">
+    <div class="wrap">
+      <section class="community-social" aria-labelledby="academySocialTitle">
+        <div class="community-social-head">
+          <div>
+            <h3 id="academySocialTitle">همراه انجمن طراحی باشید</h3>
+            <p>از آموزش‌ها، اطلاعیه‌ها و فعالیت‌های انجمن در شبکه‌های اجتماعی باخبر شوید.</p>
+          </div>
+          <span class="community-social-note">راه‌های ارتباطی رسمی انجمن</span>
         </div>
+        <div class="community-social-grid">
+          <a class="community-social-card" href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی انجمن طراحی در تلگرام">
+            <span class="community-social-icon"><i class="bi bi-telegram" aria-hidden="true"></i></span>
+            <span class="community-social-meta"><span class="community-social-name">تلگرام</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+            <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+          </a>
+          <a class="community-social-card" href="https://instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه رسمی انجمن طراحی در اینستاگرام">
+            <span class="community-social-icon"><i class="bi bi-instagram" aria-hidden="true"></i></span>
+            <span class="community-social-meta"><span class="community-social-name">اینستاگرام</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+            <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+          </a>
+          <a class="community-social-card" href="https://x.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="صفحه رسمی انجمن طراحی در ایکس">
+            <span class="community-social-icon"><i class="bi bi-twitter-x" aria-hidden="true"></i></span>
+            <span class="community-social-meta"><span class="community-social-name">ایکس (X)</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+            <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+          </a>
+          <a class="community-social-card" href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer" aria-label="کانال رسمی انجمن طراحی در روبیکا">
+            <span class="community-social-icon"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i></span>
+            <span class="community-social-meta"><span class="community-social-name">روبیکا</span><span class="community-social-handle">@AnjomanTarahi</span></span>
+            <i class="bi bi-arrow-up-left community-social-arrow" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+      <div class="fg ec-site-footer-grid">
+        <div><h4>آموزش‌های انجمن</h4><p>فضایی برای یادگیری، آموزش و به‌اشتراک‌گذاری تجربه‌ها در جامعهٔ ادیتوران و طراحان.</p></div>
         <div>
-          <span class="academy-footer-title">دسترسی سریع</span>
-          <nav class="academy-footer-nav" aria-label="پیوندهای آموزشگاه">
+          <h4>دسترسی سریع</h4>
+          <div id="fNav">
             <a href="academy.html">همهٔ آموزش‌ها</a>
             <a href="academy.html?view=teachers">فهرست مدرس‌ها</a>
             <a href="index.html">صفحهٔ اصلی انجمن</a>
-          </nav>
+            <a href="index.html#/directory">اعضای انجمن</a>
+            <a href="index.html#/projects">فرصت‌های همکاری</a>
+            <a href="index.html#/news">اخبار و رویدادها</a>
+          </div>
         </div>
         <div>
-          <span class="academy-footer-title">ارتباط با انجمن</span>
-          <div class="academy-footer-social">
-            <a href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer"><i class="bi bi-telegram" aria-hidden="true"></i> تلگرام</a>
-            <a href="https://instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer"><i class="bi bi-instagram" aria-hidden="true"></i> اینستاگرام</a>
-            <a href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> روبیکا</a>
+          <h4>ارتباط با انجمن</h4>
+          <div id="fContact">
+            <a href="https://t.me/AnjomanTarahi" target="_blank" rel="noopener noreferrer">تلگرام رسمی انجمن</a>
+            <a href="https://instagram.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer">اینستاگرام انجمن</a>
+            <a href="https://x.com/AnjomanTarahi" target="_blank" rel="noopener noreferrer">صفحهٔ انجمن در ایکس</a>
+            <a href="https://rubika.ir/AnjomanTarahi" target="_blank" rel="noopener noreferrer">روبیکای انجمن</a>
           </div>
         </div>
       </div>
-      <div class="academy-footer-bottom"><span>© انجمن ادیتوران · همهٔ حقوق محفوظ است.</span><strong>ساخته‌شده برای یادگیری و همکاری</strong></div>
+      <div class="copy ec-site-footer-bottom">
+        <span>© انجمن ادیتوران · همهٔ حقوق محفوظ است.</span>
+        <span>ساخته‌شده برای یادگیری و همکاری</span>
+      </div>
     </div>
   </footer>
   <div class="academy-toast" id="academyToast" role="status" aria-live="polite"></div>
