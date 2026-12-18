@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.22`
+Current cache version: `20261218.24`
 
 ## Release rule
 
@@ -148,3 +148,8 @@ The desktop brand block is the first child of the RTL dock, so it renders at the
 ## Complete footer rebuild (2026-12-18)
 
 The Community home and Academy footers were rebuilt with shared semantic markup and a dedicated stylesheet at `assets/css/footer.css`. The design uses a bright yellow connection panel, white surfaces, and slate text. Existing dynamic footer IDs (`fBrand`, `fAbout`, `fQuickT`, `fNav`, `fContactT`, `fContact`, `fCopy`, and `fBadge`) remain available to the Community script. The stylesheet is precached by the service worker; cache version: `20261218.22`.
+
+
+## Compact unified footer card (2026-12-18)
+
+The Community and Academy now use one compact, shared boxed footer layout. Social links sit together in a compact yellow header panel; about, quick navigation, and support are grouped into aligned inner cards, followed by a compact copyright strip. The Academy content area no longer adds a large minimum-height or bottom gap before the footer. The shared footer stylesheet remains loaded by both content pages. Cache version: `20261218.24`.

@@ -334,7 +334,7 @@ body.menu-open{overflow:hidden}
     border-color:rgba(234,179,8,.28);background:rgba(250,204,21,.16);color:#14243A;
   }
   .ec-community-shell{padding-bottom:104px!important}
-  .ec-academy-shell .academy-site-footer{padding-bottom:104px!important}
+  .ec-academy-shell{padding-bottom:104px!important}
 }
 @media(max-width:900px){
   .academy-desktop-dock{display:none!important}
