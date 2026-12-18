@@ -12,6 +12,7 @@
   let leaderboardCategory = "";
   let adminNewsCache = [];
   let adminFeedbackCache = [];
+  let directoryMode = "editors";
 
   const pageShell = (eyebrow,title,description,content) =>
     '<div class="ec-page wrap"><header class="ec-page-head"><span class="eyebrow">'+esc(eyebrow)+'</span><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p><a class="ec-back-link" href="#/">بازگشت به صفحهٔ اصلی</a></header>'+content+'</div>';
@@ -78,141 +79,264 @@
 
   function renderCommunityHome(){
     VIEW="home";
-    const services=(CFG.services?.items||[]).slice(0,6);
-    const verifiedCount=EDS.filter(editor=>editor.is_verified===true).length;
+    document.body.classList.remove("ec-mobile-shell");
+
+    const services=(CFG.services?.items||[]).slice(0,8);
     const verified=EDS.filter(editor=>editor.is_verified===true).slice(0,4);
+    const pillars=(CFG.about?.pillars||[]).slice(0,3);
     const stats=[
-      {value:fa(EDS.length),label:"عضو ثبت‌شده"},
-      {value:fa(verifiedCount),label:"عضو تأییدشده"},
+      {value:fa(EDS.length),label:"ادیتور ثبت‌شده"},
+      {value:fa(EDS.filter(editor=>editor.is_verified===true).length),label:"هویت تأییدشده"},
       {value:"…",id:"ec-stat-courses",label:"آموزش منتشرشده"}
     ];
-    const heroStatCards=stats.map(stat=>
-      '<article class="ec-home-cta-stat">'+
+    const statMarkup=stats.map(stat=>
+      '<article class="ec-home-v3-stat">'+
         '<strong '+(stat.id?'id="'+stat.id+'"':'')+'>'+stat.value+'</strong>'+
         '<span>'+esc(stat.label)+'</span>'+
       '</article>'
     ).join("");
 
-    const homeHeroDesktop=
-      '<section class="ec-home-cta ec-home-cta-desktop" aria-labelledby="ecHomeHeroTitle">'+
-        '<div class="ec-home-cta-main">'+
-          '<div class="ec-home-cta-brand">'+
-            '<span class="ec-home-cta-logo"><i class="bi bi-stars" aria-hidden="true"></i></span>'+
-            '<span><small>جامعهٔ تخصصی</small><strong>انجمن ادیتوران طراحی</strong></span>'+
-            '<span class="ec-home-cta-status"><i aria-hidden="true"></i> فضای همکاری</span>'+
-          '</div>'+
-          '<div class="ec-home-cta-copy">'+
-            '<span class="ec-home-cta-kicker">از دیده‌شدن مهارت تا شروع همکاری</span>'+
-            '<h1 id="ecHomeHeroTitle">مهارتت را به<br><em>فرصت تبدیل کن.</em></h1>'+
-            '<p>جایگاه حرفه‌ای خودت را بساز، نمونه‌کارت را به نمایش بگذار و با ادیتورها و کارفرماهایی که به تخصصت نیاز دارند آشنا شو.</p>'+
-          '</div>'+
-          '<div class="ec-home-cta-actions">'+
-            '<a class="ec-home-cta-primary" href="#/join/editor">معرفی تخصصم <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
-            '<a class="ec-home-cta-secondary" href="#/join/employer">ثبت یک پروژه <i class="bi bi-plus-lg" aria-hidden="true"></i></a>'+
-          '</div>'+
-        '</div>'+
-        '<aside class="ec-home-cta-panel" aria-label="آمار انجمن">'+
-          '<div class="ec-home-cta-panel-heading"><span>انجمن در یک نگاه</span><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>'+
-          '<p>یک جامعهٔ تخصصی برای معرفی توانایی‌ها و ساختن همکاری‌های تازه.</p>'+
-          '<div class="ec-home-cta-stats">'+heroStatCards+'</div>'+
-          '<div class="ec-home-cta-note"><i class="bi bi-lightbulb" aria-hidden="true"></i><span>قدم اول، دیده‌شدن مهارت توست.</span></div>'+
-        '</aside>'+
-      '</section>';
+    const serviceMarkup=services.length
+      ?services.map((item,index)=>
+        '<article class="ec-home-v3-service">'+
+          '<span class="ec-home-v3-service-index">'+fa(index+1)+'</span>'+
+          '<div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></div>'+
+          '<i class="bi bi-arrow-up-left" aria-hidden="true"></i>'+
+        '</article>'
+      ).join("")
+      :emptyState("حوزه‌های فعالیت در حال تکمیل است","به‌زودی تخصص‌های فعال انجمن در این بخش نمایش داده می‌شوند.");
 
-    const homeHeroMobile=
-      '<section class="ec-home-cta ec-home-cta-mobile" aria-labelledby="ecHomeHeroTitle">'+
-        '<div class="ec-home-cta-mobile-brand">'+
-          '<span class="ec-home-cta-logo"><i class="bi bi-stars" aria-hidden="true"></i></span>'+
-          '<span><small>جامعهٔ خلاق‌ها و سازندگان</small><strong>انجمن ادیتوران طراحی</strong></span>'+
-        '</div>'+
-        '<div class="ec-home-cta-mobile-copy">'+
-          '<span class="ec-home-cta-mobile-kicker">مهارتت ارزش دیده‌شدن دارد</span>'+
-          '<h1 id="ecHomeHeroTitle">اینجا، مهارتت<br><em>دیده می‌شود.</em></h1>'+
-          '<p>نمونه‌کارت را معرفی کن، پروفایل بساز و مسیر همکاری بعدی‌ات را پیدا کن.</p>'+
-        '</div>'+
-        '<div class="ec-home-cta-mobile-actions">'+
-          '<a class="ec-home-cta-primary" href="#/join/editor">ساخت پروفایل ادیتور <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
-          '<a class="ec-home-cta-secondary" href="#/join/employer">من کارفرما هستم</a>'+
-        '</div>'+
-        '<div class="ec-home-cta-mobile-stats" aria-label="آمار انجمن">'+
-          '<span class="ec-home-cta-mobile-stats-label">انجمن در یک نگاه</span>'+
-          '<div class="ec-home-cta-stats">'+heroStatCards+'</div>'+
-        '</div>'+
-      '</section>';
-    if(window.matchMedia("(max-width: 700px)").matches){
-      document.body.classList.add("ec-mobile-shell");
-      app().innerHTML=
-        '<main class="ec-home-mobile">'+
-          homeHeroMobile+
-          '<section class="ecm-about"><details><summary><span class="ecm-about-icon"><i class="bi bi-info-lg"></i></span><span><small>در یک نگاه</small><b>'+esc(CFG.about?.title||"انجمن برای چیست؟")+'</b></span><i class="bi bi-chevron-down ecm-chevron"></i></summary><div class="ecm-about-body"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p>'+(CFG.about?.pillars||[]).slice(0,3).map(item=>'<article><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></article>').join("")+'</div></details></section>'+
+    const memberMarkup=verified.length
+      ?verified.map(editor=>{
+        const avatar=editor.avatar_url
+          ?'<img src="'+esc(editor.avatar_url)+'" alt="" loading="lazy" decoding="async">'
+          :esc(editor.avatar_emoji||ini(editor.name));
+        return '<a class="ec-home-v3-member" href="#/editor/'+encodeURIComponent(editor.id)+'">'+
+          '<span class="ec-home-v3-member-avatar">'+avatar+'</span>'+
+          '<span class="ec-home-v3-member-copy"><strong>'+esc(editor.name)+'</strong><small>'+esc(editor.role||"عضو انجمن")+'</small>'+
+          '<span class="ec-home-v3-member-proof"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> هویت تأییدشده</span></span>'+
+          '<i class="bi bi-arrow-up-left ec-home-v3-member-arrow" aria-hidden="true"></i>'+
+        '</a>';
+      }).join("")
+      :emptyState("هنوز عضوی تأیید نشده است","پس از تأیید هویت اعضا، پروفایل آن‌ها در این بخش معرفی می‌شود.");
 
-          '<section class="ecm-section"><div class="ecm-heading"><div><small>حوزه‌های فعالیت</small><h2>خدمات و تخصص‌ها</h2></div><a href="#/directory">اعضا <i class="bi bi-arrow-left"></i></a></div><div class="ecm-service-list">'+services.map((item,index)=>'<article><span class="ecm-service-icon">'+fa(index+1)+'</span><div><b>'+esc(item.title)+'</b><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></section>'+
-          '<section class="ecm-join"><div class="ecm-join-tag"><i class="bi bi-lightning-charge-fill"></i> مسیر همکاری</div><h2>یک قدم تا<br>همکاری بعدی تو.</h2><p>ادیتور هستی یا پروژه‌ای برای انجام داری؟ از همین‌جا شروع کن.</p><div><a href="#/join/editor">ساخت پروفایل ادیتور <i class="bi bi-arrow-left"></i></a><a href="#/join/employer">ثبت‌نام کارفرما <i class="bi bi-arrow-left"></i></a></div></section>'+
-          '<section class="ecm-section"><div class="ecm-heading"><div><small>اعتماد و اعتبار</small><h2>اعضای تأییدشده</h2></div><a href="#/directory">مشاهده همه <i class="bi bi-arrow-left"></i></a></div><div class="ecm-members">'+(verified.length?verified.map(verifiedCard).join(""):emptyState("هنوز عضوی تیک آبی ندارد","پس از تأیید هویت اعضا، پروفایل آن‌ها اینجا نمایش داده می‌شود."))+'</div></section>'+
+    const pillarMarkup=pillars.length
+      ?pillars.map((item,index)=>
+        '<article class="ec-home-v3-pillar"><span>'+fa(index+1)+'</span><div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></div></article>'
+      ).join("")
+      :'<article class="ec-home-v3-pillar"><span>۱</span><div><h3>معرفی تخصص</h3><p>توانایی‌ها و نمونه‌کارهایت را در یک پروفایل حرفه‌ای معرفی کن.</p></div></article>'+
+       '<article class="ec-home-v3-pillar"><span>۲</span><div><h3>ارتباط حرفه‌ای</h3><p>با طراحان، ادیتورها و کارفرماهای دیگر آشنا شو.</p></div></article>'+
+       '<article class="ec-home-v3-pillar"><span>۳</span><div><h3>فرصت همکاری</h3><p>برای پروژه‌های متناسب با تخصصت پیشنهاد همکاری بفرست.</p></div></article>';
 
-          '<section class="ecm-section"><div class="ecm-heading"><div><small>همراه انجمن</small><h2>شبکه‌های رسمی</h2></div></div><div class="ecm-social">'+HOME_SOCIALS.map(social=>'<a href="'+esc(social.url)+'" target="_blank" rel="noopener noreferrer"><i class="bi '+social.icon+'"></i><span><b>'+esc(social.name)+'</b><small>'+esc(social.handle)+'</small></span><i class="bi bi-arrow-up-left"></i></a>').join("")+'</div></section>'+
-          '<section class="ecm-feedback"><div class="ecm-feedback-heading"><span class="ecm-feedback-mark"><i class="bi bi-chat-square-text"></i></span><div><small>به بهترشدن انجمن کمک کن</small><h2>نظرت را بگو</h2><p>پیشنهاد یا مشکلی داری؟ مستقیم برای ما بفرست.</p></div></div><form class="ec-feedback-form" id="ecFeedbackForm"><label for="ecFeedbackCategory">موضوع</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select><label for="ecFeedbackMessage">پیام تو</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="پیامت را اینجا بنویس…"></textarea><button class="btn" type="submit">ارسال بازخورد <i class="bi bi-arrow-left"></i></button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p></form></section>'+
-        '</main>';
-      loadPublishedCourseCount();
-      loadNewsPreview();
-      return;
-    }
+    const socialMarkup=HOME_SOCIALS.map(social=>
+      '<a class="ec-home-v3-social" href="'+esc(social.url)+'" target="_blank" rel="noopener noreferrer">'+
+        '<i class="bi '+social.icon+'" aria-hidden="true"></i>'+
+        '<span><strong>'+esc(social.name)+'</strong><small>'+esc(social.handle)+'</small></span>'+
+        '<i class="bi bi-arrow-up-left" aria-hidden="true"></i>'+
+      '</a>'
+    ).join("");
+
     app().innerHTML=
-      '<div class="ec-home wrap">'+
-        homeHeroDesktop+
-        '<section class="ec-home-section" id="about"><div class="ec-section-heading"><div><span class="eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"هدف ما چیست؟")+'</h2></div></div>'+
-          '<div class="ec-about-grid"><article class="ec-about-main"><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></article>'+
-          '<div class="ec-about-points">'+(CFG.about?.pillars||[]).slice(0,3).map((item,index)=>'<article><span>۰'+fa(index+1)+'</span><div><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></div></article>').join("")+'</div></div></section>'+
-        '<section id="services" class="ec-home-section"><div class="ec-section-heading"><div><span class="eyebrow">خدمات انجمن</span><h2>چه تخصص‌هایی اینجا کنار هم هستند؟</h2></div><a class="ec-text-link" href="#/directory">مشاهدهٔ اعضا <i class="bi bi-arrow-left"></i></a></div>'+
-          '<div class="ec-service-grid">'+services.map((item,index)=>'<article class="ec-service-card"><span>۰'+fa(index+1)+'</span><h3>'+esc(item.title)+'</h3><p>'+esc(item.text)+'</p></article>').join("")+'</div></section>'+
-        '<section class="ec-join-section"><div><span class="eyebrow">به جمع ما بپیوند</span><h2>مهارتت را معرفی کن؛ فرصت همکاری بساز.</h2><p>برای عضویت به‌عنوان ادیتور یا شروع همکاری به‌عنوان کارفرما، درخواستت را ثبت کن.</p></div>'+
-          '<div class="ec-join-actions"><a class="btn" href="#/join/editor">عضویت ادیتور</a><a class="btn g" href="#/join/employer">عضویت کارفرما</a></div></section>'+
-        '<section class="ec-home-section"><div class="ec-section-heading"><div><span class="eyebrow">اعضای تأییدشده</span><h2>هویت حرفه‌ای تأییدشده</h2><p>اعضایی که نشان تأیید هویت انجمن را دریافت کرده‌اند.</p></div><a class="ec-text-link" href="#/directory">همهٔ اعضا <i class="bi bi-arrow-left"></i></a></div>'+
-          '<div class="ec-verified-grid">'+(verified.length?verified.map(verifiedCard).join(""):emptyState("هنوز عضوی تیک آبی ندارد","پس از تأیید هویت اعضا، کارت آن‌ها در این بخش نمایش داده می‌شود."))+'</div></section>'+
-        '<section class="ec-home-section"><div class="ec-section-heading"><div><span class="eyebrow">ارتباط با انجمن</span><h2>از راه‌های رسمی همراه ما باش</h2></div></div>'+
-          '<div class="ec-home-social">'+HOME_SOCIALS.map(social=>'<a href="'+esc(social.url)+'" target="_blank" rel="noopener noreferrer"><i class="bi '+social.icon+'"></i><span><b>'+esc(social.name)+'</b><small>'+esc(social.handle)+'</small></span><i class="bi bi-arrow-up-left"></i></a>').join("")+'</div></section>'+
-        '<section id="contact" class="ec-feedback-section"><div><span class="eyebrow">صدای تو مهم است</span><h2>پیشنهاد یا بازخوردی داری؟</h2><p>نظرت را دربارهٔ انجمن برای ما بفرست تا در بهبود تجربهٔ اعضا از آن استفاده کنیم.</p></div>'+
-          '<form class="ec-feedback-form" id="ecFeedbackForm"><label for="ecFeedbackCategory">موضوع بازخورد</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select>'+
-          '<label for="ecFeedbackMessage">متن بازخورد</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="نظرت را اینجا بنویس…"></textarea><button class="btn" type="submit">ارسال بازخورد</button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p></form></section>'+
-      '</div>';
+      '<main class="ec-home-v3">'+
+        '<section class="ec-home-v3-hero" aria-labelledby="ecHomeV3Title">'+
+          '<div class="ec-home-v3-hero-copy">'+
+            '<div class="ec-home-v3-brandline">'+
+              '<span class="ec-home-v3-brand-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>'+
+              '<span><small>جامعهٔ تخصصی خلاق‌ها</small><strong>انجمن ادیتوران طراحی</strong></span>'+
+              '<span class="ec-home-v3-live"><i aria-hidden="true"></i> در حال رشد</span>'+
+            '</div>'+
+            '<span class="ec-home-v3-kicker">مهارتت را معرفی کن؛ مسیر تازه‌ای بساز</span>'+
+            '<h1 id="ecHomeV3Title">جایی برای دیده‌شدن<br><em>توانایی‌های تو.</em></h1>'+
+            '<p>پروفایل حرفه‌ای بساز، نمونه‌کارت را به نمایش بگذار و با جامعه‌ای از ادیتورها و کارفرماها برای همکاری‌های تازه ارتباط بگیر.</p>'+
+            '<div class="ec-home-v3-actions">'+
+              '<a class="ec-home-v3-primary" href="#/join/editor">عضویت به‌عنوان ادیتور <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
+              '<a class="ec-home-v3-secondary" href="#/join/employer">ثبت درخواست کارفرما <i class="bi bi-plus-lg" aria-hidden="true"></i></a>'+
+            '</div>'+
+            '<div class="ec-home-v3-trust"><i class="bi bi-shield-check" aria-hidden="true"></i><span>حساب‌ها و پروفایل‌ها پس از بررسی مدیر فعال می‌شوند.</span></div>'+
+          '</div>'+
+          '<aside class="ec-home-v3-stats" aria-label="آمار انجمن">'+
+            '<div class="ec-home-v3-stats-heading"><span>انجمن در یک نگاه</span><i class="bi bi-bar-chart-line" aria-hidden="true"></i></div>'+
+            '<p>جامعه‌ای برای معرفی تخصص، یادگیری و همکاری حرفه‌ای.</p>'+
+            '<div class="ec-home-v3-stats-grid">'+statMarkup+'</div>'+
+            '<a class="ec-home-v3-stats-link" href="#/directory">آشنایی با اعضای انجمن <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
+          '</aside>'+
+        '</section>'+
+
+        '<section class="ec-home-v3-section ec-home-v3-start">'+
+          '<div class="ec-home-v3-section-head"><div><span class="ec-home-v3-eyebrow">شروع سریع</span><h2>از کجا شروع می‌کنی؟</h2><p>مسیر مناسب خودت را انتخاب کن و وارد انجمن شو.</p></div></div>'+
+          '<div class="ec-home-v3-start-grid">'+
+            '<a href="#/directory" class="ec-home-v3-start-card"><span class="ec-home-v3-start-icon"><i class="bi bi-people" aria-hidden="true"></i></span><span><strong>شناخت اعضا</strong><small>پروفایل ادیتورها و کارفرماها را ببین.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+            '<a href="#/projects" class="ec-home-v3-start-card"><span class="ec-home-v3-start-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span><span><strong>فرصت‌های همکاری</strong><small>پروژه‌های منتشرشده را بررسی کن.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+            '<a href="academy.html" class="ec-home-v3-start-card"><span class="ec-home-v3-start-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span><span><strong>آموزش‌های انجمن</strong><small>مهارت‌های تازه یاد بگیر و رشد کن.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+          '</div>'+
+        '</section>'+
+
+        '<section class="ec-home-v3-section ec-home-v3-about" id="about">'+
+          '<div class="ec-home-v3-about-copy"><span class="ec-home-v3-eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"جامعه‌ای برای رشد و همکاری")+'</h2><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></div>'+
+          '<div class="ec-home-v3-pillars">'+pillarMarkup+'</div>'+
+        '</section>'+
+
+        '<section class="ec-home-v3-section" id="services">'+
+          '<div class="ec-home-v3-section-head"><div><span class="ec-home-v3-eyebrow">زمینه‌های فعالیت</span><h2>تخصص‌های متنوع، کنار هم</h2><p>از طراحی گرافیک تا توسعهٔ وب؛ هر مهارتی جای خودش را دارد.</p></div><a class="ec-home-v3-text-link" href="#/directory">مشاهدهٔ اعضا <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
+          '<div class="ec-home-v3-services">'+serviceMarkup+'</div>'+
+        '</section>'+
+
+        '<section class="ec-home-v3-section ec-home-v3-featured">'+
+          '<div class="ec-home-v3-section-head"><div><span class="ec-home-v3-eyebrow">اعتماد و اعتبار</span><h2>اعضای تأییدشده</h2><p>با تعدادی از اعضایی آشنا شو که هویت حرفه‌ای آن‌ها تأیید شده است.</p></div><a class="ec-home-v3-text-link" href="#/directory">همهٔ اعضا <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
+          '<div class="ec-home-v3-members">'+memberMarkup+'</div>'+
+        '</section>'+
+
+        '<section class="ec-home-v3-section ec-home-v3-community">'+
+          '<div class="ec-home-v3-social-panel"><span class="ec-home-v3-eyebrow">همراه انجمن</span><h2>از مسیرهای رسمی با ما در ارتباط باش.</h2><p>خبرها، اطلاعیه‌ها و فعالیت‌های انجمن را از شبکه‌های اجتماعی دنبال کن.</p><div class="ec-home-v3-socials">'+socialMarkup+'</div></div>'+
+          '<div class="ec-home-v3-feedback-panel" id="contact"><span class="ec-home-v3-eyebrow">صدای تو مهم است</span><h2>نظرت را با ما در میان بگذار.</h2><p>پیشنهاد یا مشکلی داری؟ بازخوردت به بهترشدن انجمن کمک می‌کند.</p>'+
+            '<form class="ec-feedback-form" id="ecFeedbackForm">'+
+              '<label for="ecFeedbackCategory">موضوع</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select>'+
+              '<label for="ecFeedbackMessage">پیام</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="پیامت را اینجا بنویس…"></textarea>'+
+              '<button class="ec-home-v3-primary" type="submit">ارسال بازخورد <i class="bi bi-arrow-left" aria-hidden="true"></i></button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p>'+
+            '</form>'+
+          '</div>'+
+        '</section>'+
+      '</main>';
+
     loadPublishedCourseCount();
-    loadNewsPreview();
+  }
+
+  function updateDirectorySnapshot(){
+    const total=document.getElementById("ec-directory-total");
+    const verified=document.getElementById("ec-directory-verified");
+    const employers=document.getElementById("ec-directory-employers");
+    if(total)total.textContent=fa(EDS.length);
+    if(verified)verified.textContent=fa(EDS.filter(editor=>editor.is_verified===true).length);
+    if(employers)employers.textContent=fa(Array.isArray(EMPLOYERS)?EMPLOYERS.length:0);
+  }
+
+  function updateDirectoryResultCount(){
+    const host=document.getElementById("elist");
+    const target=document.getElementById("ecDirectoryResultCount");
+    if(!host||!target)return;
+    const count=host.querySelectorAll(".ec-member-card").length;
+    target.textContent=fa(count)+" نتیجه";
+  }
+
+  function syncDirectoryTypeControls(){
+    const select=document.getElementById("directoryType");
+    if(!select)return;
+    const isEmployers=select.value==="employers";
+    document.querySelectorAll("[data-directory-type-button]").forEach(button=>{
+      const active=button.dataset.directoryTypeButton===select.value;
+      button.classList.toggle("is-active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+    const professionField=document.getElementById("ecDirectoryProfessionField");
+    const professionSelect=document.getElementById("directoryProfession");
+    if(professionField)professionField.classList.toggle("is-disabled",isEmployers);
+    if(professionSelect)professionSelect.disabled=isEmployers;
   }
 
   function renderDirectoryPage(){
     VIEW="directory";
     const professions=["همه",...PROFESSIONS.map(item=>item.label)];
-    app().innerHTML=pageShell("اعضای انجمن","فهرست اعضا","ادیتورها و کارفرمایان تأییدشده را جستجو کن، حرفه‌ها را فیلتر کن و پروفایل‌ها را ببین.",
-      '<section class="ec-directory-panel"><div class="ec-directory-tools">'+
-      '<select class="srch" id="directoryType" aria-label="نوع فهرست"><option value="editors">ادیتوران</option><option value="employers">کارفرمایان</option></select>'+
-      '<select class="srch" id="directoryProfession" aria-label="فیلتر بر اساس حرفه">'+professions.map(label=>'<option value="'+esc(label)+'" '+(label===FILTER.profession?"selected":"")+'>'+esc(label==="همه"?"همهٔ حرفه‌ها":label)+'</option>').join("")+'</select>'+
-      '<select class="srch directory-sort" id="directorySort" aria-label="مرتب‌سازی فهرست"></select>'+
-      '<input class="srch" id="q" type="search" placeholder="'+esc(T("searchPlaceholder"))+'" value="'+esc(FILTER.q)+'"></div><div id="elist"><div class="ec-loading">در حال آماده‌سازی فهرست…</div></div></section>');
-    updateDirectorySortOptions("editors");
-    renderList();
-    loadEmployers();
-    document.getElementById("directoryType")?.addEventListener("change",()=>{
-      const employers=document.getElementById("directoryType").value==="employers";
-      document.getElementById("directoryProfession").disabled=employers;
-      updateDirectorySortOptions(employers?"employers":"editors");
+    app().innerHTML=
+      '<main class="ec-page-v2 ec-directory-page">'+
+        '<header class="ec-directory-hero">'+
+          '<div class="ec-directory-hero-copy"><span class="ec-page-v2-kicker"><i class="bi bi-people" aria-hidden="true"></i> شبکهٔ اعضای انجمن</span><h1>آدم‌های خلاق،<br><em>یک‌جا کنار هم.</em></h1><p>ادیتورها و کارفرماهای انجمن را پیدا کن، تخصص‌ها را بررسی کن و با افراد مناسب برای همکاری آشنا شو.</p><a class="ec-directory-join" href="#/join/editor">درخواست عضویت در انجمن <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
+          '<div class="ec-directory-snapshot" aria-label="آمار اعضای انجمن">'+
+            '<div><span>ادیتور ثبت‌شده</span><strong id="ec-directory-total">'+fa(EDS.length)+'</strong></div>'+
+            '<div><span>هویت تأییدشده</span><strong id="ec-directory-verified">'+fa(EDS.filter(editor=>editor.is_verified===true).length)+'</strong></div>'+
+            '<div><span>کارفرمای تأییدشده</span><strong id="ec-directory-employers">'+fa(Array.isArray(EMPLOYERS)?EMPLOYERS.length:0)+'</strong></div>'+
+          '</div>'+
+        '</header>'+
+
+        '<section class="ec-directory-workspace" aria-label="جستجو و فهرست اعضا">'+
+          '<div class="ec-directory-workspace-head"><div><span class="ec-home-v3-eyebrow">فهرست انجمن</span><h2>چه کسی را می‌خواهی پیدا کنی؟</h2></div><span class="ec-directory-result-count" id="ecDirectoryResultCount">در حال آماده‌سازی…</span></div>'+
+          '<div class="ec-directory-type-switch" role="group" aria-label="نوع اعضا">'+
+            '<button type="button" data-directory-type-button="editors" class="is-active" aria-pressed="true"><i class="bi bi-palette2" aria-hidden="true"></i> ادیتورها</button>'+
+            '<button type="button" data-directory-type-button="employers" aria-pressed="false"><i class="bi bi-briefcase" aria-hidden="true"></i> کارفرماها</button>'+
+            '<select id="directoryType" class="ec-visually-hidden" tabindex="-1" aria-hidden="true"><option value="editors">ادیتورها</option><option value="employers">کارفرماها</option></select>'+
+          '</div>'+
+          '<div class="ec-directory-filters">'+
+            '<label class="ec-directory-search"><i class="bi bi-search" aria-hidden="true"></i><input id="q" type="search" value="'+esc(FILTER.q)+'" placeholder="جستجوی نام، تخصص، مهارت یا شهر…" autocomplete="off"></label>'+
+            '<label class="ec-directory-filter" id="ecDirectoryProfessionField"><span>حرفه</span><select id="directoryProfession" aria-label="فیلتر بر اساس حرفه">'+professions.map(label=>'<option value="'+esc(label)+'" '+(label===FILTER.profession?"selected":"")+'>'+esc(label==="همه"?"همهٔ حرفه‌ها":label)+'</option>').join("")+'</select></label>'+
+            '<label class="ec-directory-filter"><span>مرتب‌سازی</span><select id="directorySort" class="directory-sort" aria-label="مرتب‌سازی فهرست"></select></label>'+
+          '</div>'+
+          '<div class="ec-directory-results" id="elist"><div class="ec-loading">در حال دریافت فهرست اعضا…</div></div>'+
+        '</section>'+
+        '<div class="ec-directory-bottom-note"><i class="bi bi-shield-check" aria-hidden="true"></i><span>پروفایل ادیتورها و کارفرماهای نمایش‌داده‌شده از حساب‌های تأییدشدهٔ انجمن هستند.</span></div>'+
+      '</main>';
+
+    const typeSelect=document.getElementById("directoryType");
+    typeSelect.value=directoryMode;
+    updateDirectorySortOptions(directoryMode);
+    syncDirectoryTypeControls();
+    renderDirectory();
+    updateDirectorySnapshot();
+
+    document.querySelectorAll("[data-directory-type-button]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        if(!typeSelect)return;
+        typeSelect.value=button.dataset.directoryTypeButton;
+        typeSelect.dispatchEvent(new Event("change",{bubbles:true}));
+      });
+    });
+
+    typeSelect.addEventListener("change",()=>{
+      directoryMode=typeSelect.value==="employers"?"employers":"editors";
+      updateDirectorySortOptions(directoryMode);
+      syncDirectoryTypeControls();
       renderDirectory();
     });
+
+    loadEmployers();
   }
 
   function renderProjectsPage(){
     VIEW="projects";
-    let content="";
+    const currentEditor=ROLE==="editor"?EDS.find(editor=>editor.id===MY_ID):null;
+    const editorProfessions=currentEditor?professionLabels(currentEditor.professions||[]):[];
+    let pageContent="";
+
     if(ROLE==="employer"){
-      content='<div class="ec-projects-access"><h2>مدیریت پروژه‌های خودت</h2><p>برای ثبت درخواست، دیدن پیشنهادها و ادامهٔ گفت‌وگو وارد پنل کارفرما شو.</p><a class="btn" href="#/employer-panel">ورود به پنل کارفرما</a></div>';
+      pageContent=
+        '<section class="ec-project-gate ec-project-gate-employer">'+
+          '<span class="ec-project-gate-icon"><i class="bi bi-kanban" aria-hidden="true"></i></span>'+
+          '<span class="ec-home-v3-eyebrow">پنل کارفرما</span><h2>پروژه‌هایت را از پنل خودت مدیریت کن.</h2>'+
+          '<p>از آنجا می‌توانی درخواست تازه ثبت کنی، پیشنهادهای ادیتورها را بررسی کنی و سفارش‌هایت را مدیریت کنی.</p>'+
+          '<a class="ec-home-v3-primary" href="#/employer-panel">رفتن به پنل کارفرما <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
+        '</section>';
     }else if(ROLE!=="editor"&&ROLE!=="admin"){
-      content='<div class="ec-projects-access"><h2>فرصت‌های همکاری اعضا</h2><p>تابلوی پروژه‌ها برای ادیتوران تأییدشده در دسترس است. برای مشاهدهٔ پروژه‌های متناسب با تخصصت وارد حساب ادیتور شو.</p><a class="btn" href="#/account">ورود به حساب انجمن</a><a class="btn g" href="#/join/editor">درخواست عضویت</a></div>';
+      pageContent=
+        '<section class="ec-project-gate">'+
+          '<span class="ec-project-gate-icon"><i class="bi bi-lock" aria-hidden="true"></i></span>'+
+          '<span class="ec-home-v3-eyebrow">دسترسی اعضا</span><h2>فرصت‌های همکاری منتظر تخصص تو هستند.</h2>'+
+          '<p>تابلوی پروژه‌ها برای ادیتوران تأییدشدهٔ انجمن در دسترس است. برای دیدن سفارش‌های متناسب با تخصصت، وارد حساب ادیتور شو یا درخواست عضویت ثبت کن.</p>'+
+          '<div class="ec-project-gate-actions"><a class="ec-home-v3-primary" href="#/account">ورود به حساب <i class="bi bi-arrow-left" aria-hidden="true"></i></a><a class="ec-home-v3-secondary" href="#/join/editor">درخواست عضویت</a></div>'+
+        '</section>';
     }else{
-      content='<div class="employer-announcements-frame ec-project-frame"><div class="employer-announcements-toolbar"><strong>پروژه‌های منتشرشده</strong><small>فرصت‌های متناسب با حرفه‌های ثبت‌شده</small></div><div id="employerRequestsBoard" class="employer-board-grid employer-announcements-scroll"><div class="empty">در حال دریافت درخواست‌ها…</div></div></div>';
+      const roleLabel=ROLE==="admin"?"دسترسی مدیریت":"حساب ادیتور تأییدشده";
+      const professionText=ROLE==="admin"?"مدیر انجمن به همهٔ پروژه‌های منتشرشده دسترسی دارد.":editorProfessions.length?editorProfessions.join("، "):"حرفه‌ای برای پروفایل تو ثبت نشده است.";
+      pageContent=
+        '<section class="ec-project-member-strip">'+
+          '<div class="ec-project-member-icon"><i class="bi '+(ROLE==="admin"?"bi-shield-check":"bi-person-check")+'" aria-hidden="true"></i></div>'+
+          '<div><span>'+esc(roleLabel)+'</span><strong>'+(ROLE==="admin"?"مشاهدهٔ همهٔ پروژه‌ها":"پروژه‌های مرتبط با تخصص تو")+'</strong><small>'+esc(professionText)+'</small></div>'+
+          (ROLE==="editor"&&MY_ID?'<a href="#/editor/'+encodeURIComponent(MY_ID)+'">پروفایل من <i class="bi bi-arrow-left" aria-hidden="true"></i></a>':"")+
+        '</section>'+
+        '<section class="ec-project-feed">'+
+          '<div class="ec-project-feed-head"><div><span class="ec-home-v3-eyebrow">تابلوی فرصت‌ها</span><h2>پروژه‌های منتشرشده</h2><p>پروژه‌ها را بررسی کن و برای سفارش‌های متناسب با حرفه‌ات پیشنهاد بفرست.</p></div><span class="ec-project-live-count" id="ecProjectCount">در حال دریافت…</span></div>'+
+          '<div id="employerRequestsBoard" class="ec-project-grid" aria-live="polite"><div class="ec-loading">در حال دریافت پروژه‌های منتشرشده…</div></div>'+
+        '</section>';
     }
-    app().innerHTML=pageShell("فرصت‌های همکاری","پروژه‌ها و سفارش‌ها","درخواست‌های پروژه را ببین، پیشنهاد قیمت و زمان ارسال کن و پس از پذیرش، گفت‌وگوی سفارش را ادامه بده.",content);
+
+    app().innerHTML=
+      '<main class="ec-page-v2 ec-project-page">'+
+        '<header class="ec-project-hero">'+
+          '<div><span class="ec-page-v2-kicker"><i class="bi bi-briefcase" aria-hidden="true"></i> فرصت‌های همکاری انجمن</span><h1>پروژهٔ بعدی<br><em>می‌تواند شروع تو باشد.</em></h1><p>سفارش‌های منتشرشده را بررسی کن، زمان و بودجه را ببین و در صورت تناسب، پیشنهاد همکاری خودت را ثبت کن.</p></div>'+
+          '<div class="ec-project-hero-mark"><i class="bi bi-kanban" aria-hidden="true"></i><span>فرصت‌های واقعی<br>برای تخصص‌های واقعی</span></div>'+
+        '</header>'+
+        pageContent+
+      '</main>';
+
     if(ROLE==="editor"||ROLE==="admin")loadEmployerRequests();
   }
-
   async function readPublicNews(){
     const {data,error}=await sb.from("community_news")
       .select("id,title,slug,summary,body,kind,cover_image_url,published_at,event_starts_at,is_pinned")
@@ -449,10 +573,109 @@
     else tabs.insertAdjacentHTML("beforeend",html);
   }
 
+  function updateDirectoryStatsAndResults(){
+    updateDirectorySnapshot();
+    updateDirectoryResultCount();
+  }
+
+  const originalRenderList=renderList;
+  renderList=function(){
+    originalRenderList();
+    updateDirectoryResultCount();
+  };
+
+  const originalRenderEmployers=renderEmployers;
+  renderEmployers=function(){
+    originalRenderEmployers();
+    updateDirectoryResultCount();
+  };
+
+  edRow=function(editor){
+    const avatar=editor.avatar_url
+      ?'<img src="'+esc(editor.avatar_url)+'" alt="" loading="lazy" decoding="async">'
+      :'<span>'+esc(editor.avatar_emoji||ini(editor.name))+'</span>';
+    const tags=professionLabels(editor.professions||[]).slice(0,3);
+    const meta=[];
+    if(editor.city)meta.push('<span><i class="bi bi-geo-alt" aria-hidden="true"></i>'+esc(editor.city)+'</span>');
+    if(Number(editor.exp)>0)meta.push('<span><i class="bi bi-clock" aria-hidden="true"></i>'+fa(editor.exp)+' سال سابقه</span>');
+    if(Number(editor.projects)>0)meta.push('<span><i class="bi bi-collection" aria-hidden="true"></i>'+fa(editor.projects)+' پروژه</span>');
+    return '<article class="erow ec-member-card ec-member-editor" data-go="#/editor/'+encodeURIComponent(editor.id)+'" tabindex="0" role="link" aria-label="مشاهدهٔ پروفایل '+esc(editor.name)+'">'+
+      '<span class="ec-member-avatar">'+avatar+'</span>'+
+      '<span class="ec-member-main">'+
+        '<span class="ec-member-title"><strong>'+esc(editor.name)+'</strong>'+(editor.is_verified===true?'<i class="bi bi-patch-check-fill verified-badge" role="img" aria-label="هویت تأییدشده" title="هویت تأییدشده"></i>':'')+'</span>'+
+        '<span class="ec-member-role">'+esc(editor.role||"ادیتور انجمن")+'</span>'+
+        (editor.short?'<span class="ec-member-description">'+esc(editor.short)+'</span>':"")+
+        '<span class="ec-member-tags">'+(tags.length?tags.map(tag=>'<em>'+esc(tag)+'</em>').join(""):'<em>عضو انجمن</em>')+'</span>'+
+      '</span>'+
+      '<span class="ec-member-aside">'+
+        (meta.length?'<span class="ec-member-meta">'+meta.join("")+'</span>':'<span class="ec-member-meta"><span><i class="bi bi-person-check" aria-hidden="true"></i> پروفایل فعال</span></span>')+
+        (ROLE==="admin"?'<button class="ec-member-admin" type="button" data-admin-edit="'+esc(editor.id)+'">ویرایش <i class="bi bi-pencil" aria-hidden="true"></i></button>':'<span class="ec-member-open">مشاهدهٔ پروفایل <i class="bi bi-arrow-up-left" aria-hidden="true"></i></span>')+
+      '</span>'+
+    '</article>';
+  };
+
+  employerRow=function(employer){
+    const displayName=employer.display_name||"کارفرما";
+    return '<article class="erow employer-row ec-member-card ec-member-employer" data-go="#/employer/'+encodeURIComponent(employer.id)+'" tabindex="0" role="link" aria-label="مشاهدهٔ پروفایل '+esc(displayName)+'">'+
+      '<span class="ec-member-avatar ec-member-employer-avatar"><i class="bi bi-building" aria-hidden="true"></i></span>'+
+      '<span class="ec-member-main">'+
+        '<span class="ec-member-title"><strong>'+esc(displayName)+'</strong></span>'+
+        '<span class="ec-member-role">کارفرمای انجمن</span>'+
+        '<span class="ec-member-description">'+(employer.city?'فعال در '+esc(employer.city):"پروفایل کارفرمای تأییدشده")+'</span>'+
+        '<span class="ec-member-tags"><em>کارفرما</em></span>'+
+      '</span>'+
+      '<span class="ec-member-aside">'+
+        '<span class="ec-member-meta"><span><i class="bi bi-calendar-check" aria-hidden="true"></i> عضو انجمن</span></span>'+
+        '<span class="ec-member-open">مشاهدهٔ پروفایل <i class="bi bi-arrow-up-left" aria-hidden="true"></i></span>'+
+      '</span>'+
+    '</article>';
+  };
+
+  employerRequestCard=function(request,alreadyOffered=false){
+    const employer=Array.isArray(request.employers)?request.employers[0]:request.employers;
+    const profession=PROFESSIONS.find(item=>item.id===request.profession_id)?.label||"حرفه نامشخص";
+    const amount=Number(request.price_amount||0);
+    const price=amount>0?amount.toLocaleString("fa-IR")+" تومان":"بودجه توافقی";
+    const deadlineDate=formatIranDateTime(request.deadline,{dateStyle:"medium",timeStyle:"short"});
+    const days=Number(request.deadline_days);
+    const deadline=Number.isInteger(days)&&days>0?fa(days)+" روز · تا "+deadlineDate:deadlineDate;
+    const created=formatIranDateTime(request.created_at,{dateStyle:"medium"});
+    const offerAction=ROLE==="editor"
+      ?(alreadyOffered
+        ?'<div class="order-offer-submitted"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> پیشنهادت برای این پروژه ثبت شده است.</div>'
+        :'<button type="button" class="ec-project-apply" data-order-offer-start data-request-id="'+esc(request.id)+'" data-request-title="'+esc(request.title)+'" data-employer-id="'+esc(request.employer_id)+'">ارسال پیشنهاد همکاری <i class="bi bi-arrow-left" aria-hidden="true"></i></button>')
+      :"";
+    return '<article class="employer-request-card ec-project-card">'+
+      '<div class="ec-project-card-top"><span class="ec-project-profession"><i class="bi bi-tag" aria-hidden="true"></i>'+esc(profession)+'</span><time>'+esc(created)+'</time></div>'+
+      '<h3>'+esc(request.title)+'</h3>'+
+      '<p class="ec-project-description">'+esc(request.description)+'</p>'+
+      '<div class="ec-project-facts">'+
+        '<div><small>بودجهٔ پیشنهادی</small><strong>'+esc(price)+'</strong></div>'+
+        '<div><small>مهلت انجام</small><strong>'+esc(deadline)+'</strong></div>'+
+      '</div>'+
+      '<div class="ec-project-owner"><span><i class="bi bi-building" aria-hidden="true"></i> '+esc(employer?.display_name||"کارفرما")+'</span>'+(employer?.city?'<span><i class="bi bi-geo-alt" aria-hidden="true"></i> '+esc(employer.city)+'</span>':"")+'</div>'+
+      offerAction+
+    '</article>';
+  };
+
+  const originalLoadEmployerRequests=loadEmployerRequests;
+  loadEmployerRequests=async function(){
+    await originalLoadEmployerRequests();
+    const host=document.getElementById("employerRequestsBoard");
+    const count=document.getElementById("ecProjectCount");
+    if(host&&count){
+      const total=host.querySelectorAll(".employer-request-card").length;
+      count.textContent=fa(total)+" پروژه";
+    }
+  };
+
   const originalLoadEmployers=loadEmployers;
   loadEmployers=async function(){
     await originalLoadEmployers();
-    if(VIEW==="directory"&&document.getElementById("directoryType")?.value==="employers")renderEmployers();
+    if(VIEW==="directory"){
+      updateDirectorySnapshot();
+      if(document.getElementById("directoryType")?.value==="employers")renderEmployers();
+    }
   };
 
   const originalRenderHome=renderHome;

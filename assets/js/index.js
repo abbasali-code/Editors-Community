@@ -2762,7 +2762,10 @@ addEventListener("scroll", () => {
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
   applyTheme();
-  if (!location.hash || location.hash === "#/") renderHome();
+  if (!location.hash || location.hash === "#/") {
+    const root=$("#app");
+    if(root)root.innerHTML='<div class="ec-app-preload" role="status"><span class="ec-app-preload-mark"><i class="bi bi-stars" aria-hidden="true"></i></span><strong>در حال آماده‌سازی انجمن…</strong><small>در حال دریافت اطلاعات و حساب کاربری</small></div>';
+  }
 
   await initializeAuthSlots();
   await checkSession();
