@@ -322,7 +322,7 @@ body.menu-open{overflow:hidden}
 }
 
  
-/* macOS-inspired floating dock — desktop first */
+/* macOS-inspired floating dock — subtle side labels, no icon lift */
 @media(min-width:901px){
   .ec-site-header-inner,.ec-site-header .wrap{
     grid-template-columns:auto minmax(0,1fr)!important;
@@ -343,54 +343,56 @@ body.menu-open{overflow:hidden}
     transform:translateX(-50%)!important;
   }
   .ec-macos-dock .ec-dock-item{
-    position:relative;display:flex;flex:0 0 49px;align-items:center;justify-content:center;
+    position:relative;z-index:1;display:flex;flex:0 0 49px;align-items:center;justify-content:center;
     width:49px;min-width:49px;height:49px;gap:0;padding:0;
     border:1px solid transparent;border-radius:15px;
     background:transparent;color:#42536A;
     font:800 11px/1.3 var(--fb,"AdobeArabic",Arial,sans-serif);
     text-decoration:none;white-space:nowrap;cursor:pointer;
-    transition:flex-basis .24s cubic-bezier(.2,.8,.2,1),width .24s cubic-bezier(.2,.8,.2,1),
-      padding .24s ease,background .2s ease,color .2s ease,transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease;
-    -webkit-tap-highlight-color:transparent;
+    transition:background .18s ease,color .18s ease,border-color .18s ease;
+    transform:none!important;-webkit-tap-highlight-color:transparent;
   }
   .ec-macos-dock .ec-dock-item>i{
     display:grid;place-items:center;flex:0 0 auto;
-    font-size:21px;line-height:1;transition:transform .22s ease,color .2s ease;
+    font-size:21px;line-height:1;transform:none!important;transition:color .18s ease;
   }
   .ec-macos-dock .ec-dock-label{
-    display:block;max-width:0;margin-inline-start:0;overflow:hidden;
-    opacity:0;color:inherit;font:800 11px/1.5 var(--fb,"AdobeArabic",Arial,sans-serif);
-    transition:max-width .24s cubic-bezier(.2,.8,.2,1),margin .2s ease,opacity .18s ease;
+    position:absolute;inset-inline-end:calc(100% + 9px);top:50%;z-index:5;
+    display:block;width:max-content;max-width:160px;margin:0;padding:6px 10px;
+    overflow:hidden;border:1px solid rgba(148,163,184,.24);border-radius:10px;
+    background:rgba(255,255,255,.96);color:#26384F;
+    box-shadow:0 5px 16px rgba(15,23,42,.10);
+    font:800 10px/1.5 var(--fb,"AdobeArabic",Arial,sans-serif);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(6px,-50%);
+    transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1),visibility .16s ease;
   }
   .ec-macos-dock .ec-dock-item:hover,
   .ec-macos-dock .ec-dock-item:focus-visible{
-    flex-basis:auto;width:auto;min-width:49px;max-width:190px;
-    padding:0 13px;border-color:rgba(234,179,8,.35);
-    background:rgba(250,204,21,.96);color:#14243A;
-    box-shadow:0 8px 20px rgba(20,36,58,.12);
-    transform:translateY(-7px);
+    z-index:4;border-color:rgba(234,179,8,.22);
+    background:rgba(250,204,21,.14);color:#14243A;
+    box-shadow:none;transform:none!important;
   }
   .ec-macos-dock .ec-dock-item:hover>i,
-  .ec-macos-dock .ec-dock-item:focus-visible>i{transform:scale(1.08)}
+  .ec-macos-dock .ec-dock-item:focus-visible>i{transform:none!important}
   .ec-macos-dock .ec-dock-item:hover .ec-dock-label,
   .ec-macos-dock .ec-dock-item:focus-visible .ec-dock-label{
-    max-width:125px;margin-inline-start:8px;opacity:1;
+    opacity:1;visibility:visible;transform:translate(0,-50%);
   }
   .ec-macos-dock .ec-dock-item.is-active{
-    border-color:rgba(234,179,8,.36);background:rgba(250,204,21,.3);color:#14243A;
+    border-color:rgba(234,179,8,.28);background:rgba(250,204,21,.18);color:#14243A;
   }
   .ec-macos-dock .ec-dock-more{border-inline-start-color:rgba(20,36,58,.12);margin-inline-start:3px}
   .ec-macos-dock .ec-dock-more:hover,.ec-macos-dock .ec-dock-more[aria-expanded="true"]{
-    background:#14243A;border-color:#14243A;color:#fff;
+    border-color:rgba(234,179,8,.22);background:rgba(250,204,21,.14);color:#14243A;
   }
-  .ec-macos-dock .ec-dock-more:hover>i,.ec-macos-dock .ec-dock-more[aria-expanded="true"]>i{color:#FACC15}
   .ec-community-shell{padding-bottom:104px!important}
 }
 @media(max-width:900px){
   .ec-site-header-inner,.ec-site-header .wrap{grid-template-columns:minmax(0,1fr) auto!important}
   .ec-site-primary-nav,.ec-site-more-toggle{display:none!important}
   .ec-floating-nav.ec-macos-dock .ec-dock-desktop-only{display:none!important}
-  .ec-floating-nav.ec-macos-dock .ec-dock-label{display:block;max-width:none;opacity:1;margin:0;overflow:visible}
+  .ec-floating-nav.ec-macos-dock .ec-dock-label{display:block;max-width:none;opacity:1;visibility:visible;margin:0;overflow:visible;position:static;transform:none;box-shadow:none;padding:0;border:0;background:transparent}
   .ec-floating-nav.ec-macos-dock .ec-dock-more{margin:0}
 }
 @media(prefers-reduced-motion:reduce){
