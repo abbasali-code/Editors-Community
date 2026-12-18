@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.21`
+Current cache version: `20261218.22`
 
 ## Release rule
 
@@ -147,4 +147,4 @@ The desktop brand block is the first child of the RTL dock, so it renders at the
 
 ## Complete footer rebuild (2026-12-18)
 
-The Community home and Academy footers were rebuilt with shared semantic markup and a dedicated stylesheet at `assets/css/footer.css`. The design uses a bright yellow connection panel, white surfaces, and slate text. Existing dynamic footer IDs (`fBrand`, `fAbout`, `fQuickT`, `fNav`, `fContactT`, `fContact`, `fCopy`, and `fBadge`) remain available to the Community script. The stylesheet is precached by the service worker; cache version: `20261218.21`.
+The Community home and Academy footers were rebuilt with shared semantic markup and a dedicated stylesheet at `assets/css/footer.css`. The design uses a bright yellow connection panel, white surfaces, and slate text. Existing dynamic footer IDs (`fBrand`, `fAbout`, `fQuickT`, `fNav`, `fContactT`, `fContact`, `fCopy`, and `fBadge`) remain available to the Community script. The stylesheet is precached by the service worker; cache version: `20261218.22`.
