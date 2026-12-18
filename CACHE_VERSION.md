@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.5`
+Current cache version: `20261218.6`
 
 ## Release rule
 
@@ -79,3 +79,8 @@ Fixed cover-grid selectors to use the all-elements helper before map/forEach. Up
 ## Unified community and academy shell (2026-12-18)
 
 The main community and Academy now share the same header and footer design system in `assets/css/site-shell.css`. The main header retains its account selector, theme control, and More drawer; the Academy retains its saved-course, instructor-area, and account controls. The new shared stylesheet is included in `PRECACHE_URLS`, and the service-worker cache is `20261218.5`.
+
+ 
+## macOS-style desktop navigation dock (2026-12-18)
+
+The community header no longer contains a primary link row or a second More trigger. Main routes now live in a desktop floating icon dock with expandable labels on hover/focus; mobile keeps its compact four-item navigation. The drawer remains available from the dock for secondary and account-specific actions. The dock uses the existing route handlers and does not add new backend dependencies.
