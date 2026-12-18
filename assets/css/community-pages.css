@@ -430,3 +430,15 @@
   .ec-home-v3-start-card,.ec-home-v3-service,.ec-home-v3-member,.ec-home-v3-primary,.ec-home-v3-secondary,.ec-project-page .employer-request-card{transition:none!important}
   .ec-home-v3-start-card:hover,.ec-home-v3-service:hover,.ec-home-v3-member:hover,.ec-home-v3-primary:hover,.ec-home-v3-secondary:hover,.ec-project-page .employer-request-card:hover{transform:none!important}
 }
+
+/* Short, branded initial state while the real route and account data load */
+.ec-app-preload{
+  display:grid;place-content:center;justify-items:center;gap:8px;
+  min-height:58vh;padding:32px 18px;text-align:center;color:var(--tx)
+}
+.ec-app-preload-mark{
+  display:grid;place-items:center;width:50px;height:50px;margin-bottom:4px;
+  border-radius:16px;background:rgba(var(--pri-rgb),.2);color:var(--acc);font-size:23px
+}
+.ec-app-preload strong{font-size:15px;font-weight:900}
+.ec-app-preload small{color:var(--mu);font-size:10px}
