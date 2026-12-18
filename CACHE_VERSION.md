@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261217.16`
+Current cache version: `20261218.5`
 
 ## Release rule
 
@@ -74,3 +74,8 @@ Background refresh of cached teacher-directory and teacher-profile routes now up
 
 
 Fixed cover-grid selectors to use the all-elements helper before map/forEach. Updated the Academy script URL and service-worker cache version to 20261217.14.
+
+
+## Unified community and academy shell (2026-12-18)
+
+The main community and Academy now share the same header and footer design system in `assets/css/site-shell.css`. The main header retains its account selector, theme control, and More drawer; the Academy retains its saved-course, instructor-area, and account controls. The new shared stylesheet is included in `PRECACHE_URLS`, and the service-worker cache is `20261218.5`.
