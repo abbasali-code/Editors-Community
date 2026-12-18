@@ -396,7 +396,8 @@ body.menu-open{overflow:hidden}
   .ec-macos-dock .ec-dock-item:hover .ec-dock-label::after,
   .ec-macos-dock .ec-dock-item:focus-visible .ec-dock-label::after,
   .ec-macos-dock .ec-dock-item[aria-expanded="true"] .ec-dock-label::after{width:28px}
-  .ec-macos-dock .ec-dock-item.is-active{
+  .ec-macos-dock .ec-dock-item.is-active,
+  .ec-macos-dock .ec-dock-item[aria-current="page"]{
     border-color:rgba(234,179,8,.28);background:rgba(250,204,21,.16);color:#14243A;
   }
   .ec-community-shell{padding-bottom:104px!important}
