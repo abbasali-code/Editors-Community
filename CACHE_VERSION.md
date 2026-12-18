@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.14`
+Current cache version: `20261218.15`
 
 ## Release rule
 
@@ -118,3 +118,8 @@ The shared site-shell override now keeps the compact palette control at the same
 
 
 The palette icon in the compact theme control has no filled square or tile behind it; the icon itself uses the current theme accent.
+
+
+## Unified responsive shell geometry (2026-12-18)
+
+The Community and Academy now use one shared sizing system for the sticky header, desktop dock, mobile dock, and footer. Header heights, brand marks, account controls, dock item sizes, spacing, and responsive breakpoints are normalized in `assets/css/site-shell.css`. The Academy footer now uses the same social links, three-column footer grid, content width, and mobile layout as the Community footer. The Academy-specific legacy mobile-dock rules were removed so the shared shell remains the single source of navigation geometry. Cache version: `20261218.15`.
