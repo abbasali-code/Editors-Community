@@ -811,4 +811,16 @@
   });
 
   // The main app initializer invokes the wrapped router after session and data loading.
+
+  function syncShellNavigation(){
+    const hash=location.hash||"#/";
+    const route=hash.startsWith("#/directory")?"#/directory":hash.startsWith("#/projects")?"#/projects":hash.startsWith("#/news")?"#/news":hash==="#/"||hash==="#"? "#/":null;
+    document.querySelectorAll("[data-shell-route],[data-floating-route]").forEach(link=>{
+      const target=link.dataset.shellRoute||link.dataset.floatingRoute;
+      if(route&&target===route)link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("hashchange",syncShellNavigation);
+  syncShellNavigation();
 })();
