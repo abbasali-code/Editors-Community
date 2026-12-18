@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.18`
+Current cache version: `20261218.19`
 
 ## Release rule
 
@@ -138,3 +138,8 @@ This copy is published from the `feature/redesigned-shell` branch at `/redesigne
 ## Desktop unified dock and floating profile capsule (2026-12-18)
 
 Desktop navigation has been consolidated into the floating dock on both Community and Academy pages. The shared brand block and soft divider sit at the left edge, while the theme control and guest login action are dock items. The authenticated profile capsule remains floating near the upper-right corner. All desktop-only dock additions are hidden at the mobile breakpoint; the mobile header and navigation remain unchanged. Cache version: `20261218.18`.
+
+
+## Dock brand alignment correction (2026-12-18)
+
+The desktop brand block is the first child of the RTL dock, so it renders at the right side, followed immediately by the soft divider. The desktop dock brand displays only "انجمن ادیتوران طراحی"; its secondary subtitle was removed. Mobile header/dock copy and layout remain unchanged. Cache version: `20261218.19`.
