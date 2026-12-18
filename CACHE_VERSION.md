@@ -1,6 +1,6 @@
 # Cache versioning
 
-Current cache version: `20261218.10`
+Current cache version: `20261218.11`
 
 ## Release rule
 
@@ -102,3 +102,8 @@ The Academy now includes the same desktop floating dock across its course, teach
 
 
 Active desktop Academy dock destinations now use the same highlighted current-route state as the community dock.
+
+
+## Shared desktop dock typography (2026-12-18)
+
+Community and Academy desktop dock labels now share the same 12px bold type scale and consistent Adobe Arabic font token, with enough inline label width for longer Persian destinations.
