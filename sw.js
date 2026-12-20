@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261220.5';
+const APP_VERSION = '20261220.4';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -16,7 +16,7 @@ self.addEventListener('activate', event => {
     await Promise.all(names
       .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
       .map(name => caches.delete(name)));
-    // Do not claim every client from the parent scope: /redesigned/ has its own worker.
+    await self.clients.claim();
   })());
 });
 
