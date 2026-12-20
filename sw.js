@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261220.2';
+const APP_VERSION = '20261220.3';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -105,6 +105,11 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // MAIN branch worker: /redesigned/ is owned exclusively by its nested worker.
+  const redesignedScopePath = new URL('./redesigned/', self.registration.scope).pathname;
+  if (url.pathname === redesignedScopePath.slice(0, -1) ||
+      url.pathname.startsWith(redesignedScopePath)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
