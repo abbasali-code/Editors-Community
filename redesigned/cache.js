@@ -1,18 +1,85 @@
-/* Editors Community — shared service worker registration */
+/* Editors Community — isolated redesigned service worker bootstrap */
 (function () {
   'use strict';
 
   if (!('serviceWorker' in navigator)) return;
 
-  navigator.serviceWorker.register('./sw.js?v=20261220.4', {
-    scope: new URL('./', window.location.href).pathname,
+  var appBase = new URL('./', window.location.href);
+  var appScope = appBase.pathname;
+  var workerUrl = new URL('sw.js?v=20261220.5', appBase);
+  var workerPath = workerUrl.pathname;
+  var parentScope = new URL('../', appBase).pathname;
+  var shellMarker = document.querySelector('meta[name="ec-app-shell"]');
+  var isRedesignedDocument = Boolean(shellMarker && shellMarker.content === 'redesigned');
+  var recoveryParameter = '__ec_redesigned_recovery';
+
+  function isRedesignedWorker(controller) {
+    if (!controller || !controller.scriptURL) return false;
+    try {
+      var controllerUrl = new URL(controller.scriptURL);
+      return controllerUrl.origin === window.location.origin &&
+        controllerUrl.pathname === workerPath;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function recoverWrongDocument() {
+    if (isRedesignedDocument) return;
+
+    var currentUrl = new URL(window.location.href);
+    if (currentUrl.searchParams.get(recoveryParameter) === '1') return;
+
+    currentUrl.searchParams.set(recoveryParameter, '1');
+    window.location.replace(currentUrl.href);
+  }
+
+  if (isRedesignedDocument) {
+    var cleanUrl = new URL(window.location.href);
+    if (cleanUrl.searchParams.has(recoveryParameter)) {
+      cleanUrl.searchParams.delete(recoveryParameter);
+      window.history.replaceState(window.history.state, '', cleanUrl.href);
+    }
+  } else if (isRedesignedWorker(navigator.serviceWorker.controller)) {
+    recoverWrongDocument();
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (isRedesignedWorker(navigator.serviceWorker.controller)) {
+      recoverWrongDocument();
+    }
+  });
+
+  // Refresh the parent registration so an older main worker stops intercepting this path.
+  navigator.serviceWorker.getRegistrations().then(function (registrations) {
+    var parentRegistration = registrations.find(function (registration) {
+      try {
+        var scopeUrl = new URL(registration.scope);
+        return scopeUrl.origin === window.location.origin &&
+          scopeUrl.pathname === parentScope;
+      } catch (error) {
+        return false;
+      }
+    });
+
+    if (parentRegistration) {
+      return parentRegistration.update().catch(function (error) {
+        console.info('Parent service worker update check skipped:', error);
+      });
+    }
+  }).catch(function (error) {
+    console.info('Parent service worker lookup skipped:', error);
+  });
+
+  // Install only the redesigned worker; it activates immediately and caches on demand.
+  navigator.serviceWorker.register(workerUrl.href, {
+    scope: appScope,
     updateViaCache: 'none'
   }).then(function (registration) {
-    // Check for a newer worker as soon as the shared loader runs.
     return registration.update().catch(function (error) {
-      console.info('Service worker update check skipped:', error);
+      console.info('Redesigned service worker update check skipped:', error);
     });
   }).catch(function (error) {
-    console.warn('Service worker registration failed:', error);
+    console.warn('Redesigned service worker registration failed:', error);
   });
 })();

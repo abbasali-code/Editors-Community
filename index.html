@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
+<script>
+(function () {
+  if ('serviceWorker' in navigator && /(^|\/)redesigned(?:\/|$)/.test(window.location.pathname)) {
+    document.documentElement.classList.add('ec-redesigned-route-pending');
+  }
+})();
+</script>
+<style>
+html.ec-redesigned-route-pending body { display: none !important; }
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>انجمن ادیتوران | ادیتورهای حرفه‌ای ایران</title>
@@ -29,7 +39,7 @@
 <link rel="stylesheet" href="./assets/css/index.css">
   <link rel="stylesheet" href="order-chat.css">
   <link rel="stylesheet" href="./assets/css/theme-switcher.css">
-  <script src="cache.js?v=20261220.4" defer></script>
+  <script src="cache.js?v=20261220.5" defer></script>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
