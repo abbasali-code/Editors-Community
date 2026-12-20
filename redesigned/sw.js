@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261220.5';
+const APP_VERSION = '20261220.6';
 const CACHE_PREFIX = 'ec-redesigned-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -71,6 +71,12 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // Always refresh the bootstrap script so stale HTML cannot keep the old recovery logic.
+  if (url.pathname === new URL('./cache.js', self.registration.scope).pathname) {
     event.respondWith(networkFirst(request));
     return;
   }

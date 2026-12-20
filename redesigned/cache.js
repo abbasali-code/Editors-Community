@@ -4,13 +4,34 @@
 
   if (!('serviceWorker' in navigator)) return;
 
-  var appBase = new URL('./', window.location.href);
-  var appScope = appBase.pathname;
-  var workerUrl = new URL('sw.js?v=20261220.5', appBase);
-  var workerPath = workerUrl.pathname;
-  var parentScope = new URL('../', appBase).pathname;
   var shellMarker = document.querySelector('meta[name="ec-app-shell"]');
   var isRedesignedDocument = Boolean(shellMarker && shellMarker.content === 'redesigned');
+  var staleDirectoryPath = null;
+  var currentPath = window.location.pathname;
+  if (currentPath.endsWith('/redesigned/')) {
+    staleDirectoryPath = currentPath.slice(0, -1);
+  } else if (currentPath.endsWith('/redesigned')) {
+    staleDirectoryPath = currentPath;
+  }
+
+  // A stale parent-shell document can occasionally be returned for /redesigned/.
+  // Correct it immediately; do not wait for the nested worker's controllerchange.
+  if (staleDirectoryPath && !isRedesignedDocument) {
+    var correctedUrl = new URL(window.location.href);
+    correctedUrl.pathname = staleDirectoryPath + '/index.html';
+    document.documentElement.classList.add('ec-redesigned-route-pending');
+    var redirectStyle = document.createElement('style');
+    redirectStyle.textContent = 'html.ec-redesigned-route-pending body{display:none!important}';
+    (document.head || document.documentElement).appendChild(redirectStyle);
+    window.location.replace(correctedUrl.href);
+    return;
+  }
+
+  var appBase = new URL('./', window.location.href);
+  var appScope = appBase.pathname;
+  var workerUrl = new URL('sw.js?v=20261220.6', appBase);
+  var workerPath = workerUrl.pathname;
+  var parentScope = new URL('../', appBase).pathname;
   var recoveryParameter = '__ec_redesigned_recovery';
 
   function isRedesignedWorker(controller) {
