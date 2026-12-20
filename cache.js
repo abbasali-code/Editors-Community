@@ -4,14 +4,7 @@
 
   if (!('serviceWorker' in navigator)) return;
 
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-
-  navigator.serviceWorker.register('./sw.js?v=20261220.3', {
+  navigator.serviceWorker.register('./sw.js?v=20261220.4', {
     scope: new URL('./', window.location.href).pathname,
     updateViaCache: 'none'
   }).then(function (registration) {
