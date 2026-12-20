@@ -1342,3 +1342,18 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 @media(prefers-reduced-motion:reduce){
   .ec-sk-block{animation:none;background:var(--s2)}
 }
+
+
+/* Full-page boot state: keep all real text hidden until content is ready. */
+body.ec-booting>.top,
+body.ec-booting>#banner,
+body.ec-booting>footer,
+body.ec-booting>.menu-backdrop,
+body.ec-booting>.pbar{display:none!important}
+body.ec-booting>#app{min-height:100svh}
+.ec-account-skeleton{display:grid;gap:14px}
+.ec-account-skeleton .ec-sk-block{height:13px;border-radius:7px}
+.ec-account-skeleton .ec-sk-account-title{width:44%;height:28px}
+.ec-account-skeleton .ec-sk-account-line{width:88%}
+.ec-account-skeleton .ec-sk-account-short{width:58%}
+.ec-account-skeleton .ec-sk-account-button{width:150px;height:42px;margin-top:8px;border-radius:11px}

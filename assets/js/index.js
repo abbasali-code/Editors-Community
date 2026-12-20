@@ -237,7 +237,25 @@ function authSlotForRole(role){return AUTH_ROLE_KEYS[role]||role;}
 function setActiveAuthRole(role,reload=false){const slot=authSlotForRole(role);if(!authClients[slot])throw new Error("نوع حساب نامعتبر است.");ACTIVE_AUTH_ROLE=slot;sb=authClients[slot];try{localStorage.setItem(AUTH_ACTIVE_KEY,slot);}catch{}if(reload)location.reload();}
 async function inspectAuthSlot(slot){const client=authClients[slot];if(!client)return null;const {data:{user},error}=await client.auth.getUser();if(error||!user)return null;if(slot==="community"){const {data:row,error:rowError}=await client.from("community_users").select("first_name,last_name").eq("id",user.id).maybeSingle();if(rowError||!row)return null;return {slot,role:"community_user",id:user.id,name:[row.first_name,row.last_name].filter(Boolean).join(" ")||user.user_metadata?.full_name||"حساب انجمن",avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||"",user};}const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();if(profileError||!profile||profile.role!==slot)return null;if(slot==="editor"){const {data:row,error:rowError}=await client.from("editors").select("id,name,avatar_url,avatar_emoji").eq("id",user.id).maybeSingle();if(rowError||!row)return null;return {slot,role:slot,id:user.id,name:row.name||"ادیتور",avatar_url:row.avatar_url||"",avatar_emoji:row.avatar_emoji||"",user};}if(slot==="employer"){const {data:row,error:rowError}=await client.from("employers").select("id,display_name").eq("id",user.id).maybeSingle();if(rowError||!row)return null;return {slot,role:slot,id:user.id,name:row.display_name||"کارفرما",avatar_url:"",user};}return {slot,role:slot,id:user.id,name:"پروفایل مدیریت سایت",avatar_url:"",user};}
 async function migrateLegacyAuthSession(){const legacyKey="sb-vtjgszcsmlwjtmebwqnp-auth-token";let raw=null;try{raw=localStorage.getItem(legacyKey);}catch{}if(!raw)return;const legacy=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:legacyKey,persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});const {data:{user},error}=await legacy.auth.getUser();if(error||!user)return;let slot="community";const {data:profile}=await legacy.from("profiles").select("role").eq("id",user.id).maybeSingle();if(profile?.role&&authClients[profile.role])slot=profile.role;else{const {data:community}=await legacy.from("community_users").select("id").eq("id",user.id).maybeSingle();if(!community)return;}const target=authClients[slot];const {data:{session:existing}}=await target.auth.getSession();if(!existing){const {data:{session},error:sessionError}=await legacy.auth.getSession();if(session&&!sessionError){const {error:setError}=await target.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(setError)throw setError;}}try{localStorage.removeItem(legacyKey);}catch{}}
-async function initializeAuthSlots(){await migrateLegacyAuthSession().catch(error=>console.warn("Legacy session migration:",error));const preferred=readActiveAuthRole();if(await inspectAuthSlot(preferred)){ACTIVE_AUTH_ROLE=preferred;sb=authClients[preferred];return;}for(const slot of ["admin","editor","employer","community"]){if(await inspectAuthSlot(slot)){ACTIVE_AUTH_ROLE=slot;sb=authClients[slot];try{localStorage.setItem(AUTH_ACTIVE_KEY,slot);}catch{}return;}}ACTIVE_AUTH_ROLE="community";sb=authClients.community;try{localStorage.setItem(AUTH_ACTIVE_KEY,"community");}catch{}}
+async function initializeAuthSlots(){
+  await migrateLegacyAuthSession().catch(error=>console.warn("Legacy session migration:",error));
+  const preferred=readActiveAuthRole();
+  if(await inspectAuthSlot(preferred)){
+    ACTIVE_AUTH_ROLE=preferred;sb=authClients[preferred];return;
+  }
+  const priority=["admin","editor","employer","community"].filter(slot=>slot!==preferred);
+  const detected=await Promise.all(priority.map(slot=>inspectAuthSlot(slot).catch(error=>{
+    console.warn("Account slot check:",slot,error);return null;
+  })));
+  const account=detected.find(Boolean);
+  if(account){
+    ACTIVE_AUTH_ROLE=account.slot;sb=authClients[account.slot];
+    try{localStorage.setItem(AUTH_ACTIVE_KEY,account.slot);}catch{}
+    return;
+  }
+  ACTIVE_AUTH_ROLE="community";sb=authClients.community;
+  try{localStorage.setItem(AUTH_ACTIVE_KEY,"community");}catch{}
+}
 function dbError(error){ throw new Error(error?.message || T("connError")); }
 function portfolioToDb(value){
   const normalized = String(value || "").replace(/(?:\\r)?\\n/g, "\n").replace(/\r\n?/g, "\n");
@@ -1416,7 +1434,7 @@ $$(".pf-short-video").forEach(video => {
 function renderCommunityAuth(){
   VIEW="community-auth";
   if(ROLE==="community_user"){
-    app().innerHTML='<div class="wrap community-auth"><div class="card" id="communityAccountInfo">در حال دریافت اطلاعات حساب...</div></div>';
+    app().innerHTML='<div class="wrap community-auth"><div class="card ec-account-skeleton" id="communityAccountInfo" aria-busy="true"><span class="ec-sk-block ec-sk-account-title"></span><span class="ec-sk-block ec-sk-account-line"></span><span class="ec-sk-block ec-sk-account-line ec-sk-account-short"></span><span class="ec-sk-block ec-sk-account-button"></span></div></div>';
     sb.from("community_users").select("first_name,last_name,city").eq("id",MY_ID).maybeSingle().then(({data,error})=>{
       const host=$("#communityAccountInfo");if(!host)return;
       if(error||!data){host.textContent="دریافت اطلاعات حساب ناموفق بود.";return;}
@@ -2818,41 +2836,65 @@ addEventListener("scroll", () => {
    ================================================== */
 (async function init(){
   const cachedBootstrap = readBootstrapCache();
+  const body = document.body;
+  const isPublicView = !/^#\/(?:admin|account|join|verification|employer-panel)/.test(location.hash || "#/");
 
   if (cachedBootstrap) {
-    // Show the last public snapshot immediately; refresh it quietly below.
+    // Restore the last public snapshot synchronously: no visible startup wait.
     restoreBootstrapCache(cachedBootstrap);
     applyTheme();
-    if (!location.hash || location.hash === "#/") renderHome();
+    if (isPublicView) {
+      VIEW = "";
+      await route();
+      body.classList.remove("ec-booting");
+    }
   } else {
-    // Keep the HTML skeleton visible until the first server response is ready.
+    // The full-page skeleton remains visible until fresh public data is ready.
     CFG = clone(FALLBACK_CFG);
     CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
     CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
-    applyTheme();
-    app().setAttribute("aria-busy", "true");
   }
 
-  await initializeAuthSlots();
-  await checkSession();
-  await load().catch(() => {
+  // Public config and editor cards do not need an authenticated session.
+  await load().catch(error => {
     OFFLINE = true;
-    // Keep a usable cached page during temporary outages.
+    console.warn("Public site bootstrap failed:", error);
     if (!cachedBootstrap) {
       CFG = clone(FALLBACK_CFG);
       EDS = [];
       CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
     }
   });
-  if(ROLE==="editor"&&MY_ID){
-    const ownEditor=EDS.find(editor=>editor.id===MY_ID);
-    if(ownEditor)MY_NAV_PROFILE={...(MY_NAV_PROFILE||{}),name:ownEditor.name||MY_NAV_PROFILE?.name||"ادیتور",avatar_url:ownEditor.avatar_url||"",avatar_emoji:ownEditor.avatar_emoji||"",gender:ownEditor.gender||""};
+
+  if (!cachedBootstrap || !isPublicView) {
+    applyTheme();
+    VIEW = "";
+    await route();
+    body.classList.remove("ec-booting");
+  } else if (!OFFLINE) {
+    // Quietly update the already visible cached homepage with fresh public data.
+    applyTheme();
+    VIEW = "";
+    await route();
   }
+
+  // Account discovery happens after public content is already on screen.
+  await initializeAuthSlots();
+  await checkSession();
+
+  // Admin/editor accounts need their role-specific view of profile data.
+  if (ROLE === "admin" || ROLE === "editor") {
+    await load().catch(error => {
+      OFFLINE = true;
+      console.warn("Authenticated site refresh failed:", error);
+    });
+  }
+
   applyTheme();
-  // Render the authenticated/current view after the background refresh.
   VIEW = "";
   await route();
-  app().setAttribute("aria-busy", "false");
+  body.classList.remove("ec-booting");
+
   if (!OFFLINE && CFG.popup && CFG.popup.show && !location.hash.startsWith("#/admin")) {
     try { if (sessionStorage.getItem("ea_welcome")) return; } catch (e) {}
     setTimeout(showWelcome, Math.max(0, +CFG.popup.delaySec || 0) * 1000);

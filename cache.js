@@ -11,11 +11,11 @@
     window.location.reload();
   });
 
-  navigator.serviceWorker.register('./sw.js', {
+  navigator.serviceWorker.register('./sw.js?v=20261220.2', {
     scope: './',
     updateViaCache: 'none'
   }).then(function (registration) {
-    // Check for a newer worker as soon as the shared loader runs.
+    // Check for a newer worker as soon as the shared loader runs; the URL itself is versioned.
     return registration.update().catch(function (error) {
       console.info('Service worker update check skipped:', error);
     });
