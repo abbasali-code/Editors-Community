@@ -3,9 +3,16 @@
 <head>
 <script>
 (function () {
-  if ('serviceWorker' in navigator && /(^|\/)redesigned(?:\/|$)/.test(window.location.pathname)) {
-    document.documentElement.classList.add('ec-redesigned-route-pending');
-  }
+  var match = window.location.pathname.match(/^(.*\/redesigned)\/?$/i);
+  if (!match) return;
+
+  // If a stale parent-shell document is returned for /redesigned/,
+  // request the actual nested entry file before the old shell can paint.
+  document.documentElement.classList.add('ec-redesigned-route-pending');
+
+  var target = new URL(window.location.href);
+  target.pathname = match[1] + '/index.html';
+  window.location.replace(target.href);
 })();
 </script>
 <style>
