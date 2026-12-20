@@ -386,7 +386,41 @@ async function load(){
   }
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
+  saveCachedHomeState();
 }
+const HOME_STATE_CACHE_KEY = "ec_redesigned_public_home_v1";
+const HOME_STATE_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+function restoreCachedHomeState(){
+  try {
+    const raw = localStorage.getItem(HOME_STATE_CACHE_KEY);
+    if (!raw) return false;
+    const cached = JSON.parse(raw);
+    if (cached?.version !== 1 || !Number.isFinite(cached.savedAt) ||
+        Date.now() - cached.savedAt > HOME_STATE_CACHE_MAX_AGE ||
+        !cached.config || !Array.isArray(cached.editors)) return false;
+    CFG = clone(cached.config);
+    EDS = cached.editors;
+    CFG.leaderboards = CFG.leaderboards && typeof CFG.leaderboards === "object" ? CFG.leaderboards : {};
+    CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+    CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function saveCachedHomeState(){
+  try {
+    const value = JSON.stringify({version:1,savedAt:Date.now(),config:CFG,editors:EDS});
+    // Avoid filling local storage with an oversized public snapshot.
+    if (value.length > 3 * 1024 * 1024) return;
+    localStorage.setItem(HOME_STATE_CACHE_KEY, value);
+  } catch (error) {
+    // The site remains fully usable when storage is disabled or full.
+  }
+}
+
 async function checkSession(){
   MY_EMPLOYER_NAME = ""; MY_NAV_PROFILE = null;
   try { const me = await api("GET", "/api/me"); if(authSlotForRole(me.role)!==ACTIVE_AUTH_ROLE){await sb.auth.signOut({scope:"local"});throw new Error("نقش نشست با حساب فعال مطابقت ندارد.");} ROLE = me.role; MY_ID = me.id || null; MY_NAV_PROFILE={name:me.name||"",avatar_url:me.avatar_url||""}; }
@@ -1044,6 +1078,8 @@ function openLeaderboard(category){
 }
 function renderHome(){
   VIEW = "home";
+  const root = app();
+  if (root) root.setAttribute("aria-busy", "false");
   const c = CFG, h = c.hero;
   const professions = ["همه", ...PROFESSIONS.map(item=>item.label)];
   app().innerHTML = `
@@ -2764,17 +2800,23 @@ addEventListener("scroll", () => {
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
   applyTheme();
-  if (!location.hash || location.hash === "#/") {
-    const root=$("#app");
-    if(root)root.innerHTML='<div class="ec-app-preload" role="status"><span class="ec-app-preload-mark"><i class="bi bi-stars" aria-hidden="true"></i></span><strong>در حال آماده‌سازی انجمن…</strong><small>در حال دریافت اطلاعات و حساب کاربری</small></div>';
+  const initialHash = location.hash || "";
+  const isHomeRoute = !initialHash || initialHash === "#/" || initialHash.startsWith("#/#") || !initialHash.startsWith("#/");
+  const hasCachedHomeState = isHomeRoute && restoreCachedHomeState();
+  // On returning visits, paint the last public homepage immediately while fresh data loads.
+  if (hasCachedHomeState) {
+    VIEW = "";
+    await route();
   }
 
   await initializeAuthSlots();
   await checkSession();
   await load().catch(() => {
     OFFLINE = true;
-    CFG = clone(FALLBACK_CFG); EDS = [];
-    CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+    if (!hasCachedHomeState) {
+      CFG = clone(FALLBACK_CFG); EDS = [];
+      CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+    }
   });
   if(ROLE==="editor"&&MY_ID){
     const ownEditor=EDS.find(editor=>editor.id===MY_ID);
