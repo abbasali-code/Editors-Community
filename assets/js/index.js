@@ -2837,7 +2837,7 @@ addEventListener("scroll", () => {
 (async function init(){
   const cachedBootstrap = readBootstrapCache();
   const body = document.body;
-  const isPublicView = !/^#\/(?:admin|account|join|verification|employer-panel)/.test(location.hash || "#/");
+  const isPublicView = !/^#\/(?:admin|account|employer-panel)/.test(location.hash || "#/");
 
   if (cachedBootstrap) {
     // Restore the last public snapshot synchronously: no visible startup wait.
@@ -2866,16 +2866,14 @@ addEventListener("scroll", () => {
     }
   });
 
-  if (!cachedBootstrap || !isPublicView) {
-    applyTheme();
-    VIEW = "";
-    await route();
-    body.classList.remove("ec-booting");
-  } else if (!OFFLINE) {
-    // Quietly update the already visible cached homepage with fresh public data.
-    applyTheme();
-    VIEW = "";
-    await route();
+  if (isPublicView) {
+    // Render public routes as soon as public data is ready; protected views wait for auth.
+    if (!cachedBootstrap || !OFFLINE) {
+      applyTheme();
+      VIEW = "";
+      await route();
+      body.classList.remove("ec-booting");
+    }
   }
 
   // Account discovery happens after public content is already on screen.
