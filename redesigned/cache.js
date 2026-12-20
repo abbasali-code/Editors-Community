@@ -34,8 +34,8 @@
     }
   });
 
-  navigator.serviceWorker.register('./sw.js', {
-    scope: './',
+  navigator.serviceWorker.register('./sw.js?v=20261220.3', {
+    scope: new URL('./', window.location.href).pathname,
     updateViaCache: 'none'
   }).then(function (registration) {
     // Check for a newer worker as soon as the shared loader runs.
