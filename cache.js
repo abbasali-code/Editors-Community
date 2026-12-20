@@ -11,8 +11,8 @@
     window.location.reload();
   });
 
-  navigator.serviceWorker.register('./sw.js?v=20261220.2', {
-    scope: './',
+  navigator.serviceWorker.register('./sw.js?v=20261220.3', {
+    scope: new URL('./', window.location.href).pathname,
     updateViaCache: 'none'
   }).then(function (registration) {
     // Check for a newer worker as soon as the shared loader runs; the URL itself is versioned.
