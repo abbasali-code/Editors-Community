@@ -157,6 +157,65 @@ const el = (t, c) => { const e = document.createElement(t); if (c) e.className =
 const activeTab = () => { const b = $(".tabs .on"); return b ? b.dataset.tab : "editors"; };
 const app = () => $("#app");
 
+const BOOTSTRAP_CACHE_KEY = "ec_bootstrap_cache_v2";
+const BOOTSTRAP_CACHE_TTL = 30 * 24 * 60 * 60 * 1000;
+const BOOTSTRAP_EDITOR_FIELDS = [
+  "id", "name", "username", "avatar_url", "avatar_emoji", "role", "short", "bio",
+  "exp", "projects", "skills", "city", "availability", "testimonial", "color",
+  "insta", "instagram", "rubika", "portfolio", "professions", "is_verified",
+  "membership_level", "created_at"
+];
+
+function readBootstrapCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(BOOTSTRAP_CACHE_KEY) || "null");
+    if (!cached || cached.version !== 2 || !cached.config || !Array.isArray(cached.editors)
+      || !Number.isFinite(cached.savedAt) || Date.now() - cached.savedAt > BOOTSTRAP_CACHE_TTL
+      || cached.savedAt > Date.now() + 60000) return null;
+    return cached;
+  } catch {
+    return null;
+  }
+}
+
+function saveBootstrapCache() {
+  try {
+    const publicEditors = EDS.map(editor => {
+      const safe = {};
+      BOOTSTRAP_EDITOR_FIELDS.forEach(key => {
+        if (editor[key] !== undefined) safe[key] = editor[key];
+      });
+      return safe;
+    });
+    const serialized = JSON.stringify({
+      version: 2,
+      savedAt: Date.now(),
+      config: CFG,
+      editors: publicEditors
+    });
+    // Avoid exceeding the browser's local-storage quota on unusually large profiles.
+    if (serialized.length > 2000000) return;
+    localStorage.setItem(BOOTSTRAP_CACHE_KEY, serialized);
+  } catch {
+    // Caching is optional; the live site must work when storage is disabled or full.
+  }
+}
+
+function restoreBootstrapCache(cached) {
+  CFG = clone(cached.config);
+  EDS = clone(cached.editors);
+  CFG.leaderboards = CFG.leaderboards && typeof CFG.leaderboards === "object" ? CFG.leaderboards : {};
+  const validEditorIds = new Set(EDS.map(editor => editor.id));
+  Object.keys(CFG.leaderboards).forEach(category => {
+    CFG.leaderboards[category] = Array.isArray(CFG.leaderboards[category])
+      ? CFG.leaderboards[category].slice(0, 10).map(id => validEditorIds.has(id) ? id : "")
+      : [];
+  });
+  CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+  CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
+}
+
+
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600);
@@ -386,6 +445,7 @@ async function load(){
   }
   CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
+  saveBootstrapCache();
 }
 async function checkSession(){
   MY_EMPLOYER_NAME = ""; MY_NAV_PROFILE = null;
@@ -1041,6 +1101,7 @@ function openLeaderboard(category){
 }
 function renderHome(){
   VIEW = "home";
+  app().setAttribute("aria-busy", "false");
   const c = CFG, h = c.hero;
   const professions = ["همه", ...PROFESSIONS.map(item=>item.label)];
   app().innerHTML = `
@@ -2756,28 +2817,42 @@ addEventListener("scroll", () => {
    شروع
    ================================================== */
 (async function init(){
-  // رندر فوری نسخه‌ی پایه؛ منتظر پاسخ API نمی‌مانیم تا صفحه از حالت خالی نپرد.
-  CFG = clone(FALLBACK_CFG);
-  CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
-  CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
-  applyTheme();
-  if (!location.hash || location.hash === "#/") renderHome();
+  const cachedBootstrap = readBootstrapCache();
+
+  if (cachedBootstrap) {
+    // Show the last public snapshot immediately; refresh it quietly below.
+    restoreBootstrapCache(cachedBootstrap);
+    applyTheme();
+    if (!location.hash || location.hash === "#/") renderHome();
+  } else {
+    // Keep the HTML skeleton visible until the first server response is ready.
+    CFG = clone(FALLBACK_CFG);
+    CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+    CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
+    applyTheme();
+    app().setAttribute("aria-busy", "true");
+  }
 
   await initializeAuthSlots();
   await checkSession();
   await load().catch(() => {
     OFFLINE = true;
-    CFG = clone(FALLBACK_CFG); EDS = [];
-    CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+    // Keep a usable cached page during temporary outages.
+    if (!cachedBootstrap) {
+      CFG = clone(FALLBACK_CFG);
+      EDS = [];
+      CFG.ui = Object.assign({}, UI_DEFAULT, CFG.ui || {});
+    }
   });
   if(ROLE==="editor"&&MY_ID){
     const ownEditor=EDS.find(editor=>editor.id===MY_ID);
     if(ownEditor)MY_NAV_PROFILE={...(MY_NAV_PROFILE||{}),name:ownEditor.name||MY_NAV_PROFILE?.name||"ادیتور",avatar_url:ownEditor.avatar_url||"",avatar_emoji:ownEditor.avatar_emoji||"",gender:ownEditor.gender||""};
   }
   applyTheme();
-  // صفحه‌ی خانگی را با داده‌ی واقعی تازه‌سازی می‌کنیم.
+  // Render the authenticated/current view after the background refresh.
   VIEW = "";
   await route();
+  app().setAttribute("aria-busy", "false");
   if (!OFFLINE && CFG.popup && CFG.popup.show && !location.hash.startsWith("#/admin")) {
     try { if (sessionStorage.getItem("ea_welcome")) return; } catch (e) {}
     setTimeout(showWelcome, Math.max(0, +CFG.popup.delaySec || 0) * 1000);
