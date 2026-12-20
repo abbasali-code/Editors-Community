@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="./assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
 <link rel="preconnect" href="https://vtjgszcsmlwjtmebwqnp.supabase.co" crossorigin>
 <link rel="stylesheet" href="./assets/css/index.css">
+<link rel="stylesheet" href="./assets/css/loading-skeleton.css?v=20261220.1">
   <link rel="stylesheet" href="order-chat.css">
   <link rel="stylesheet" href="./assets/css/theme-switcher.css?v=20261218.14">
   <script src="cache.js" defer></script>
@@ -152,7 +153,70 @@ body.menu-open{overflow:hidden}
 </header>
 
 <div id="banner"></div>
-<main id="app" class="ec-shell-main" tabindex="-1"></main>
+<main id="app" class="ec-shell-main" tabindex="-1" aria-busy="true">
+  <div class="ec-home-skeleton" data-ec-home-skeleton aria-hidden="true">
+    <section class="ec-sk-hero">
+      <div class="wrap">
+        <span class="ec-sk-shimmer ec-sk-tag"></span>
+        <div class="ec-sk-title-stack">
+          <span class="ec-sk-shimmer ec-sk-title ec-sk-title-a"></span>
+          <span class="ec-sk-shimmer ec-sk-title ec-sk-title-b"></span>
+        </div>
+        <div class="ec-sk-copy">
+          <span class="ec-sk-shimmer" style="width:min(590px,90%)"></span>
+          <span class="ec-sk-shimmer" style="width:min(470px,76%)"></span>
+        </div>
+        <div class="ec-sk-actions">
+          <span class="ec-sk-shimmer ec-sk-button ec-sk-button-primary"></span>
+          <span class="ec-sk-shimmer ec-sk-button ec-sk-button-secondary"></span>
+          <span class="ec-sk-shimmer ec-sk-button ec-sk-button-small"></span>
+        </div>
+        <div class="ec-sk-stats">
+          <div class="ec-sk-stat"><span class="ec-sk-shimmer ec-sk-stat-number"></span><span class="ec-sk-shimmer ec-sk-stat-label"></span></div>
+          <div class="ec-sk-stat"><span class="ec-sk-shimmer ec-sk-stat-number"></span><span class="ec-sk-shimmer ec-sk-stat-label"></span></div>
+          <div class="ec-sk-stat"><span class="ec-sk-shimmer ec-sk-stat-number"></span><span class="ec-sk-shimmer ec-sk-stat-label"></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="ec-sk-section">
+      <div class="wrap">
+        <div class="ec-sk-heading"><div><span class="ec-sk-shimmer ec-sk-kicker"></span><span class="ec-sk-shimmer ec-sk-heading-title"></span></div><span class="ec-sk-shimmer ec-sk-heading-note"></span></div>
+        <div class="ec-sk-about-grid">
+          <div class="ec-sk-shimmer ec-sk-about-main"></div>
+          <div class="ec-sk-about-side"><div class="ec-sk-shimmer ec-sk-about-card"></div><div class="ec-sk-shimmer ec-sk-about-card"></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="ec-sk-section ec-sk-directory">
+      <div class="wrap">
+        <div class="ec-sk-heading"><div><span class="ec-sk-shimmer ec-sk-kicker"></span><span class="ec-sk-shimmer ec-sk-heading-title"></span></div><span class="ec-sk-shimmer ec-sk-heading-note"></span></div>
+        <div class="ec-sk-tools"><div class="ec-sk-chips"><i class="ec-sk-shimmer"></i><i class="ec-sk-shimmer"></i><i class="ec-sk-shimmer"></i><i class="ec-sk-shimmer"></i></div><span class="ec-sk-shimmer ec-sk-search"></span></div>
+        <div class="ec-sk-editor-list">
+          <div class="ec-sk-editor"><span class="ec-sk-shimmer ec-sk-avatar"></span><div class="ec-sk-editor-main"><span class="ec-sk-shimmer ec-sk-editor-name"></span><span class="ec-sk-shimmer ec-sk-editor-sub"></span></div><div class="ec-sk-editor-tags"><i class="ec-sk-shimmer"></i><i class="ec-sk-shimmer"></i></div></div>
+          <div class="ec-sk-editor"><span class="ec-sk-shimmer ec-sk-avatar"></span><div class="ec-sk-editor-main"><span class="ec-sk-shimmer ec-sk-editor-name"></span><span class="ec-sk-shimmer ec-sk-editor-sub"></span></div><div class="ec-sk-editor-tags"><i class="ec-sk-shimmer"></i><i class="ec-sk-shimmer"></i></div></div>
+          <div class="ec-sk-editor"><span class="ec-sk-shimmer ec-sk-avatar"></span><div class="ec-sk-editor-main"><span class="ec-sk-shimmer ec-sk-editor-name"></span><span class="ec-sk-shimmer ec-sk-editor-sub"></span></div><div class="ec-sk-editor-tags"><i class="ec-sk-shimmer"></i><i class="ec-sk-shimmer"></i></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="ec-sk-section ec-sk-lower">
+      <div class="wrap">
+        <div class="ec-sk-heading"><div><span class="ec-sk-shimmer ec-sk-kicker"></span><span class="ec-sk-shimmer ec-sk-heading-title"></span></div></div>
+        <div class="ec-sk-service-grid"><div class="ec-sk-shimmer ec-sk-service"></div><div class="ec-sk-shimmer ec-sk-service"></div><div class="ec-sk-shimmer ec-sk-service"></div></div>
+        <div class="ec-sk-shimmer ec-sk-cta"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  (function () {
+    var hash = window.location.hash || "";
+    var routedView = hash.startsWith("#/") && hash !== "#/" && !hash.startsWith("#/#");
+    if (routedView) {
+      var root = document.getElementById("app");
+      if (root) { root.replaceChildren(); root.setAttribute("aria-busy", "false"); }
+    }
+  })();
+</script>
 <nav class="ec-floating-nav ec-macos-dock" aria-label="ناوبری اصلی">
   <a href="#/" class="ec-dock-brand-block ec-dock-desktop-only" aria-label="صفحهٔ اصلی انجمن">
     <img class="ec-dock-brand-mark" src="./assets/icons/app-icon.svg" data-theme-logo data-yellow-src="./assets/icons/app-icon.svg" data-orange-src="./assets/icons/app-icon-orange.svg" alt="">
@@ -251,7 +315,7 @@ body.menu-open{overflow:hidden}
 
 <script src="./assets/js/theme-switcher.js"></script>
 <script src="./assets/vendor/supabase.min.js"></script>
-<script src="./assets/js/index.js?v=20261218.14"></script>
+<script src="./assets/js/index.js?v=20261220.1"></script>
 <script src="./assets/js/community-pages.js?v=20261218.14"></script>
 <script src="order-chat.js"></script>
 </body>
