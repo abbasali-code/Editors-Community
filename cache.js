@@ -4,7 +4,7 @@
 
   if (!('serviceWorker' in navigator)) return;
 
-  navigator.serviceWorker.register('./sw.js?v=20261220.4', {
+  navigator.serviceWorker.register('./sw.js?v=20261220.5', {
     scope: new URL('./', window.location.href).pathname,
     updateViaCache: 'none'
   }).then(function (registration) {
