@@ -2846,6 +2846,7 @@ addEventListener("scroll", () => {
     if (isPublicView) {
       VIEW = "";
       await route();
+      app().setAttribute("aria-busy", "false");
       body.classList.remove("ec-booting");
     }
   } else {
@@ -2872,6 +2873,7 @@ addEventListener("scroll", () => {
       applyTheme();
       VIEW = "";
       await route();
+      app().setAttribute("aria-busy", "false");
       body.classList.remove("ec-booting");
     }
   }
@@ -2891,7 +2893,8 @@ addEventListener("scroll", () => {
   applyTheme();
   VIEW = "";
   await route();
-  body.classList.remove("ec-booting");
+  app().setAttribute("aria-busy", "false");
+      body.classList.remove("ec-booting");
 
   if (!OFFLINE && CFG.popup && CFG.popup.show && !location.hash.startsWith("#/admin")) {
     try { if (sessionStorage.getItem("ea_welcome")) return; } catch (e) {}
