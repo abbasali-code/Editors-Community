@@ -1,54 +1,13 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261220.3';
+const APP_VERSION = '20261220.4';
 const CACHE_PREFIX = 'ec-redesigned-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
 // Keep first-install work small: cache only the home shell and shared essentials.
 // Academy/chat assets and secondary fonts are cached on demand by the fetch handler.
-const PRECACHE_URLS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './offline.html',
-  './assets/icons/app-icon.svg',
-  './assets/icons/app-icon-orange.svg',
-  './assets/icons/app-icon-maskable.svg',
-  './assets/icons/app-icon-maskable-orange.svg',
-  './assets/icons/safari-pinned-tab.svg',
-  './assets/vendor/supabase.min.js',
-  './assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
-  './assets/css/index.css',
-  './assets/css/loading-skeleton.css',
-  './assets/css/community-pages.css',
-  './assets/css/site-shell.css',
-  './assets/css/footer.css',
-  './assets/css/theme-switcher.css',
-  './assets/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2',
-  './cache.js',
-  './assets/js/index.js',
-  './assets/js/community-pages.js',
-  './assets/js/theme-switcher.js',
-  './assets/fonts/Doran-Bold.woff2',
-  './assets/fonts/Doran-Medium.woff2'
-];
-
 self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-
-    // Fetch every app asset without using the browser's older HTTP cache.
-    await Promise.all(PRECACHE_URLS.map(async path => {
-      const url = new URL(path, self.registration.scope).href;
-      const request = new Request(url, { cache: 'reload' });
-      const response = await fetch(request);
-      if (!response.ok) {
-        throw new Error('Could not cache app asset: ' + path + ' (' + response.status + ')');
-      }
-      await cache.put(url, response);
-    }));
-
-    await self.skipWaiting();
-  })());
+  // Activate immediately. Static resources are cached lazily on their first request.
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', event => {
