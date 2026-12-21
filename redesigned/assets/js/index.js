@@ -388,7 +388,7 @@ async function load(){
   CFG.customFonts = Array.isArray(CFG.customFonts) ? CFG.customFonts : [];
   saveCachedHomeState();
 }
-const HOME_STATE_CACHE_KEY = "ec_redesigned_public_home_v1";
+const HOME_STATE_CACHE_KEY = "ec_redesigned_public_home_v2";
 const HOME_STATE_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 function restoreCachedHomeState(){
