@@ -539,24 +539,24 @@ function formatAccountSessionDate(value){
   return Number.isNaN(date.getTime())?"ثبت نشده":date.toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"});
 }
 function accountDeviceMarkup(device,slot){
-  const deviceName=device.name||device.model||(device.kind==="mobile"?"گوشی همراه":"رایانه");
+  const deviceName=device.name||device.model||(device.kind==="mobile"?"گوشی":"رایانه");
   const browser=[device.browser,device.browser_version].filter(Boolean).join(" ");
   const seen=device.last_seen_at||device.first_seen_at;
-  return '<li class="account-device-entry"><div class="account-device-entry-copy"><b>'+esc(deviceName)+'</b><small>'+esc(device.os||"سیستم‌عامل نامشخص")+' · '+esc(browser||"مرورگر نامشخص")+'</small><small>اولین ثبت: '+esc(formatAccountSessionDate(device.first_seen_at))+' · آخرین فعالیت: '+esc(formatAccountSessionDate(seen))+'</small></div><button type="button" class="account-device-rename" data-account-device-rename-role="'+slot+'" data-account-device-id="'+esc(device.id)+'">ویرایش نام</button></li>';
+  return '<li class="account-device-entry"><div class="account-device-entry-copy"><b>'+esc(deviceName)+'</b><small>'+esc([device.os,browser].filter(Boolean).join(" · ")||"مشخصات دستگاه نامشخص")+'</small>'+(seen?'<small>آخرین فعالیت: '+esc(formatAccountSessionDate(seen))+'</small>':'')+'</div><button type="button" class="account-device-rename" data-account-device-rename-role="'+slot+'" data-account-device-id="'+esc(device.id)+'" title="ویرایش نام دستگاه" aria-label="ویرایش نام دستگاه"><i class="bi bi-pencil" aria-hidden="true"></i></button></li>';
 }
 function accountSessionDetailsMarkup(account){
   const devices=Array.isArray(account.deviceHistory)?account.deviceHistory:[];
-  return '<div class="account-devices-heading">دستگاه‌های این حساب <span>'+fa(devices.length)+'</span></div>'+(devices.length?'<ul class="account-device-list">'+devices.map(device=>accountDeviceMarkup(device,account.slot)).join("")+'</ul>':'<p class="account-switcher-empty">هنوز دستگاهی ثبت نشده.</p>')+(account.deviceHistorySaved===false?'<p class="account-device-save-warning">ذخیرهٔ اطلاعات دستگاه انجام نشد.</p>':'');
+  return '<div class="account-devices-heading">دستگاه‌ها</div>'+(devices.length?'<ul class="account-device-list">'+devices.map(device=>accountDeviceMarkup(device,account.slot)).join("")+'</ul>':'<p class="account-switcher-empty">دستگاهی ثبت نشده</p>')+(account.deviceHistorySaved===false?'<p class="account-device-save-warning">ذخیره نشد</p>':'');
 }
 async function renameAccountDevice(slot,deviceId){
   const client=authClients[slot];if(!client)throw new Error("نوع حساب نامعتبر است.");
   const {data,error}=await client.auth.getUser();const user=data&&data.user;if(error||!user)throw new Error("نشست این حساب پیدا نشد.");
   const devices=readAccountDeviceHistory(user);const device=devices.find(item=>item.id===deviceId);if(!device)throw new Error("دستگاه موردنظر پیدا نشد.");
-  const entered=window.prompt("نام دلخواه این دستگاه را وارد کن:",device.name||"");if(entered===null)return;
+  const entered=window.prompt("نام دستگاه:",device.name||"");if(entered===null)return;
   const name=entered.trim().slice(0,60);if(!name)throw new Error("نام دستگاه نمی‌تواند خالی باشد.");
   const updated=devices.map(item=>item.id===deviceId?Object.assign({},item,{name:name}):item);
   const {error:updateError}=await client.auth.updateUser({data:{ec_login_devices:updated}});if(updateError)throw updateError;
-  const menu=$("#accountSwitcherMenu");if(menu)menu.remove();await toggleAccountSwitcher();toast("نام دستگاه ذخیره شد.");
+  const menu=$("#accountSwitcherMenu");if(menu)menu.remove();await toggleAccountSwitcher();toast("نام دستگاه تغییر کرد.");
 }
 
 async function signOutAccountSlot(slot){if(!["admin","editor","employer","community"].includes(slot))throw new Error("نوع حساب نامعتبر است.");if(slot==="admin"){await api("POST","/api/logout");const {error}=await authClients.admin.auth.signOut({scope:"local"});if(error)throw error;}else{const {error}=await authClients[slot].auth.signOut({scope:"local"});if(error)throw error;}if(slot===ACTIVE_AUTH_ROLE){try{localStorage.removeItem(AUTH_ACTIVE_KEY);}catch{}location.reload();return;}const menu=$("#accountSwitcherMenu");if(menu){menu.remove();const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","false");await toggleAccountSwitcher();}toast("از این حساب خارج شدی.");}
@@ -564,13 +564,14 @@ async function toggleAccountSwitcher(){
   const host=$("#navUserSlot");if(!host)return;
   const current=$("#accountSwitcherMenu");if(current){current.remove();const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","false");return;}
   const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","true");
-  const menu=document.createElement("div");menu.id="accountSwitcherMenu";menu.className="account-switcher-menu";menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div><div class="account-switcher-loading">در حال بررسی حساب‌ها...</div>';host.appendChild(menu);
+  const menu=document.createElement("div");menu.id="accountSwitcherMenu";menu.className="account-switcher-menu";menu.innerHTML='<div class="account-switcher-heading">حساب‌ها</div><div class="account-switcher-loading">...</div>';host.appendChild(menu);
   const accounts=[];for(const slot of ["admin","editor","employer","community"]){try{const account=await inspectAuthSlot(slot);if(account)accounts.push(account);}catch(error){console.warn("Account slot check:",slot,error);}}
   if(!menu.isConnected)return;
-  menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div>'+(accounts.length?accounts.map(account=>{
+  menu.innerHTML='<div class="account-switcher-heading">حساب‌ها</div>'+(accounts.length?accounts.map(account=>{
     const active=account.slot===ACTIVE_AUTH_ROLE;
-    return '<section class="account-switcher-card" data-account-card="'+account.slot+'"><div class="account-switcher-row"><button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-details-role="'+account.slot+'" aria-expanded="false" aria-controls="accountDeviceDetails-'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(account.name)+'</b><small>'+accountRoleTitle(account.slot)+(active?" · در حال استفاده":"")+'</small></span><i class="bi bi-chevron-down account-switcher-arrow" aria-hidden="true"></i></button><button type="button" class="account-switcher-enter" data-account-switch-role="'+account.slot+'" '+(active?"disabled":"")+'>'+(active?"فعال":"ورود")+'</button><button type="button" class="account-switcher-signout" data-account-signout-role="'+account.slot+'" title="خروج از این حساب" aria-label="خروج از حساب '+esc(account.name)+'"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div><div class="account-switcher-details" id="accountDeviceDetails-'+account.slot+'" data-account-details-panel="'+account.slot+'" hidden>'+accountSessionDetailsMarkup(account)+'</div></section>';
-  }).join(""):'<p class="account-switcher-empty">حساب دیگری روی این دستگاه وارد نشده است.</p>')+'<div class="account-switcher-foot">برای افزودن حساب، از صفحهٔ ورود همان نقش استفاده کن.</div>';
+    const displayName=account.slot==="admin"?"مدیریت سایت":account.name;
+    return '<section class="account-switcher-card" data-account-card="'+account.slot+'"><div class="account-switcher-row"><button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-details-role="'+account.slot+'" aria-expanded="false" aria-controls="accountDeviceDetails-'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(displayName)+'</b></span><i class="bi bi-chevron-down account-switcher-arrow" aria-hidden="true"></i></button>'+(active?'<span class="account-switcher-active">فعال</span>':'<button type="button" class="account-switcher-enter" data-account-switch-role="'+account.slot+'">ورود</button>')+'<button type="button" class="account-switcher-signout" data-account-signout-role="'+account.slot+'" title="خروج" aria-label="خروج از حساب '+esc(displayName)+'"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div><div class="account-switcher-details" id="accountDeviceDetails-'+account.slot+'" data-account-details-panel="'+account.slot+'" hidden>'+accountSessionDetailsMarkup(account)+'</div></section>';
+  }).join(""):'<p class="account-switcher-empty">حساب دیگری نیست</p>');
 }
 function renderNavUser(){
   const loginAction=$("#ec-shell-login");if(loginAction)loginAction.hidden=!!ROLE;
