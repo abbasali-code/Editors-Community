@@ -2803,11 +2803,8 @@ addEventListener("scroll", () => {
   const initialHash = location.hash || "";
   const isHomeRoute = !initialHash || initialHash === "#/" || initialHash.startsWith("#/#") || !initialHash.startsWith("#/");
   const hasCachedHomeState = isHomeRoute && restoreCachedHomeState();
-  // On returning visits, paint the last public homepage immediately while fresh data loads.
-  if (hasCachedHomeState) {
-    VIEW = "";
-    await route();
-  }
+  // Keep the redesigned HTML skeleton visible until fresh state has loaded.
+  // The cached snapshot remains available as an offline fallback if the request fails.
 
   await initializeAuthSlots();
   await checkSession();
