@@ -1256,3 +1256,52 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
 .notice-stamp.info{background:var(--pri);color:var(--tx)}
 .verified-badge{color:var(--pri);filter:drop-shadow(0 1px 1px rgba(var(--pri-rgb),.2))}
 .employer-order-state.closed{color:var(--tx);border-color:rgba(var(--pri-rgb),.35);background:rgba(var(--pri-rgb),.08)}
+
+
+/* Account switcher: clear details, readable role names, and mobile-safe actions */
+.account-switcher-menu{width:min(420px,calc(100vw - 24px));max-height:min(78vh,620px);padding:13px}
+.account-switcher-card{padding:2px 0 9px;margin:0 0 8px;border-bottom:1px solid var(--ln)}
+.account-switcher-card:last-of-type{border-bottom:0;margin-bottom:0}
+.account-switcher-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:stretch;gap:7px;padding:2px}
+.account-switcher-item{min-width:0;min-height:58px;padding:8px 10px;gap:10px}
+.account-switcher-copy b{max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
+.account-switcher-copy small{white-space:normal;line-height:1.55}
+.account-switcher-arrow{flex:0 0 auto;transition:transform .18s ease}
+.account-switcher-item[aria-expanded="true"] .account-switcher-arrow{transform:rotate(180deg)}
+.account-switcher-enter{min-width:66px;padding:0 13px;border:1px solid #f97316;border-radius:11px;background:#f97316;color:#fff;font:700 13px var(--fd);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.account-switcher-enter:hover:not(:disabled){background:#ea580c;border-color:#ea580c;transform:translateY(-1px)}
+.account-switcher-enter:disabled{border-color:var(--ln);background:var(--s2);color:var(--mu);cursor:default}
+.account-switcher-details{margin:8px 3px 2px;padding:11px;border:1px solid var(--ln);border-radius:13px;background:var(--s2);animation:accountDropIn .18s ease both}
+.account-switcher-details[hidden]{display:none!important}
+.account-session-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.account-session-fact{min-width:0;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--s1);display:grid;gap:4px}
+.account-session-fact small{color:var(--mu);font-size:11px}
+.account-session-fact b{min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.6}
+.account-devices-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 7px;font-size:13px;font-weight:800}
+.account-devices-heading span{min-width:24px;padding:1px 7px;border-radius:999px;background:var(--s1);color:var(--mu);font-size:11px;text-align:center}
+.account-device-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.account-device-entry{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:9px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--s1)}
+.account-device-entry-copy{display:grid;gap:3px;min-width:0}
+.account-device-entry-copy b{font-size:12px;overflow-wrap:anywhere}
+.account-device-entry-copy small{color:var(--mu);font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+.account-device-rename{flex:0 0 auto;padding:6px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--s2);color:var(--tx);font:600 11px var(--fb);cursor:pointer}
+.account-device-rename:hover{border-color:var(--pri2);color:var(--acc)}
+.account-device-note,.account-device-save-warning{margin:9px 2px 0;color:var(--mu);font-size:10px;line-height:1.8}
+.account-device-save-warning{color:#b45309}
+@media(max-width:700px){
+  .account-switcher-menu{width:min(420px,calc(100vw - 20px));max-height:min(76vh,580px);padding:11px}
+  .account-switcher-row{gap:5px}
+  .account-switcher-item{gap:8px;padding:8px}
+  .account-switcher-enter{min-width:58px;padding:0 9px}
+}
+@media(max-width:390px){
+  .account-switcher-menu{width:calc(100vw - 16px);padding:9px}
+  .account-switcher-row{gap:4px}
+  .account-switcher-enter{min-width:52px;padding:0 7px;font-size:12px}
+  .account-switcher-signout{width:34px;flex-basis:34px}
+  .account-switcher-item{gap:6px;padding:7px 6px}
+  .account-switcher-avatar{width:38px;height:38px;flex-basis:38px}
+  .account-switcher-details{padding:9px}
+  .account-session-facts{grid-template-columns:1fr}
+  .account-device-entry{align-items:flex-start}
+}

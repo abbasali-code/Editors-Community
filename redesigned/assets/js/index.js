@@ -176,7 +176,31 @@ const authClients=Object.fromEntries(["admin","editor","employer","community"].m
 let sb=authClients[ACTIVE_AUTH_ROLE]||authClients.community;
 function authSlotForRole(role){return AUTH_ROLE_KEYS[role]||role;}
 function setActiveAuthRole(role,reload=false){const slot=authSlotForRole(role);if(!authClients[slot])throw new Error("نوع حساب نامعتبر است.");ACTIVE_AUTH_ROLE=slot;sb=authClients[slot];try{localStorage.setItem(AUTH_ACTIVE_KEY,slot);}catch{}if(reload)location.reload();}
-async function inspectAuthSlot(slot){const client=authClients[slot];if(!client)return null;const {data:{user},error}=await client.auth.getUser();if(error||!user)return null;if(slot==="community"){const {data:row,error:rowError}=await client.from("community_users").select("first_name,last_name").eq("id",user.id).maybeSingle();if(rowError||!row)return null;return {slot,role:"community_user",id:user.id,name:[row.first_name,row.last_name].filter(Boolean).join(" ")||user.user_metadata?.full_name||"حساب انجمن",avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||"",user};}const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();if(profileError||!profile||profile.role!==slot)return null;if(slot==="editor"){const {data:row,error:rowError}=await client.from("editors").select("id,name,avatar_url,avatar_emoji").eq("id",user.id).maybeSingle();if(rowError||!row)return null;return {slot,role:slot,id:user.id,name:row.name||"ادیتور",avatar_url:row.avatar_url||"",avatar_emoji:row.avatar_emoji||"",user};}if(slot==="employer"){const {data:row,error:rowError}=await client.from("employers").select("id,display_name").eq("id",user.id).maybeSingle();if(rowError||!row)return null;return {slot,role:slot,id:user.id,name:row.display_name||"کارفرما",avatar_url:"",user};}return {slot,role:slot,id:user.id,name:"پروفایل مدیریت سایت",avatar_url:"",user};}
+async function inspectAuthSlot(slot){
+  const client=authClients[slot];if(!client)return null;
+  const {data,error}=await client.auth.getUser();const user=data&&data.user;if(error||!user)return null;
+  let account=null;
+  if(slot==="community"){
+    const {data:row,error:rowError}=await client.from("community_users").select("first_name,last_name").eq("id",user.id).maybeSingle();
+    if(rowError||!row)return null;
+    account={slot,role:"community_user",id:user.id,name:[row.first_name,row.last_name].filter(Boolean).join(" ")||user.user_metadata?.full_name||"حساب انجمن",avatar_url:user.user_metadata?.avatar_url||user.user_metadata?.picture||"",user};
+  }else{
+    const {data:profile,error:profileError}=await client.from("profiles").select("role").eq("id",user.id).maybeSingle();
+    if(profileError||!profile||profile.role!==slot)return null;
+    if(slot==="editor"){
+      const {data:row,error:rowError}=await client.from("editors").select("id,name,avatar_url,avatar_emoji").eq("id",user.id).maybeSingle();
+      if(rowError||!row)return null;
+      account={slot,role:slot,id:user.id,name:row.name||"ادیتور",avatar_url:row.avatar_url||"",avatar_emoji:row.avatar_emoji||"",user};
+    }else if(slot==="employer"){
+      const {data:row,error:rowError}=await client.from("employers").select("id,display_name").eq("id",user.id).maybeSingle();
+      if(rowError||!row)return null;
+      account={slot,role:slot,id:user.id,name:row.display_name||"کارفرما",avatar_url:"",user};
+    }else account={slot,role:slot,id:user.id,name:"پروفایل مدیریت سایت",avatar_url:"",user};
+  }
+  const tracking=await ensureAccountDeviceHistory(client,user);
+  account.deviceHistory=tracking.devices;account.deviceHistorySaved=tracking.saved;
+  return account;
+}
 async function migrateLegacyAuthSession(){const legacyKey="sb-vtjgszcsmlwjtmebwqnp-auth-token";let raw=null;try{raw=localStorage.getItem(legacyKey);}catch{}if(!raw)return;const legacy=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:legacyKey,persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});const {data:{user},error}=await legacy.auth.getUser();if(error||!user)return;let slot="community";const {data:profile}=await legacy.from("profiles").select("role").eq("id",user.id).maybeSingle();if(profile?.role&&authClients[profile.role])slot=profile.role;else{const {data:community}=await legacy.from("community_users").select("id").eq("id",user.id).maybeSingle();if(!community)return;}const target=authClients[slot];const {data:{session:existing}}=await target.auth.getSession();if(!existing){const {data:{session},error:sessionError}=await legacy.auth.getSession();if(session&&!sessionError){const {error:setError}=await target.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(setError)throw setError;}}try{localStorage.removeItem(legacyKey);}catch{}}
 async function initializeAuthSlots(){await migrateLegacyAuthSession().catch(error=>console.warn("Legacy session migration:",error));const preferred=readActiveAuthRole();if(await inspectAuthSlot(preferred)){ACTIVE_AUTH_ROLE=preferred;sb=authClients[preferred];return;}for(const slot of ["admin","editor","employer","community"]){if(await inspectAuthSlot(slot)){ACTIVE_AUTH_ROLE=slot;sb=authClients[slot];try{localStorage.setItem(AUTH_ACTIVE_KEY,slot);}catch{}return;}}ACTIVE_AUTH_ROLE="community";sb=authClients.community;try{localStorage.setItem(AUTH_ACTIVE_KEY,"community");}catch{}}
 function dbError(error){ throw new Error(error?.message || T("connError")); }
@@ -458,6 +482,84 @@ function applyTheme(){
 }
 function accountRoleTitle(slot){return slot==="admin"?"مدیریت سایت":slot==="editor"?"ادیتور":slot==="employer"?"کارفرما":"حساب انجمن";}
 function accountAvatarMarkup(account){if(account.avatar_url)return '<img src="'+esc(account.avatar_url)+'" alt="" referrerpolicy="no-referrer">';if(account.avatar_emoji)return esc(account.avatar_emoji);if(account.slot==="admin")return '<i class="bi bi-sliders" aria-hidden="true"></i>';if(account.slot==="employer")return '<i class="bi bi-briefcase-fill" aria-hidden="true"></i>';if(account.slot==="community")return '<span class="account-google-mark">G</span>';return esc(ini(account.name));}
+
+const ACCOUNT_DEVICE_ID_KEY="ec_account_device_id_v1";
+function getAccountDeviceId(){
+  try{
+    let id=localStorage.getItem(ACCOUNT_DEVICE_ID_KEY);
+    if(!id){id=window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():"device-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);localStorage.setItem(ACCOUNT_DEVICE_ID_KEY,id);}
+    return id;
+  }catch{return "temporary-"+Date.now().toString(36);}
+}
+function accountDeviceSnapshot(){
+  const ua=String(navigator.userAgent||"");
+  const modelToken=(ua.match(/SM-[A-Z0-9]+/i)||[])[0]||"";
+  const modelMap={"SM-A135F":"Galaxy A13","SM-A135M":"Galaxy A13","SM-A137F":"Galaxy A13","SM-A136B":"Galaxy A13 5G"};
+  const model=modelMap[modelToken.toUpperCase()]||(modelToken?"Samsung "+modelToken:"");
+  const android=ua.match(/Android\s+([0-9.]+)/i);
+  let os=android?"Android "+android[1]:ua.includes("Windows NT")?"Windows":ua.includes("iPhone")?"iOS":ua.includes("iPad")?"iPadOS":ua.includes("Mac OS X")?"macOS":ua.includes("CrOS")?"ChromeOS":ua.includes("Linux")?"Linux":"نامشخص";
+  let kind=/(Android|iPhone|iPad|Mobile)/i.test(ua)?"mobile":"desktop";
+  const major=token=>{const at=ua.indexOf(token);if(at<0)return"";const part=ua.slice(at+token.length).split(/[; )]/)[0];return (part.split(".")[0]||"");};
+  let browser="مرورگر نامشخص",version="";
+  if(ua.includes("Edg/")||ua.includes("EdgA/")){browser="Microsoft Edge";version=major(ua.includes("EdgA/")?"EdgA/":"Edg/");}
+  else if(ua.includes("OPR/")){browser="Opera";version=major("OPR/");}
+  else if(ua.includes("SamsungBrowser/")){browser="Samsung Internet";version=major("SamsungBrowser/");}
+  else if(ua.includes("Firefox/")){browser="Firefox";version=major("Firefox/");}
+  else if(ua.includes("Chrome/")){browser="Chrome";version=major("Chrome/");}
+  else if(ua.includes("Safari/")){browser="Safari";version=major("Version/");}
+  const name=model||(kind==="mobile"?"گوشی همراه":"رایانه");
+  return {id:getAccountDeviceId(),name:name,model:model,kind:kind,os:os,browser:browser,browser_version:version};
+}
+function readAccountDeviceHistory(user){
+  const rows=user&&user.user_metadata&&user.user_metadata.ec_login_devices;
+  return Array.isArray(rows)?rows.filter(item=>item&&typeof item.id==="string").slice(0,12):[];
+}
+async function ensureAccountDeviceHistory(client,user){
+  const current=accountDeviceSnapshot();
+  const devices=readAccountDeviceHistory(user);
+  const now=new Date().toISOString();
+  const nowMs=Date.now();
+  const existingIndex=devices.findIndex(item=>item.id===current.id);
+  if(existingIndex>=0){
+    const old=devices[existingIndex];
+    const lastSeen=Date.parse(old.last_seen_at||old.first_seen_at||"");
+    if(Number.isFinite(lastSeen)&&nowMs-lastSeen<30*60*1000)return {devices:devices,saved:true};
+    const updated=devices.map((item,index)=>index===existingIndex?Object.assign({},item,{os:current.os,browser:current.browser,browser_version:current.browser_version,kind:current.kind,model:current.model,last_seen_at:now}):item);
+    try{const {error}=await client.auth.updateUser({data:{ec_login_devices:updated}});if(error)throw error;return {devices:updated,saved:true};}
+    catch(error){console.warn("Device activity update:",error);return {devices:devices,saved:false};}
+  }
+  const record=Object.assign({},current,{first_seen_at:now,last_seen_at:now});
+  const updated=[record].concat(devices).slice(0,12);
+  try{const {error}=await client.auth.updateUser({data:{ec_login_devices:updated}});if(error)throw error;return {devices:updated,saved:true};}
+  catch(error){console.warn("Device history registration:",error);return {devices:updated,saved:false};}
+}
+function formatAccountSessionDate(value){
+  if(!value)return "ثبت نشده";
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?"ثبت نشده":date.toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"});
+}
+function accountDeviceMarkup(device,slot){
+  const deviceName=device.name||device.model||(device.kind==="mobile"?"گوشی همراه":"رایانه");
+  const browser=[device.browser,device.browser_version].filter(Boolean).join(" ");
+  const seen=device.last_seen_at||device.first_seen_at;
+  return '<li class="account-device-entry"><div class="account-device-entry-copy"><b>'+esc(deviceName)+'</b><small>'+esc(device.os||"سیستم‌عامل نامشخص")+' · '+esc(browser||"مرورگر نامشخص")+'</small><small>اولین ثبت: '+esc(formatAccountSessionDate(device.first_seen_at))+' · آخرین فعالیت: '+esc(formatAccountSessionDate(seen))+'</small></div><button type="button" class="account-device-rename" data-account-device-rename-role="'+slot+'" data-account-device-id="'+esc(device.id)+'">ویرایش نام</button></li>';
+}
+function accountSessionDetailsMarkup(account){
+  const user=account.user||{};
+  const devices=Array.isArray(account.deviceHistory)?account.deviceHistory:[];
+  return '<div class="account-session-facts"><div class="account-session-fact"><small>ایمیل حساب</small><b>'+esc(user.email||"ثبت نشده")+'</b></div><div class="account-session-fact"><small>زمان ساخت حساب</small><b>'+esc(formatAccountSessionDate(user.created_at))+'</b></div><div class="account-session-fact"><small>آخرین ورود به حساب</small><b>'+esc(formatAccountSessionDate(user.last_sign_in_at))+'</b></div></div><div class="account-devices-heading">دستگاه‌های ثبت‌شده برای این حساب <span>'+fa(devices.length)+'</span></div>'+(devices.length?'<ul class="account-device-list">'+devices.map(device=>accountDeviceMarkup(device,account.slot)).join("")+'</ul>':'<p class="account-switcher-empty">هنوز دستگاهی برای این حساب ثبت نشده است.</p>')+'<p class="account-device-note">فهرست دستگاه‌ها از زمان فعال‌شدن این قابلیت ذخیره می‌شود؛ ورودهای قدیمی‌تر در دسترس نیستند. مرورگر مدل دقیق رایانه را تشخیص نمی‌دهد، اما می‌توانی نام دستگاه را ویرایش کنی.</p>'+(account.deviceHistorySaved===false?'<p class="account-device-save-warning">ذخیرهٔ اطلاعات دستگاه در حساب انجام نشد؛ این فهرست ممکن است کامل نباشد.</p>':'');
+}
+async function renameAccountDevice(slot,deviceId){
+  const client=authClients[slot];if(!client)throw new Error("نوع حساب نامعتبر است.");
+  const {data,error}=await client.auth.getUser();const user=data&&data.user;if(error||!user)throw new Error("نشست این حساب پیدا نشد.");
+  const devices=readAccountDeviceHistory(user);const device=devices.find(item=>item.id===deviceId);if(!device)throw new Error("دستگاه موردنظر پیدا نشد.");
+  const entered=window.prompt("نام دلخواه این دستگاه را وارد کن:",device.name||"");if(entered===null)return;
+  const name=entered.trim().slice(0,60);if(!name)throw new Error("نام دستگاه نمی‌تواند خالی باشد.");
+  const updated=devices.map(item=>item.id===deviceId?Object.assign({},item,{name:name}):item);
+  const {error:updateError}=await client.auth.updateUser({data:{ec_login_devices:updated}});if(updateError)throw updateError;
+  const menu=$("#accountSwitcherMenu");if(menu)menu.remove();await toggleAccountSwitcher();toast("نام دستگاه ذخیره شد.");
+}
+
 async function signOutAccountSlot(slot){if(!["admin","editor","employer","community"].includes(slot))throw new Error("نوع حساب نامعتبر است.");if(slot==="admin"){await api("POST","/api/logout");const {error}=await authClients.admin.auth.signOut({scope:"local"});if(error)throw error;}else{const {error}=await authClients[slot].auth.signOut({scope:"local"});if(error)throw error;}if(slot===ACTIVE_AUTH_ROLE){try{localStorage.removeItem(AUTH_ACTIVE_KEY);}catch{}location.reload();return;}const menu=$("#accountSwitcherMenu");if(menu){menu.remove();const trigger=$("[data-account-switcher-toggle]");if(trigger)trigger.setAttribute("aria-expanded","false");await toggleAccountSwitcher();}toast("از این حساب خارج شدی.");}
 async function toggleAccountSwitcher(){
   const host=$("#navUserSlot");if(!host)return;
@@ -466,7 +568,10 @@ async function toggleAccountSwitcher(){
   const menu=document.createElement("div");menu.id="accountSwitcherMenu";menu.className="account-switcher-menu";menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div><div class="account-switcher-loading">در حال بررسی حساب‌ها...</div>';host.appendChild(menu);
   const accounts=[];for(const slot of ["admin","editor","employer","community"]){try{const account=await inspectAuthSlot(slot);if(account)accounts.push(account);}catch(error){console.warn("Account slot check:",slot,error);}}
   if(!menu.isConnected)return;
-  menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div>'+(accounts.length?accounts.map(account=>{const active=account.slot===ACTIVE_AUTH_ROLE;return '<div class="account-switcher-row"><button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-switch-role="'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(account.name)+'</b><small>'+accountRoleTitle(account.slot)+(active?" · در حال استفاده":"")+'</small></span>'+(active?'<i class="bi bi-check-circle-fill account-switcher-check" aria-label="حساب فعال"></i>':'<i class="bi bi-arrow-left-short account-switcher-arrow" aria-hidden="true"></i>')+'</button><button type="button" class="account-switcher-signout" data-account-signout-role="'+account.slot+'" title="خروج از این حساب" aria-label="خروج از حساب '+esc(account.name)+'"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div>';}).join(""):'<p class="account-switcher-empty">حساب دیگری روی این دستگاه وارد نشده است.</p>')+'<div class="account-switcher-foot">برای افزودن حساب، از صفحه ورود همان نقش استفاده کن.</div>';
+  menu.innerHTML='<div class="account-switcher-heading">حساب‌های واردشده روی این دستگاه</div>'+(accounts.length?accounts.map(account=>{
+    const active=account.slot===ACTIVE_AUTH_ROLE;
+    return '<section class="account-switcher-card" data-account-card="'+account.slot+'"><div class="account-switcher-row"><button type="button" class="account-switcher-item '+(active?"active":"")+'" data-account-details-role="'+account.slot+'" aria-expanded="false" aria-controls="accountDeviceDetails-'+account.slot+'"><span class="account-switcher-avatar '+(account.slot==="admin"?"is-admin":"")+'">'+accountAvatarMarkup(account)+'</span><span class="account-switcher-copy"><b>'+esc(account.name)+'</b><small>'+accountRoleTitle(account.slot)+(active?" · در حال استفاده":"")+'</small></span><i class="bi bi-chevron-down account-switcher-arrow" aria-hidden="true"></i></button><button type="button" class="account-switcher-enter" data-account-switch-role="'+account.slot+'" '+(active?"disabled":"")+'>'+(active?"فعال":"ورود")+'</button><button type="button" class="account-switcher-signout" data-account-signout-role="'+account.slot+'" title="خروج از این حساب" aria-label="خروج از حساب '+esc(account.name)+'"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button></div><div class="account-switcher-details" id="accountDeviceDetails-'+account.slot+'" data-account-details-panel="'+account.slot+'" hidden>'+accountSessionDetailsMarkup(account)+'</div></section>';
+  }).join(""):'<p class="account-switcher-empty">حساب دیگری روی این دستگاه وارد نشده است.</p>')+'<div class="account-switcher-foot">برای افزودن حساب، از صفحهٔ ورود همان نقش استفاده کن.</div>';
 }
 function renderNavUser(){
   const loginAction=$("#ec-shell-login");if(loginAction)loginAction.hidden=!!ROLE;
@@ -2371,6 +2476,19 @@ document.addEventListener("click", ev => {
   if (t.id === "mdl" || t.closest("button[data-lb-close],a[data-lb-close]")) return closeModal();
   const accountToggle=t.closest("[data-account-switcher-toggle]");
   if(accountToggle){ev.preventDefault();ev.stopPropagation();toggleAccountSwitcher().catch(error=>toast("فهرست حساب‌ها بارگذاری نشد: "+error.message));return;}
+  const accountDetails=t.closest("[data-account-details-role]");
+  if(accountDetails){
+    ev.preventDefault();ev.stopPropagation();
+    const menu=$("#accountSwitcherMenu"),slot=accountDetails.dataset.accountDetailsRole;
+    const panel=menu&&menu.querySelector('[data-account-details-panel="'+slot+'"]');
+    const open=!!panel&&panel.hidden;
+    menu?.querySelectorAll("[data-account-details-panel]").forEach(item=>{item.hidden=true;});
+    menu?.querySelectorAll("[data-account-details-role]").forEach(item=>item.setAttribute("aria-expanded","false"));
+    if(panel&&open){panel.hidden=false;accountDetails.setAttribute("aria-expanded","true");}
+    return;
+  }
+  const renameDevice=t.closest("[data-account-device-rename-role]");
+  if(renameDevice){ev.preventDefault();ev.stopPropagation();renameAccountDevice(renameDevice.dataset.accountDeviceRenameRole,renameDevice.dataset.accountDeviceId).catch(error=>toast("نام دستگاه ذخیره نشد: "+error.message));return;}
   const accountSignout=t.closest("[data-account-signout-role]");
   if(accountSignout){ev.preventDefault();ev.stopPropagation();signOutAccountSlot(accountSignout.dataset.accountSignoutRole).catch(error=>toast("خروج ناموفق بود: "+error.message));return;}
   const accountSwitch=t.closest("[data-account-switch-role]");
