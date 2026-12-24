@@ -29,6 +29,14 @@ jobs:
       - name: Install syntax parsers
         run: npm install --no-save --no-package-lock postcss parse5 yaml
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PostgreSQL parser
+        run: python -m pip install pglast==8.9
+
       - name: Check every JavaScript file
         shell: bash
         run: |
@@ -82,6 +90,33 @@ jobs:
             process.exitCode = 1;
           }
           NODE
+
+      - name: Parse PostgreSQL and PL/pgSQL files
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          from pglast import parse_sql, parse_plpgsql, split
+
+          sql_files = [
+              path for path in Path('.').rglob('*.sql')
+              if '.git' not in path.parts and 'node_modules' not in path.parts
+          ]
+          failures = []
+          for path in sorted(sql_files):
+              source = path.read_text(encoding='utf-8')
+              try:
+                  parse_sql(source)
+                  for statement in split(source):
+                      if re.search(r"\bLANGUAGE\s+(?:'plpgsql'|plpgsql)\b", statement, re.I):
+                          parse_plpgsql(statement)
+                  print(f'OK {path}')
+              except Exception as error:
+                  failures.append(f'{path}: {error}')
+          if failures:
+              print('\n'.join(failures))
+              raise SystemExit(1)
+          PY
 
       - name: Check commit whitespace
         run: git diff --check HEAD^ HEAD
