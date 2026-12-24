@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   syntax-and-manifest:
-    name: JavaScript syntax and manifest validation
+    name: Full source syntax validation
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -24,17 +24,62 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install syntax parsers
+        run: npm install --no-save --no-package-lock postcss parse5 yaml
+
       - name: Check every JavaScript file
         shell: bash
         run: |
           set -euo pipefail
           while IFS= read -r -d '' file; do
-            echo "Checking $file"
+            echo "Checking JavaScript: $file"
             node --check "$file"
-          done < <(find . -path './.git' -prune -o -type f -name '*.js' -print0)
+          done < <(find . -path './.git' -prune -o -path './node_modules' -prune -o -type f -name '*.js' -print0)
 
-      - name: Validate root manifest
-        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8'))"
+      - name: Parse HTML, CSS, JSON and YAML files
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, readdirSync, statSync } from 'node:fs';
+          import { join } from 'node:path';
+          import postcss from 'postcss';
+          import { parse as parseHtml } from 'parse5';
+          import { parse as parseYaml } from 'yaml';
 
-      - name: Check whitespace errors
-        run: git diff --check
+          const files = [];
+          function walk(dir) {
+            for (const entry of readdirSync(dir)) {
+              if (entry === '.git' || entry === 'node_modules') continue;
+              const path = join(dir, entry);
+              if (statSync(path).isDirectory()) walk(path);
+              else if (/\.(html|css|json|ya?ml)$/i.test(path)) files.push(path);
+            }
+          }
+          walk('.');
+          const failures = [];
+          for (const file of files) {
+            const source = readFileSync(file, 'utf8');
+            try {
+              if (/\.html$/i.test(file)) {
+                const errors = [];
+                parseHtml(source, { onParseError: error => errors.push(error) });
+                if (errors.length) throw new Error(errors.map(e => e.code).join(', '));
+              } else if (/\.css$/i.test(file)) {
+                postcss.parse(source, { from: file });
+              } else if (/\.json$/i.test(file)) {
+                JSON.parse(source);
+              } else {
+                parseYaml(source, { uniqueKeys: true });
+              }
+              console.log('OK ' + file);
+            } catch (error) {
+              failures.push(file + ': ' + error.message);
+            }
+          }
+          if (failures.length) {
+            console.error(failures.join('\n'));
+            process.exitCode = 1;
+          }
+          NODE
+
+      - name: Check commit whitespace
+        run: git diff --check HEAD^ HEAD
