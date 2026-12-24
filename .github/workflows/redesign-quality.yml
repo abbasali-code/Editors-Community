@@ -118,5 +118,18 @@ jobs:
               raise SystemExit(1)
           PY
 
+      - name: Validate SVG XML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          for path in sorted(Path('.').rglob('*.svg')):
+              if '.git' in path.parts or 'node_modules' in path.parts:
+                  continue
+              ElementTree.parse(path)
+              print(f'OK {path}')
+          PY
+
       - name: Check commit whitespace
         run: git diff --check HEAD^ HEAD
