@@ -1317,14 +1317,14 @@ details.q>p{padding:0 16px 14px;margin:0;color:var(--mu);font-size:15px;line-hei
   width:42px;
   height:27px;
   padding:0 5px;
-  border:1px solid #f97316;
+  border:1px solid #E27655;
   border-radius:7px;
-  background:#f97316;
+  background:#E27655;
   color:#fff;
   font:600 10px var(--fd);
   cursor:pointer;
 }
-.account-switcher-enter:hover{background:#ea580c;border-color:#ea580c}
+.account-switcher-enter:hover{background:#C95C3E;border-color:#C95C3E}
 .account-switcher-active{
   display:inline-flex;
   align-items:center;
