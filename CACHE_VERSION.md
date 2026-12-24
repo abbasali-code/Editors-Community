@@ -1,22 +1,36 @@
-# Cache versioning
+# Cache and release notes
 
-Current cache version: `20261212.1`
+Current release: 20261224.1
+
+## Static application shell
+
+The primary Community app is served from the repository root:
+
+- index.html — public site and route shell
+- assets/css/index.css — core home, profile, account, and admin UI
+- assets/css/community-pages.css — home, directory, projects, news, and leaderboard pages
+- assets/css/site-shell.css — shared header, navigation dock, and account controls
+- assets/css/footer.css — shared Community and Academy footer
+- assets/js/index.js — core application and Supabase interactions
+- assets/js/community-pages.js — dedicated community page routes
+
+The Academy is a separate document but shares the same theme, navigation shell, footer, fonts, and Supabase client:
+
+- academy.html, academy.css, and academy.js
+- academy-teachers.html redirects to the unified teacher directory route.
+
+Order chat remains a focused module in order-chat.js and order-chat.css.
 
 ## Release rule
 
-Whenever a website change is published, increase `APP_VERSION` in `sw.js`.
+Whenever a static release is published, update APP_VERSION in sw.js and the matching version in cache.js and HTML asset URLs. The service worker uses the ec-static-* cache namespace and removes previous caches in that namespace during activation.
 
-The service worker uses that value to create a fresh cache. During installation, it downloads the home shell, the home page's dedicated stylesheet and app script, plus shared essentials. Academy and chat assets and secondary fonts are cached when first requested. After the new worker activates, older `ec-static-*` caches are removed.
+The worker caches same-origin CSS, JavaScript, fonts, and images on first use. HTML navigation is network-first with an offline fallback. Supabase requests, authenticated sessions, signed Storage URLs, and user-specific data are not cached.
 
-Keep `PRECACHE_URLS` in `sw.js` updated whenever a new local static asset is added. The home page loads its styles from `assets/css/index.css` and its app logic from `assets/js/index.js`; `academy.html` keeps its own standalone `academy.css` and `academy.js` files.
+## Dependencies
 
-Supabase JS `2.120.0` and Bootstrap Icons `1.11.3` are stored locally under `assets/vendor/`. Both are included in the service-worker precache, so the libraries themselves do not require a third-party CDN or an internet connection after the first successful site load.
+Supabase JS 2.120.0 and Bootstrap Icons 1.11.3 are self-hosted in assets/vendor/. The frontend does not depend on third-party CDNs for these runtime libraries.
 
-## Cache behavior
+## Database safety
 
-- HTML pages: network-first, with an offline fallback.
-- Local CSS, JavaScript and fonts: cache-first on first use, then served from the current release cache.
-- Supabase requests and user-specific data: never cached.
-- Service worker updates: checked on every page load.
-
-No `?v=` query parameters are required for local assets.
+The SQL files in database/ and supabase/ are not deployed or executed by this release process. The visual redesign does not create, migrate, or branch a Supabase database.

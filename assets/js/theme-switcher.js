@@ -1,31 +1,31 @@
-/* Editors Community — centralized per-device theme engine */
+/* Editors Community — shared Studio palette engine */
 (function () {
   'use strict';
   const STORAGE_KEY = 'ec_color_theme_v1';
-  const NAVY = '#14243A';
+  const NAVY = '#173C43';
   const THEMES = {
     yellow: {
-      label: 'زرد', bg: '#F8FAFC', surface: '#FFFFFF', surface2: '#F1F5F9',
-      primary: '#FACC15', primary2: '#FACC15', accent: '#FACC15',
-      text: '#1E293B', muted: '#64748B', line: 'rgba(30,41,59,.12)',
-      glow: 'rgba(250,204,21,.24)', primaryRgb: '250,204,21',
-      soft: '#FEF08A', strong: '#EAB308', contrast: '#1E293B'
+      label: 'کهربایی',
+      bg: '#F5F2EA', surface: '#FFFEFA', surface2: '#EDE8DD',
+      primary: '#E7B84B', primary2: '#C9942B', accent: '#E7B84B',
+      text: '#1D2A31', muted: '#66777A', line: 'rgba(29,42,49,.13)',
+      glow: 'rgba(231,184,75,.22)', primaryRgb: '231,184,75',
+      soft: '#F5E5B6', strong: '#A87A20', contrast: '#1D2A31'
     },
     orange: {
-      label: 'نارنجی', bg: '#FFFBF7', surface: '#FFFFFF', surface2: '#FFF1E6',
-      primary: '#F97316', primary2: '#EA580C', accent: '#F97316',
-      text: '#292524', muted: '#78716C', line: 'rgba(41,37,36,.13)',
-      glow: 'rgba(249,115,22,.2)', primaryRgb: '249,115,22',
-      soft: '#FFEDD5', strong: '#C2410C', contrast: '#292524'
+      label: 'مرجانی',
+      bg: '#F5F1EC', surface: '#FFFEFA', surface2: '#EFE7DF',
+      primary: '#E27655', primary2: '#C95C3E', accent: '#E27655',
+      text: '#1D2A31', muted: '#6F7776', line: 'rgba(29,42,49,.13)',
+      glow: 'rgba(226,118,85,.18)', primaryRgb: '226,118,85',
+      soft: '#F9E1D8', strong: '#AC4B33', contrast: '#1D2A31'
     }
   };
   let currentMode = 'yellow';
-
   function readTheme() {
     try { return localStorage.getItem(STORAGE_KEY) === 'orange' ? 'orange' : 'yellow'; }
     catch (_) { return 'yellow'; }
   }
-
   function applyTheme(mode) {
     const active = THEMES[mode] ? mode : 'yellow';
     currentMode = active;
@@ -33,8 +33,6 @@
     const next = THEMES[active === 'yellow' ? 'orange' : 'yellow'];
     const root = document.documentElement;
     root.dataset.ecTheme = active;
-
-    /* ec-* is the canonical palette; legacy names are aliases for current UI. */
     const variables = {
       '--ec-bg': current.bg, '--ec-surface': current.surface, '--ec-surface-2': current.surface2,
       '--ec-accent': current.primary, '--ec-accent-2': current.primary2,
@@ -53,15 +51,12 @@
       '--primary-rgb': current.primaryRgb
     };
     Object.keys(variables).forEach(function (name) { root.style.setProperty(name, variables[name]); });
-
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.setAttribute('content', current.primary);
-
     document.querySelectorAll('[data-theme-logo]').forEach(function (logo) {
       const source = active === 'orange' ? logo.dataset.orangeSrc : logo.dataset.yellowSrc;
       if (source && logo.getAttribute('src') !== source) logo.setAttribute('src', source);
     });
-
     document.querySelectorAll('[data-theme-switcher]').forEach(function (button) {
       const label = button.querySelector('.ec-theme-switcher-text');
       const hint = button.querySelector('.ec-theme-switcher-hint');
@@ -73,25 +68,18 @@
     });
     return active;
   }
-
   function setTheme(mode) {
     const active = THEMES[mode] ? mode : 'yellow';
     try { localStorage.setItem(STORAGE_KEY, active); }
     catch (error) { console.warn('Theme preference could not be saved:', error); }
     applyTheme(active);
   }
-
   window.applyECColorTheme = function () { return applyTheme(readTheme()); };
   window.setECColorTheme = setTheme;
   window.getECColorTheme = function () { return currentMode; };
-
   document.querySelectorAll('[data-theme-switcher]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      setTheme(currentMode === 'yellow' ? 'orange' : 'yellow');
-    });
+    button.addEventListener('click', function () { setTheme(currentMode === 'yellow' ? 'orange' : 'yellow'); });
   });
-  window.addEventListener('storage', function (event) {
-    if (event.key === STORAGE_KEY) applyTheme(readTheme());
-  });
+  window.addEventListener('storage', function (event) { if (event.key === STORAGE_KEY) applyTheme(readTheme()); });
   window.applyECColorTheme();
 })();

@@ -45,15 +45,104 @@
   const main = $('#academyMain');
   const modalHost = $('#academyModalHost');
   const toastHost = $('#academyToast');
+  const syncStatusHost = $('#academySyncStatus');
+  const ACADEMY_PUBLIC_CACHE_PREFIX = 'ec-academy-public:v1:';
+  const ACADEMY_PUBLIC_CACHE_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
+  const PUBLIC_COURSE_FIELDS = 'id,instructor_id,title,description,category,tags,course_type,created_at,cover_path';
+  let syncStatusTimer = null;
   const clients = {};
+  let publicReadClient = null;
+  const academyUrl = new URLSearchParams(window.location.search);
+  const rawTeacherId = academyUrl.get('teacher') || academyUrl.get('instructor') || '';
+  const HAS_TEACHER_PARAM = academyUrl.has('teacher') || academyUrl.has('instructor');
+  const VALID_TEACHER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawTeacherId);
+  const TEACHER_ID = VALID_TEACHER_ID ? rawTeacherId : '';
+  const ACADEMY_VIEW = HAS_TEACHER_PARAM
+    ? (VALID_TEACHER_ID ? 'teacher' : 'not-found')
+    : (academyUrl.get('view') === 'teachers' ? 'teachers' : 'courses');
+
   const state = {
     user:null, activeRole:'community', isAdmin:false, isInstructor:false,
     instructor:null, application:null, courses:[], instructors:{},
-    query:'', category:'all', tag:'', page:'home',
+    teachers:[], teacherProfile:null, teacherSearch:'', teacherVerifiedOnly:false,
+    query:'', category:'all', tag:'', page:'home', teacherFilter:TEACHER_ID,
     course:null, lessons:[], selectedLesson:null, lessonFiles:[],
     likes:0, dislikes:0, myVote:0, reactions:[], comments:[], saved:false, bookmarked:false,
     coverUrls:{}, coverLoading:new Set()
   };
+
+  function readPublicCache(key) {
+    try {
+      const raw = window.localStorage.getItem(ACADEMY_PUBLIC_CACHE_PREFIX + key);
+      if (!raw) return null;
+      const entry = JSON.parse(raw);
+      const age = Date.now() - Number(entry && entry.savedAt);
+      if (!entry || entry.schema !== 1 || !entry.data || !Number.isFinite(age) || age < 0 || age > ACADEMY_PUBLIC_CACHE_MAX_AGE) {
+        window.localStorage.removeItem(ACADEMY_PUBLIC_CACHE_PREFIX + key);
+        return null;
+      }
+      return {data:entry.data,savedAt:entry.savedAt,age:age};
+    } catch (error) {
+      console.warn('Academy public cache read skipped:', error);
+      return null;
+    }
+  }
+
+  function writePublicCache(key, data) {
+    try {
+      const raw = JSON.stringify({schema:1,savedAt:Date.now(),data:data});
+      // Avoid filling the browser's storage quota with oversized content.
+      if (raw.length > 1800000) return false;
+      window.localStorage.setItem(ACADEMY_PUBLIC_CACHE_PREFIX + key, raw);
+      return true;
+    } catch (error) {
+      console.warn('Academy public cache write skipped:', error);
+      return false;
+    }
+  }
+
+  function setSyncStatus(message, duration) {
+    if (!syncStatusHost) return;
+    if (syncStatusTimer) window.clearTimeout(syncStatusTimer);
+    syncStatusTimer = null;
+    if (!message) {
+      syncStatusHost.hidden = true;
+      syncStatusHost.textContent = '';
+      return;
+    }
+    syncStatusHost.textContent = message;
+    syncStatusHost.hidden = false;
+    if (duration > 0) {
+      syncStatusTimer = window.setTimeout(() => {
+        syncStatusHost.hidden = true;
+        syncStatusHost.textContent = '';
+        syncStatusTimer = null;
+      }, duration);
+    }
+  }
+
+  function applyCachedCourses(cache) {
+    if (!cache || !Array.isArray(cache.data && cache.data.courses) || !cache.data.instructors || typeof cache.data.instructors !== 'object') return false;
+    state.courses = cache.data.courses;
+    state.instructors = cache.data.instructors;
+    return true;
+  }
+
+  function applyCachedTeacherDirectory(cache) {
+    if (!cache || !Array.isArray(cache.data && cache.data.teachers)) return false;
+    state.teachers = cache.data.teachers;
+    return true;
+  }
+
+  function applyCachedTeacherProfile(cache) {
+    if (!cache || !cache.data || !cache.data.teacherProfile || !Array.isArray(cache.data.courses)) return false;
+    state.teacherProfile = cache.data.teacherProfile;
+    state.courses = cache.data.courses;
+    state.instructors = cache.data.instructors && typeof cache.data.instructors === 'object' ? cache.data.instructors : {};
+    state.teacherFilter = TEACHER_ID;
+    return true;
+  }
+
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -85,6 +174,24 @@
   function categoryIcon(id) {
     return (CATEGORY_LIST.find(item => item.id === id) || {}).icon || 'bi-book';
   }
+  function categorySelectMarkup(extraClass = '') {
+    return '<label class="academy-category-mobile ' + extraClass + '">' +
+      '<span class="academy-category-select-label"><i class="bi bi-funnel" aria-hidden="true"></i> دسته‌بندی آموزش‌ها</span>' +
+      '<span class="academy-category-select-control">' +
+        '<select id="academyCategory" class="academy-select" aria-label="انتخاب دسته‌بندی آموزش‌ها">' +
+          '<option value="all"' + (state.category === 'all' ? ' selected' : '') + '>همه دسته‌بندی‌ها</option>' +
+          CATEGORY_LIST.map(item => '<option value="' + item.id + '"' + (state.category === item.id ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('') +
+        '</select>' +
+        '<i class="bi bi-chevron-down" aria-hidden="true"></i>' +
+      '</span>' +
+    '</label>';
+  }
+  function categoryChipsMarkup() {
+    return '<div class="category-chips">' +
+      '<button class="chip ' + (state.category === 'all' ? 'active' : '') + '" data-category="all">همه</button>' +
+      CATEGORY_LIST.map(item => '<button class="chip ' + (state.category === item.id ? 'active' : '') + '" data-category="' + item.id + '">' + esc(item.label) + '</button>').join('') +
+    '</div>';
+  }
   function activeRoleFromStorage() {
     try {
       const role = localStorage.getItem(ACTIVE_KEY);
@@ -104,6 +211,32 @@
     if (result.error || !user) return null;
 
     if (role === 'community') {
+      // A privileged account may still have a session in the community auth slot.
+      // Detect its actual role before attempting to create a regular community profile.
+      const profileRoleResult = await client.from('profiles')
+        .select('role').eq('id', user.id).maybeSingle();
+      if (profileRoleResult.error) throw profileRoleResult.error;
+      const detectedRole = profileRoleResult.data && profileRoleResult.data.role;
+      if (detectedRole === 'admin' || detectedRole === 'editor') {
+        let name = user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name) || 'عضو انجمن';
+        let avatar = user.user_metadata && (user.user_metadata.avatar_url || user.user_metadata.picture) || '';
+        if (detectedRole === 'editor') {
+          const editorResult = await client.from('editors')
+            .select('name,avatar_url').eq('id', user.id).maybeSingle();
+          if (editorResult.error) throw editorResult.error;
+          if (!editorResult.data) return null;
+          name = editorResult.data.name || name;
+          avatar = editorResult.data.avatar_url || avatar;
+        } else {
+          name = 'مدیریت انجمن';
+        }
+        // Keep the original auth-slot client; only the account's actual role changes.
+        return {
+          id:user.id, email:user.email || '', name:name, role:detectedRole,
+          avatar:avatar, client:client, raw:user
+        };
+      }
+
       let rowResult = await client.from('community_users')
         .select('first_name,last_name').eq('id', user.id).maybeSingle();
       if (rowResult.error) throw rowResult.error;
@@ -160,7 +293,8 @@
         const account = await inspectRole(role);
         if (account) {
           state.user = account;
-          state.isAdmin = role === 'admin';
+          state.isAdmin = account.role === 'admin';
+          // Persist the auth storage slot, not the role inferred from profiles.
           setActiveRole(role);
           break;
         }
@@ -168,7 +302,6 @@
         console.warn('Academy auth slot check failed:', role, error);
       }
     }
-    syncAccount();
     if (state.user) {
       const [instructorResult, applicationResult] = await Promise.all([
         clientFor(state.activeRole).from('academy_instructors').select('*').eq('user_id',state.user.id).maybeSingle(),
@@ -180,26 +313,41 @@
       state.isInstructor = !!state.instructor;
       state.application = applicationResult.data && applicationResult.data[0] || null;
     }
+    // Refresh account controls only after instructor and application state is known.
+    syncAccount();
   }
 
   function syncAccount() {
     const host = $('#academyAccount');
-    const mineLink = $('#myAreaNav');
-    const savedLink = $('#savedNav');
+    const login = $('#academyLogin');
+    const dockLogin = $('#academyLoginDock');
+    const mineLinks = document.querySelectorAll('.academy-desktop-dock [data-nav="mine"]');
+    const savedLinks = document.querySelectorAll('.academy-desktop-dock [data-nav="saved"], .academy-mobile-dock [data-nav="saved"]');
     if (!host) return;
     if (!state.user) {
-      host.innerHTML = '<button type="button" class="btn small" data-action="google-login"><i class="bi bi-google"></i> ورود با گوگل</button>';
-      if (mineLink) mineLink.hidden = true;
-      if (savedLink) savedLink.hidden = true;
+      if (login) login.hidden = false;
+      if (dockLogin) dockLogin.hidden = false;
+      host.hidden = true;
+      host.innerHTML = '';
+      mineLinks.forEach(link => { link.hidden = true; });
+      savedLinks.forEach(link => { link.hidden = true; });
+      const homeActions = $('#academyHomeActions');
+      if (homeActions) homeActions.innerHTML = homeActionMarkup();
       return;
     }
+    if (login) login.hidden = true;
+    if (dockLogin) dockLogin.hidden = true;
+    host.hidden = false;
     const avatar = state.user.avatar
       ? '<img src="' + esc(state.user.avatar) + '" alt="" referrerpolicy="no-referrer">'
       : '<i class="bi bi-person"></i>';
-    host.innerHTML = '<div class="account-pill"><span class="account-avatar">' + avatar + '</span><span>' +
-      esc(state.user.name) + '</span></div>';
-    if (mineLink) mineLink.hidden = !state.isInstructor;
-    if (savedLink) savedLink.hidden = false;
+    host.innerHTML = '<div class="nav-user-pill" aria-label="حساب آموزشگاه"><span class="nav-user-avatar">' + avatar +
+      '</span><span class="nav-user-name">' + esc(state.user.name) +
+      '</span><i class="bi bi-chevron-down nav-user-chevron" aria-hidden="true"></i></div>';
+    mineLinks.forEach(link => { link.hidden = !state.isInstructor; });
+    savedLinks.forEach(link => { link.hidden = false; });
+    const homeActions = $('#academyHomeActions');
+    if (homeActions) homeActions.innerHTML = homeActionMarkup();
   }
 
   async function signInGoogle() {
@@ -217,23 +365,27 @@
   }
 
   async function loadCourses() {
-    const client = clientFor(state.activeRole);
-    const result = await client.from('academy_courses').select('*')
-      .eq('status','published').order('created_at',{ascending:false}).limit(100);
-    if (result.error) throw result.error;
-    state.courses = result.data || [];
-    const ids = Array.from(new Set(state.courses.map(course => course.instructor_id)));
+    if (!publicReadClient) throw new Error('اتصال عمومی آموزشگاه آماده نیست.');
+    // Both public data sets are independent, so fetch them in parallel.
+    const [courseResult, teacherResult] = await Promise.all([
+      publicReadClient.from('academy_courses').select(PUBLIC_COURSE_FIELDS)
+        .eq('status','published').order('created_at',{ascending:false}).limit(100),
+      publicReadClient.from('academy_instructors').select('user_id,display_name')
+    ]);
+    if (courseResult.error) throw courseResult.error;
+    if (teacherResult.error) throw teacherResult.error;
+
+    state.courses = courseResult.data || [];
+    const ids = new Set(state.courses.map(course => course.instructor_id));
     state.instructors = {};
-    if (ids.length) {
-      const teachers = await client.from('academy_instructors').select('user_id,display_name').in('user_id',ids);
-      if (teachers.error) throw teachers.error;
-      (teachers.data || []).forEach(item => { state.instructors[item.user_id] = item.display_name; });
-    }
+    (teacherResult.data || []).forEach(item => {
+      if (ids.has(item.user_id)) state.instructors[item.user_id] = item.display_name;
+    });
+    writePublicCache('courses',{courses:state.courses,instructors:state.instructors});
   }
 
-  function renderHome() {
-    state.page = 'home';
-    const actionArea = !state.user
+  function homeActionMarkup() {
+    return !state.user
       ? '<button class="btn" data-action="google-login"><i class="bi bi-google"></i> ورود برای تعامل و تدریس</button>'
       : state.isInstructor
         ? '<button class="btn" data-action="my-area"><i class="bi bi-easel2"></i> آموزش‌های من</button>'
@@ -242,26 +394,26 @@
           : state.application && state.application.status === 'rejected'
             ? '<button class="btn" data-action="apply-teacher">ثبت دوباره درخواست تدریس</button>'
             : '<button class="btn" data-action="apply-teacher"><i class="bi bi-person-video3"></i> درخواست مدرس شدن</button>';
+  }
+
+  function renderHome() {
+    state.page = 'home';
+    state.teacherFilter = '';
 
     main.innerHTML =
       '<section class="academy-hero" id="academyHome">' +
         '<span class="eyebrow"><i class="bi bi-stars"></i> یادگیری از تجربه اعضای انجمن</span>' +
         '<h1>مهارتت رو یاد بگیر،<br>تجربه‌ات رو به اشتراک بذار.</h1>' +
         '<p>آموزش‌های کاربردی اعضای انجمن؛ از ویدیو و جزوه تا دوره‌های چندجلسه‌ای. ساده، قابل دسترس و با امکان گفت‌وگو با مدرس.</p>' +
-        '<div class="hero-actions">' + actionArea +
-        '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a></div>' +
+        '<div class="hero-actions"><span id="academyHomeActions">' + homeActionMarkup() + '</span>' +
+        '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a>' +
+        '<a class="btn secondary" href="academy-teachers.html"><i class="bi bi-people"></i> مدرس‌های انجمن</a></div>' +
       '</section>' +
-      '<div class="academy-toolbar">' +
+      '<div class="academy-toolbar academy-toolbar--courses">' +
         '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجوی عنوان، مدرس، مهارت یا #هشتگ..." value="' + esc(state.query) + '"></label>' +
-        '<select id="academyCategory" class="academy-select" aria-label="فیلتر دسته‌بندی">' +
-          '<option value="all">همه دسته‌بندی‌ها</option>' +
-          CATEGORY_LIST.map(item => '<option value="' + item.id + '"' + (state.category === item.id ? ' selected' : '') + '>' + esc(item.label) + '</option>').join('') +
-        '</select>' +
       '</div>' +
-      '<div class="category-chips">' +
-        '<button class="chip ' + (state.category === 'all' ? 'active' : '') + '" data-category="all">همه</button>' +
-        CATEGORY_LIST.map(item => '<button class="chip ' + (state.category === item.id ? 'active' : '') + '" data-category="' + item.id + '">' + esc(item.label) + '</button>').join('') +
-      '</div>' +
+      categorySelectMarkup() +
+      categoryChipsMarkup() +
       (state.tag ? '<div class="tag-cloud"><span class="chip active">#' + esc(state.tag) + ' <button type="button" data-action="clear-tag" aria-label="حذف فیلتر">×</button></span></div>' : '') +
       '<section aria-labelledby="latestCoursesTitle">' +
         '<div class="section-heading"><div><h2 id="latestCoursesTitle">تازه‌ترین آموزش‌ها</h2><p>آموزش‌ها به ترتیب زمان انتشار نمایش داده می‌شوند.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
@@ -276,9 +428,337 @@
     if (state.isAdmin) loadAdminApplications().catch(error => showError(error));
   }
 
+
+  function safeTeacherImageUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return '';
+    try {
+      const parsed = new URL(value.trim(), window.location.origin);
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function teacherInitials(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return parts.slice(0, 2).map(part => Array.from(part)[0] || '').join('') || 'مد';
+  }
+
+  function teacherAvatarMarkup(teacher, className) {
+    const imageUrl = safeTeacherImageUrl(teacher && teacher.avatar_url);
+    const fallback = teacher && teacher.avatar_emoji
+      ? teacher.avatar_emoji
+      : teacherInitials(teacher && teacher.display_name);
+    return imageUrl
+      ? '<img class="' + esc(className || 'academy-teacher-avatar-image') + '" src="' + esc(imageUrl) +
+          '" alt="' + esc(teacher.display_name || 'مدرس انجمن') + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+      : '<span class="academy-teacher-avatar-fallback" aria-hidden="true">' + esc(fallback) + '</span>';
+  }
+
+  async function loadTeacherDirectory() {
+    const client = publicReadClient;
+    if (!client) throw new Error('اتصال عمومی آموزشگاه آماده نیست.');
+    const result = await client.from('academy_instructors')
+      .select('user_id,display_name,bio,expertise,approved_at')
+      .order('approved_at', {ascending:false});
+    if (result.error) throw result.error;
+
+    const teachers = result.data || [];
+    const ids = teachers.map(teacher => teacher.user_id);
+    const profilesById = {};
+    const countsById = {};
+
+    if (ids.length) {
+      const profileResult = await publicReadClient.from('public_editors')
+        .select('id,avatar_url,avatar_emoji,is_verified')
+        .in('id', ids);
+      if (profileResult.error) {
+        console.warn('Academy teacher public profiles unavailable:', profileResult.error);
+      } else {
+        (profileResult.data || []).forEach(profile => { profilesById[profile.id] = profile; });
+      }
+
+      // Count only published courses. Small batches avoid a large burst of requests.
+      for (let start = 0; start < teachers.length; start += 6) {
+        const batch = teachers.slice(start, start + 6);
+        const counts = await Promise.all(batch.map(async teacher => {
+          const countResult = await client.from('academy_courses')
+            .select('id', {count:'exact', head:true})
+            .eq('instructor_id', teacher.user_id)
+            .eq('status', 'published');
+          if (countResult.error) {
+            console.warn('Academy teacher course count unavailable:', teacher.user_id, countResult.error);
+            return [teacher.user_id, null];
+          }
+          return [teacher.user_id, Number.isInteger(countResult.count) ? countResult.count : 0];
+        }));
+        counts.forEach(([id, count]) => { countsById[id] = count; });
+      }
+    }
+
+    state.teachers = teachers.map(teacher => {
+      const profile = profilesById[teacher.user_id] || {};
+      return {
+        ...teacher,
+        avatar_url: profile.avatar_url || '',
+        avatar_emoji: profile.avatar_emoji || '',
+        is_verified: profile.is_verified === true,
+        course_count: Object.prototype.hasOwnProperty.call(countsById, teacher.user_id)
+          ? countsById[teacher.user_id]
+          : null
+      };
+    }).sort((a, b) => {
+      if (a.is_verified !== b.is_verified) return a.is_verified ? -1 : 1;
+      const aCount = Number.isInteger(a.course_count) ? a.course_count : -1;
+      const bCount = Number.isInteger(b.course_count) ? b.course_count : -1;
+      if (aCount !== bCount) return bCount - aCount;
+      return new Date(b.approved_at).getTime() - new Date(a.approved_at).getTime();
+    });
+    writePublicCache('teachers',{teachers:state.teachers});
+  }
+
+  async function loadTeacherProfile(teacherId) {
+    const client = publicReadClient;
+    if (!client) throw new Error('اتصال عمومی آموزشگاه آماده نیست.');
+    const teacherResult = await client.from('academy_instructors')
+      .select('user_id,display_name,bio,expertise,approved_at')
+      .eq('user_id', teacherId)
+      .maybeSingle();
+    if (teacherResult.error) throw teacherResult.error;
+    if (!teacherResult.data) {
+      state.teacherProfile = null;
+      state.courses = [];
+      return;
+    }
+
+    const [profileResult, courseResult] = await Promise.all([
+      client.from('public_editors')
+        .select('id,avatar_url,avatar_emoji,is_verified')
+        .eq('id', teacherId)
+        .maybeSingle(),
+      client.from('academy_courses')
+        .select(PUBLIC_COURSE_FIELDS, {count:'exact'})
+        .eq('instructor_id', teacherId)
+        .eq('status', 'published')
+        .order('created_at', {ascending:false})
+        .limit(100)
+    ]);
+    if (courseResult.error) throw courseResult.error;
+    if (profileResult.error) console.warn('Teacher profile details unavailable:', profileResult.error);
+
+    const profile = profileResult.data || {};
+    const teacher = teacherResult.data;
+    state.teacherProfile = {
+      ...teacher,
+      avatar_url: profile.avatar_url || '',
+      avatar_emoji: profile.avatar_emoji || '',
+      is_verified: profile.is_verified === true,
+      course_count: Number.isInteger(courseResult.count) ? courseResult.count : (courseResult.data || []).length
+    };
+    state.courses = courseResult.data || [];
+    state.teacherFilter = teacherId;
+    state.instructors = {...state.instructors, [teacherId]:teacher.display_name};
+    writePublicCache('teacher:' + teacherId,{
+      teacherProfile:state.teacherProfile,
+      courses:state.courses,
+      instructors:state.instructors
+    });
+  }
+
+  function teacherCardMarkup(teacher) {
+    const countLabel = Number.isInteger(teacher.course_count)
+      ? fa(teacher.course_count) + ' آموزش منتشرشده'
+      : 'آمار آموزش‌ها در دسترس نیست';
+    const verifiedBadge = teacher.is_verified
+      ? '<span class="academy-teacher-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> تیک آبی</span>'
+      : '';
+    const href = 'academy.html?teacher=' + encodeURIComponent(teacher.user_id);
+    return '<article class="academy-teacher-card">' +
+      '<a class="academy-teacher-card-link" href="' + href + '" aria-label="صفحه اختصاصی مدرس ' + esc(teacher.display_name) + '">' +
+        '<div class="academy-teacher-card-media">' +
+          teacherAvatarMarkup(teacher, 'academy-teacher-avatar-image') +
+          '<div class="academy-teacher-card-overlay"></div>' +
+          '<div class="academy-teacher-card-badges">' +
+            '<span class="academy-teacher-count"><i class="bi bi-collection-play" aria-hidden="true"></i> ' + countLabel + '</span>' +
+            verifiedBadge +
+          '</div>' +
+          '<div class="academy-teacher-card-name"><small>مدرس آموزشگاه انجمن</small><h3>' + esc(teacher.display_name) + '</h3></div>' +
+        '</div>' +
+        '<div class="academy-teacher-card-body">' +
+          '<strong>' + esc(teacher.expertise || 'تخصص ثبت نشده') + '</strong>' +
+          '<p>' + esc(teacher.bio || 'این مدرس آموزش‌ها و تجربه خود را با اعضای انجمن به اشتراک می‌گذارد.') + '</p>' +
+          '<span class="academy-teacher-card-action">مشاهده صفحه مدرس <i class="bi bi-arrow-left" aria-hidden="true"></i></span>' +
+        '</div>' +
+      '</a>' +
+    '</article>';
+  }
+
+  function renderTeacherDirectoryGrid() {
+    const host = $('#academyTeacherGrid');
+    if (!host) return;
+    const query = state.teacherSearch.trim().toLocaleLowerCase();
+    const items = state.teachers.filter(teacher => {
+      if (state.teacherVerifiedOnly && !teacher.is_verified) return false;
+      if (!query) return true;
+      const searchable = [teacher.display_name, teacher.expertise, teacher.bio].join(' ').toLocaleLowerCase();
+      return query.split(/\s+/).filter(Boolean).every(term => searchable.includes(term));
+    });
+    const count = $('#academyTeacherResultCount');
+    if (count) count.textContent = fa(items.length) + ' مدرس';
+    if (!items.length) {
+      host.innerHTML = state.teachers.length
+        ? '<div class="empty-state academy-teacher-empty"><i class="bi bi-search"></i><b>مدرسی پیدا نشد</b><span>عبارت جست‌وجو یا فیلتر تیک آبی را تغییر بده.</span></div>'
+        : '<div class="empty-state academy-teacher-empty"><i class="bi bi-mortarboard"></i><b>هنوز مدرسی تأیید نشده است</b><span>با تأیید درخواست تدریس اعضا، مدرس‌ها در این بخش نمایش داده می‌شوند.</span><a class="btn secondary" href="academy.html">مشاهده همه آموزش‌ها</a></div>';
+      return;
+    }
+    host.innerHTML = items.map(teacherCardMarkup).join('');
+  }
+
+  function teacherDirectoryStatsMarkup() {
+    const verifiedCount = state.teachers.filter(teacher => teacher.is_verified).length;
+    const countsKnown = state.teachers.every(teacher => Number.isInteger(teacher.course_count));
+    const courseCount = state.teachers.reduce((sum, teacher) => sum + (Number.isInteger(teacher.course_count) ? teacher.course_count : 0), 0);
+    return '<div><strong>' + fa(state.teachers.length) + '</strong><span>مدرس تأییدشده آموزشگاه</span></div>' +
+      '<div><strong>' + fa(verifiedCount) + '</strong><span>دارای تیک آبی انجمن</span></div>' +
+      '<div><strong>' + (countsKnown ? fa(courseCount) : '—') + '</strong><span>آموزش منتشرشده</span></div>';
+  }
+
+  function refreshTeacherDirectoryView() {
+    const stats = $('.academy-teacher-stats',main);
+    if (stats) stats.innerHTML = teacherDirectoryStatsMarkup();
+    renderTeacherDirectoryGrid();
+  }
+
+  function renderTeacherDirectory() {
+    state.page = 'teachers';
+    state.teacherFilter = '';
+
+    main.innerHTML =
+      '<section class="academy-hero academy-teachers-hero">' +
+        '<span class="eyebrow"><i class="bi bi-mortarboard"></i> آموزش از تجربه اعضای انجمن</span>' +
+        '<h1>مدرس‌های آموزشگاه</h1>' +
+        '<p>با مدرس‌های تأییدشده آشنا شو، تخصص و تجربه‌شان را ببین و آموزش‌های منتشرشده هرکدام را در صفحه اختصاصی‌شان دنبال کن.</p>' +
+        '<div class="hero-actions"><a class="btn" href="academy.html"><i class="bi bi-collection-play"></i> همه آموزش‌ها</a></div>' +
+      '</section>' +
+      '<section class="academy-teacher-stats" aria-label="آمار مدرس‌ها">' +
+        teacherDirectoryStatsMarkup() +
+      '</section>' +
+      '<section aria-labelledby="academyTeacherDirectoryTitle">' +
+        '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-people"></i> فهرست مدرس‌ها</span><h2 id="academyTeacherDirectoryTitle">انتخاب مدرس</h2><p>برای دیدن پروفایل و آموزش‌های هر مدرس روی کارت او بزن.</p></div><span class="result-count" id="academyTeacherResultCount"></span></div>' +
+        '<div class="academy-toolbar academy-teacher-toolbar">' +
+          '<label class="search-box"><i class="bi bi-search"></i><input id="academyTeacherSearch" type="search" maxlength="100" placeholder="جست‌وجوی نام، تخصص یا مهارت..." value="' + esc(state.teacherSearch) + '"></label>' +
+          '<label class="academy-teacher-filter"><input id="academyTeacherVerifiedOnly" type="checkbox"' + (state.teacherVerifiedOnly ? ' checked' : '') + '> فقط مدرس‌های دارای تیک آبی</label>' +
+        '</div>' +
+        '<div class="academy-teacher-grid" id="academyTeacherGrid"></div>' +
+      '</section>';
+    renderTeacherDirectoryGrid();
+  }
+
+  function renderTeacherNotFound() {
+    state.page = 'teacher';
+    main.innerHTML =
+      '<section class="empty-state academy-teacher-not-found">' +
+        '<i class="bi bi-person-x"></i><b>صفحه مدرس پیدا نشد</b>' +
+        '<span>ممکن است این مدرس دیگر در آموزشگاه فعال نباشد یا لینک صفحه نادرست باشد.</span>' +
+        '<div class="hero-actions"><a class="btn" href="academy.html?view=teachers">مشاهده مدرس‌ها</a><a class="btn secondary" href="academy.html">همه آموزش‌ها</a></div>' +
+      '</section>';
+  }
+
+  function renderTeacherProfile() {
+    const teacher = state.teacherProfile;
+    if (!teacher) {
+      renderTeacherNotFound();
+      return;
+    }
+
+    state.page = 'teacher';
+    const verifiedBadge = teacher.is_verified
+      ? '<span class="academy-teacher-profile-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> هویت تأییدشده انجمن</span>'
+      : '';
+    const courseCount = Number.isInteger(teacher.course_count) ? fa(teacher.course_count) : '—';
+    const bio = teacher.bio || 'این مدرس تجربه و مهارت‌های خود را از طریق آموزش‌های انجمن با دیگر اعضا به اشتراک می‌گذارد.';
+
+    main.innerHTML =
+      '<section class="academy-teacher-profile">' +
+        '<div class="academy-teacher-profile-top">' +
+          '<a class="academy-teacher-back" href="academy.html?view=teachers"><i class="bi bi-arrow-right"></i> بازگشت به مدرس‌ها</a>' +
+          '<a class="academy-teacher-all-courses" href="academy.html"><i class="bi bi-collection-play"></i> همه آموزش‌ها</a>' +
+        '</div>' +
+        '<div class="academy-teacher-profile-main">' +
+          '<div class="academy-teacher-profile-avatar">' + teacherAvatarMarkup(teacher, 'academy-teacher-avatar-image') + '</div>' +
+          '<div class="academy-teacher-profile-copy">' +
+            '<span class="eyebrow"><i class="bi bi-person-video3"></i> مدرس آموزشگاه انجمن</span>' +
+            '<h1>' + esc(teacher.display_name) + '</h1>' +
+            (verifiedBadge ? verifiedBadge : '') +
+            '<h2>' + esc(teacher.expertise || 'تخصص ثبت نشده') + '</h2>' +
+            '<p>' + esc(bio) + '</p>' +
+            '<div class="academy-teacher-profile-stats"><span><strong>' + courseCount + '</strong><small>آموزش منتشرشده</small></span><span><strong>' + fa(formatDate(teacher.approved_at)) + '</strong><small>تاریخ پیوستن به آموزشگاه</small></span></div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="academy-teacher-courses" aria-labelledby="academyTeacherCoursesTitle">' +
+        '<div class="section-heading"><div><span class="eyebrow"><i class="bi bi-collection-play"></i> محتوای آموزشی مدرس</span><h2 id="academyTeacherCoursesTitle">آموزش‌های ' + esc(teacher.display_name) + '</h2><p>در این بخش فقط آموزش‌های منتشرشده همین مدرس نمایش داده می‌شود.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
+        '<div class="academy-toolbar">' +
+          '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجو در آموزش‌های این مدرس..." value="' + esc(state.query) + '"></label>' +
+          categorySelectMarkup('academy-category-mobile--profile') +
+        '</div>' +
+        '<div class="course-grid" id="academyCourseGrid"></div>' +
+      '</section>';
+    renderCourseGrid();
+  }
+
+  function refreshTeacherProfileView() {
+    const teacher = state.teacherProfile;
+    if (!teacher) {
+      renderTeacherNotFound();
+      return;
+    }
+    const avatarHost = $('.academy-teacher-profile-avatar',main);
+    if (avatarHost) avatarHost.innerHTML = teacherAvatarMarkup(teacher,'academy-teacher-avatar-image');
+
+    const copy = $('.academy-teacher-profile-copy',main);
+    if (copy) {
+      const title = $('h1',copy);
+      if (title) title.textContent = teacher.display_name || 'مدرس انجمن';
+
+      const existingBadge = $('.academy-teacher-profile-verified',copy);
+      if (teacher.is_verified && !existingBadge && title) {
+        title.insertAdjacentHTML('afterend','<span class="academy-teacher-profile-verified"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> هویت تأییدشده انجمن</span>');
+      } else if (!teacher.is_verified && existingBadge) {
+        existingBadge.remove();
+      }
+
+      const expertise = $('h2',copy);
+      if (expertise) expertise.textContent = teacher.expertise || 'تخصص ثبت نشده';
+      const bio = $('p',copy);
+      if (bio) bio.textContent = teacher.bio || 'این مدرس تجربه و مهارت‌های خود را از طریق آموزش‌های انجمن با دیگر اعضا به اشتراک می‌گذارد.';
+      const stats = $('.academy-teacher-profile-stats',copy);
+      if (stats) {
+        const courseCount = Number.isInteger(teacher.course_count) ? fa(teacher.course_count) : '—';
+        stats.innerHTML = '<span><strong>' + courseCount + '</strong><small>آموزش منتشرشده</small></span>' +
+          '<span><strong>' + fa(formatDate(teacher.approved_at)) + '</strong><small>تاریخ پیوستن به آموزشگاه</small></span>';
+      }
+    }
+    const courseHeading = $('#academyTeacherCoursesTitle',main);
+    if (courseHeading) courseHeading.textContent = 'آموزش‌های ' + (teacher.display_name || 'مدرس');
+    renderCourseGrid();
+  }
+
+  function syncAcademyNavigation() {
+    const active = state.page === 'saved'
+      ? 'saved'
+      : state.page === 'mine' ? 'mine'
+        : ACADEMY_VIEW === 'courses' ? 'courses' : 'teachers';
+    document.querySelectorAll('.academy-nav [data-nav], .academy-mobile-dock [data-nav], .academy-desktop-dock [data-nav]').forEach(link => {
+      if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
   function filteredCourses() {
     const query = state.query.trim().toLocaleLowerCase();
     return state.courses.filter(course => {
+      if (state.teacherFilter && course.instructor_id !== state.teacherFilter) return false;
       if (state.category !== 'all' && course.category !== state.category) return false;
       if (state.tag && !(course.tags || []).some(tag => String(tag).toLowerCase() === state.tag.toLowerCase())) return false;
       if (!query) return true;
@@ -299,7 +779,12 @@
     const count = $('#academyResultCount');
     if (count) count.textContent = fa(items.length) + ' آموزش';
     if (!items.length) {
-      host.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="bi bi-search"></i><b>آموزشی پیدا نشد</b><span>عبارت جست‌وجو یا فیلتر دسته‌بندی را تغییر بده.</span></div>';
+      const noPublishedCourses = state.teacherFilter && state.courses.length === 0;
+      const title = noPublishedCourses ? 'هنوز آموزشی منتشر نشده است' : 'آموزشی پیدا نشد';
+      const message = noPublishedCourses
+        ? 'این مدرس هنوز آموزش عمومی و منتشرشده‌ای در آموزشگاه ندارد.'
+        : 'عبارت جست‌وجو یا فیلتر دسته‌بندی را تغییر بده.';
+      host.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="bi ' + (noPublishedCourses ? 'bi-collection-play' : 'bi-search') + '"></i><b>' + title + '</b><span>' + message + '</span></div>';
       return;
     }
     host.innerHTML = items.map(course => {
@@ -312,29 +797,39 @@
           '<h3><button type="button" data-action="open-course" data-course-id="' + esc(course.id) + '">' + esc(course.title) + '</button></h3>' +
           '<div class="course-card-description">' + esc(course.description || 'توضیحی برای این آموزش ثبت نشده است.') + '</div>' +
           '<div class="course-tags">' + tags + '</div>' +
-          '<div class="course-meta"><span><i class="bi bi-person"></i> ' + esc(state.instructors[course.instructor_id] || 'مدرس انجمن') + '</span><span>' + esc(formatDate(course.created_at)) + '</span></div>' +
+          '<div class="course-meta"><a class="academy-course-instructor-link" href="academy.html?teacher=' + encodeURIComponent(course.instructor_id) + '"><i class="bi bi-person"></i> ' + esc(state.instructors[course.instructor_id] || 'مدرس انجمن') + '</a><span>' + esc(formatDate(course.created_at)) + '</span></div>' +
           '<button type="button" class="btn secondary small full" data-action="open-course" data-course-id="' + esc(course.id) + '">مشاهده آموزش <i class="bi bi-arrow-left"></i></button>' +
         '</div>' +
       '</article>';
     }).join('');
-    $$('.course-card-cover[data-cover-path]',host).forEach(button => {
-      const path = button.dataset.coverPath;
-      if (!path || state.coverUrls[path] || state.coverLoading.has(path)) return;
-      state.coverLoading.add(path);
-      clientFor(state.activeRole).storage.from('academy-files').createSignedUrl(path,3600)
+    // Sign all missing covers in one Storage request instead of one request per card.
+    const coverButtons = $$('.course-card-cover[data-cover-path]',host);
+    const pendingPaths = Array.from(new Set(coverButtons
+      .map(button => button.dataset.coverPath)
+      .filter(path => path && !state.coverUrls[path] && !state.coverLoading.has(path))));
+    if (pendingPaths.length && publicReadClient) {
+      pendingPaths.forEach(path => state.coverLoading.add(path));
+      publicReadClient.storage.from('academy-files').createSignedUrls(pendingPaths,3600)
         .then(({data,error}) => {
-          if (error || !data || !data.signedUrl) return;
-          state.coverUrls[path] = data.signedUrl;
-          if (!button.isConnected) return;
-          const image = document.createElement('img');
-          image.src = data.signedUrl;
-          image.alt = '';
-          image.loading = 'lazy';
-          button.prepend(image);
+          if (error) throw error;
+          (data || []).forEach((item,index) => {
+            const path = item.path || pendingPaths[index];
+            if (item.signedUrl) state.coverUrls[path] = item.signedUrl;
+          });
+          // The grid may have been re-rendered while URLs were being signed.
+          $$('.course-card-cover[data-cover-path]',main).forEach(button => {
+            const url = state.coverUrls[button.dataset.coverPath];
+            if (!url || button.querySelector('img')) return;
+            const image = document.createElement('img');
+            image.src = url;
+            image.alt = '';
+            image.loading = 'lazy';
+            button.prepend(image);
+          });
         })
-        .catch(error => console.warn('Academy cover image:',error))
-        .finally(() => state.coverLoading.delete(path));
-    });
+        .catch(error => console.warn('Academy cover images:',error))
+        .finally(() => pendingPaths.forEach(path => state.coverLoading.delete(path)));
+    }
   }
 
   function applicationFormMarkup() {
@@ -617,6 +1112,7 @@
       return;
     }
     state.page = 'saved';
+    syncAcademyNavigation();
     main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت فهرست شخصی...</p></section>';
     const client = clientFor(state.activeRole);
     const [savedResult, bookmarkResult] = await Promise.all([
@@ -1028,9 +1524,26 @@
   }
 
   async function loadLanding() {
-    main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
-    await loadCourses();
-    renderHome();
+    const cached = readPublicCache('courses');
+    const hasCachedCourses = applyCachedCourses(cached);
+    if (hasCachedCourses) {
+      renderHome();
+      setSyncStatus('آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...', 0);
+    } else {
+      main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
+    }
+    try {
+      await loadCourses();
+      if (state.page === 'home') {
+        if (hasCachedCourses) renderCourseGrid();
+        else renderHome();
+      }
+      setSyncStatus(hasCachedCourses ? 'اطلاعات آموزش‌ها به‌روز شد.' : '', hasCachedCourses ? 1800 : 0);
+    } catch (error) {
+      if (!hasCachedCourses) throw error;
+      console.warn('Academy background course refresh failed:', error);
+      setSyncStatus('اتصال برقرار نشد؛ آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود.', 4500);
+    }
   }
 
   function handleClick(event) {
@@ -1071,6 +1584,20 @@
     else if (action === 'toggle-bookmark') togglePrivateList('academy_bookmarks','bookmark').catch(showError);
   }
 
+
+  document.addEventListener('error', event => {
+    const image = event.target;
+    if (!image || !image.matches || !image.matches('.academy-teacher-avatar-image')) return;
+    const host = image.parentElement;
+    if (!host || host.querySelector('.academy-teacher-avatar-fallback')) return;
+    image.remove();
+    const fallback = document.createElement('span');
+    fallback.className = 'academy-teacher-avatar-fallback';
+    fallback.setAttribute('aria-hidden', 'true');
+    fallback.textContent = teacherInitials(image.alt);
+    host.insertBefore(fallback, host.firstChild);
+  }, true);
+
   document.addEventListener('click', event => {
     handleClick(event);
     if (event.target.matches('[data-modal-backdrop]')) closeModal();
@@ -1080,6 +1607,9 @@
     if (event.target.id === 'academySearch') {
       state.query = event.target.value || '';
       renderCourseGrid();
+    } else if (event.target.id === 'academyTeacherSearch') {
+      state.teacherSearch = event.target.value || '';
+      renderTeacherDirectoryGrid();
     }
   });
 
@@ -1087,7 +1617,11 @@
     if (event.target.id === 'academyCategory') {
       state.category = event.target.value || 'all';
       state.tag = '';
-      renderHome();
+      if (state.page === 'teacher') renderCourseGrid();
+      else renderHome();
+    } else if (event.target.id === 'academyTeacherVerifiedOnly') {
+      state.teacherVerifiedOnly = event.target.checked;
+      renderTeacherDirectoryGrid();
     }
   });
 
@@ -1135,10 +1669,19 @@
 
   async function init() {
     if (!window.supabase || !window.supabase.createClient) {
-      main.innerHTML = '<div class="empty-state"><b>کتابخانه اتصال بارگذاری نشد</b><span>صفحه را دوباره بارگذاری کن.</span></div>';
+      main.innerHTML = '<div class="empty-state"><b>کتابخانه اتصال بارگذاری نشد</b><span>کتابخانه موردنیاز بارگذاری نشد؛ اتصال اینترنت را بررسی کن.</span></div>';
       return;
     }
     const preferred = activeRoleFromStorage();
+    // Public content is fetched with anon permissions; user sessions are checked independently.
+    publicReadClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+      auth:{
+        storageKey:'ec-public-read-academy-v1',
+        persistSession:false,
+        autoRefreshToken:false,
+        detectSessionInUrl:false
+      }
+    });
     ROLES.forEach(role => {
       clients[role] = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
         auth:{
@@ -1149,15 +1692,96 @@
         }
       });
     });
+
+    // Never let account/session checks delay public cached content.
+    const authTask = initializeAuth().catch(error => {
+      console.warn('Academy account initialization failed:',error);
+      syncAccount();
+    });
+    syncAcademyNavigation();
+
     try {
-      await initializeAuth();
-      await loadLanding();
+      if (ACADEMY_VIEW === 'teachers') {
+        const cached = readPublicCache('teachers');
+        const hasCached = applyCachedTeacherDirectory(cached);
+        if (hasCached) {
+          renderTeacherDirectory();
+          setSyncStatus('آخرین فهرست ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...', 0);
+        } else {
+          main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت فهرست مدرس‌ها...</p></section>';
+        }
+        try {
+          await loadTeacherDirectory();
+          if (state.page === 'teachers') {
+            if (hasCached) refreshTeacherDirectoryView();
+            else renderTeacherDirectory();
+          }
+          setSyncStatus(hasCached ? 'فهرست مدرس‌ها به‌روز شد.' : '', hasCached ? 1800 : 0);
+        } catch (error) {
+          if (!hasCached) throw error;
+          console.warn('Academy background teacher refresh failed:',error);
+          setSyncStatus('اتصال برقرار نشد؛ آخرین فهرست ذخیره‌شده نمایش داده می‌شود.',4500);
+        }
+      } else if (ACADEMY_VIEW === 'teacher') {
+        const cached = readPublicCache('teacher:' + TEACHER_ID);
+        const hasCached = applyCachedTeacherProfile(cached);
+        if (hasCached) {
+          renderTeacherProfile();
+          setSyncStatus('آخرین صفحه ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...',0);
+        } else {
+          main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت صفحه مدرس...</p></section>';
+        }
+        try {
+          await loadTeacherProfile(TEACHER_ID);
+          if (state.page === 'teacher') {
+            if (hasCached) refreshTeacherProfileView();
+            else renderTeacherProfile();
+          }
+          setSyncStatus(hasCached ? 'صفحه مدرس به‌روز شد.' : '',hasCached ? 1800 : 0);
+        } catch (error) {
+          if (!hasCached) throw error;
+          console.warn('Academy background teacher profile refresh failed:',error);
+          setSyncStatus('اتصال برقرار نشد؛ آخرین صفحه ذخیره‌شده نمایش داده می‌شود.',4500);
+        }
+      } else if (ACADEMY_VIEW === 'not-found') {
+        renderTeacherNotFound();
+      } else {
+        const cached = readPublicCache('courses');
+        const hasCached = applyCachedCourses(cached);
+        if (hasCached) {
+          renderHome();
+          setSyncStatus('آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود؛ در حال بررسی نسخه جدید...',0);
+        } else {
+          main.innerHTML = '<section class="academy-loading-state"><span class="loading-spinner"></span><p>در حال دریافت آخرین آموزش‌ها...</p></section>';
+        }
+        try {
+          await loadCourses();
+          if (state.page === 'home') {
+            if (hasCached) renderCourseGrid();
+            else renderHome();
+          }
+          setSyncStatus(hasCached ? 'اطلاعات آموزش‌ها به‌روز شد.' : '',hasCached ? 1800 : 0);
+        } catch (error) {
+          if (!hasCached) throw error;
+          console.warn('Academy background course refresh failed:',error);
+          setSyncStatus('اتصال برقرار نشد؛ آخرین اطلاعات ذخیره‌شده نمایش داده می‌شود.',4500);
+        }
+      }
     } catch (error) {
       console.error(error);
+      const errorMessage = error && error.message ? error.message : 'خطای نامشخصی رخ داد.';
+      const errorCode = error && error.code ? String(error.code) : '';
+      const missingSchema = errorCode === '42P01' || errorCode === '42703' ||
+        /relation .* does not exist|column .* does not exist|schema cache/i.test(errorMessage);
+      const diagnosticHint = missingSchema
+        ? 'به‌نظر می‌رسد بخشی از ساختار دیتابیس آموزش‌ها وجود ندارد یا در schema cache در دسترس نیست؛ migration مربوط به آموزش‌ها را بررسی کن.'
+        : 'این خطا لزوماً به migration مربوط نیست. جزئیات فنی آن در Console مرورگر ثبت شده است.';
       main.innerHTML = '<div class="empty-state"><i class="bi bi-cloud-slash"></i><b>دریافت اطلاعات آموزش‌ها ممکن نشد</b><span>' +
-        esc(error.message || 'ابتدا فایل database/academy.sql را در SQL Editor سوپابیس اجرا کن.') +
-        '</span><p class="panel-note">برای فعال‌شدن این بخش، ابتدا migration آموزش‌ها و Storage را در Supabase اجرا کن.</p><a class="btn secondary" href="index.html">بازگشت به انجمن</a></div>';
+        esc(errorMessage) +
+        '</span><p class="panel-note">' + esc(diagnosticHint) + '</p><a class="btn secondary" href="index.html">بازگشت به انجمن</a></div>';
     }
+    // Authentication continues independently; its result updates the account controls and CTA.
+    await authTask;
   }
 
   init();

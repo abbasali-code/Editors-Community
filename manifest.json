@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#F8FAFC",
-  "theme_color": "#FACC15",
+  "background_color": "#F5F2EA",
+  "theme_color": "#E7B84B",
   "categories": [
     "education",
     "social",

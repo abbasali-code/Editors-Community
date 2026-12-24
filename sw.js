@@ -1,5 +1,5 @@
 /* Editors Community — versioned offline cache + push notifications */
-const APP_VERSION = '20261221.1';
+const APP_VERSION = '20261224.1';
 const CACHE_PREFIX = 'ec-static-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
@@ -70,12 +70,13 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // The redesigned sub-app owns its own deeper service-worker scope.
-  // Never let the parent app serve a cached main-shell document or assets there.
-  const redesignedPath = new URL('./redesigned/', self.registration.scope).pathname;
-  if (url.pathname === redesignedPath.slice(0, -1) || url.pathname.startsWith(redesignedPath)) return;
-
   if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // Always refresh the bootstrap script so stale HTML cannot keep the old recovery logic.
+  if (url.pathname === new URL('./cache.js', self.registration.scope).pathname) {
     event.respondWith(networkFirst(request));
     return;
   }
