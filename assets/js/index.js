@@ -476,7 +476,7 @@ function applyTheme(){
   $("#fCopy").textContent = "© " + fa(new Date().getFullYear()) + " " + CFG.brand + " — " + CFG.footer.copy;
   $("#fBadge").textContent = T("footerBadge");
   $("#fContact").innerHTML = "";
-  $("#fContact").insertAdjacentHTML("beforeend", `<a href="https://rubika.ir/Sobhan12546" target="_blank" rel="noopener">پشتیبانی اصلی در روبیکا: @Sobhan12546</a><a href="https://rubika.ir/Mr_Rezu" target="_blank" rel="noopener">پشتیبان دوم در روبیکا: @Mr_Rezu</a><a href="https://eitaa.com/Abbas_agha4933" target="_blank" rel="noopener">پشتیبانی فنی سایت در ایتا: @Abbas_agha4933</a>`);
+  $("#fContact").insertAdjacentHTML("beforeend", `<a href="https://rubika.ir/Sobhan12546" target="_blank" rel="noopener noreferrer"><span class="ec-contact-link-title">پشتیبانی اصلی در روبیکا</span><b class="ec-contact-link-handle">@Sobhan12546</b></a><a href="https://rubika.ir/Mr_Rezu" target="_blank" rel="noopener noreferrer"><span class="ec-contact-link-title">پشتیبان دوم در روبیکا</span><b class="ec-contact-link-handle">@Mr_Rezu</b></a><a href="https://eitaa.com/Abbas_agha4933" target="_blank" rel="noopener noreferrer"><span class="ec-contact-link-title">پشتیبانی فنی سایت در ایتا</span><b class="ec-contact-link-handle">@Abbas_agha4933</b></a>`);
   document.title = CFG.brand + " | " + CFG.brandSub;
   renderNav();
 }
