@@ -674,3 +674,226 @@ body.ec-academy-shell .academy-hero-v4{
   .ec-home-v4-path:hover,.ec-home-v4-members .ec-home-v3-member:hover,.ec-home-v4-services .ec-home-v3-service:hover,
   .ec-news-card:hover,.academy-course-section .course-card:hover{transform:none!important}
 }
+
+
+/* Accessibility repair — WCAG AA contrast, keyboard focus and readable type */
+:root{
+  --ec-a11y-orange:#A33D0B;
+  --ec-a11y-focus:#164E9C;
+}
+
+/* White text is reserved for the deeper orange surfaces; bright orange uses ink text. */
+.ec-home-v4-hero,
+.ec-directory-hero,
+.ec-project-hero,
+.academy-hero-v4,
+.ec-home-v4-social-panel,
+.ec-site-footer,
+.ec-footer-main,
+.ec-footer-connect,
+.ec-directory-snapshot{
+  background:#A33D0B!important;
+  color:#FFFFFF!important;
+}
+.ec-home-v4-hero,
+.ec-directory-hero,
+.ec-project-hero,
+.academy-hero-v4,
+.ec-home-v4-social-panel,
+.ec-site-footer,
+.ec-footer-main,
+.ec-footer-connect,
+.ec-directory-snapshot{
+  color:#FFFFFF!important;
+}
+.ec-home-v4-copy h1,
+.ec-home-v4-copy h1 em,
+.ec-home-v4-copy>p,
+.ec-home-v4-kicker,
+.ec-home-v4-trust,
+.ec-home-v4-trust i,
+.ec-directory-hero h1,
+.ec-project-hero h1,
+.ec-directory-hero h1 em,
+.ec-project-hero h1 em,
+.ec-directory-hero-copy>p,
+.ec-project-hero>div:first-child>p,
+.academy-hero-v4 h1,
+.academy-hero-v4 .eyebrow,
+.academy-hero-v4 p,
+.ec-home-v4-social-panel h2,
+.ec-home-v4-social-panel>p,
+.ec-home-v4-socials .ec-home-v3-social,
+.ec-home-v4-socials .ec-home-v3-social strong,
+.ec-home-v4-socials .ec-home-v3-social small,
+.ec-footer-connect h2,
+.ec-footer-connect p,
+.ec-footer-eyebrow,
+.ec-footer-column h3,
+.ec-footer-about>p,
+.ec-footer-column a,
+.ec-footer-brand-copy small,
+.ec-footer-contact-list a,
+.ec-footer-bottom{
+  color:#FFFFFF!important;
+}
+.ec-home-v4-primary,
+.ec-home-v4-secondary,
+.ec-home-v4-float-label,
+.ec-home-v4-artboard-tile,
+.ec-home-v4-artboard-tile:last-child{
+  color:#28231F!important;
+}
+.ec-home-v4-primary,
+.ec-home-v4-secondary{
+  background:#FFFFFF!important;
+  border-color:#FFFFFF!important;
+}
+.ec-home-v4-secondary:hover,.ec-home-v4-primary:hover{
+  background:#FFF0E6!important;
+  color:#28231F!important;
+}
+.ec-home-v4-artboard-poster,
+.academy-hero-art:before,
+.ec-footer-social-icon,
+.ec-footer-brand-mark{
+  background:#A33D0B!important;
+}
+.ec-home-v4-float-label i,
+.ec-home-v4-pillars .ec-home-v3-pillar>span,
+.ec-home-v4-feedback-panel .ec-feedback-form button,
+.ec-site-login-link,
+.ec-home-v4-members .ec-home-v3-member-proof,
+.ec-home-v4-metrics .ec-home-v3-stat strong,
+.ec-home-v4-eyebrow,
+.ec-home-v4-section-head .ec-home-v3-text-link,
+.ec-page-v2-kicker,
+.ec-home-v3-eyebrow,
+.ec-back-link,
+.ec-page .eyebrow,
+.ec-news-copy .ec-text-link,
+.ec-news-kind,
+.ec-project-profession,
+.ec-rank-number,
+.ec-home-v4-path-icon,
+.ec-home-v4-services .ec-home-v3-service-index,
+.ec-home-v4-members .ec-home-v3-member-avatar,
+.ec-directory-page .ec-member-avatar,
+.ec-project-member-icon,
+.ec-project-gate-icon,
+.ec-directory-page .ec-member-role,
+.ec-directory-page .ec-member-description,
+.ec-directory-page .ec-member-tags em,
+.ec-directory-page .ec-member-meta>span,
+.ec-directory-page .ec-member-open,
+.ec-directory-page .ec-member-admin,
+.ec-news-meta,
+.ec-news-copy p,
+.ec-project-description,
+.academy-learning-workspace .chip.active,
+.academy-learning-workspace .chip:hover,
+.academy-main .lesson-item.active{
+  color:#A33D0B!important;
+}
+.ec-site-login-link,
+.ec-home-v4-feedback-panel .ec-feedback-form button,
+.ec-home-v4-pillars .ec-home-v3-pillar>span,
+.ec-home-v4-float-label i,
+.ec-home-v4-metrics .ec-home-v3-stat strong{
+  color:#28231F!important;
+}
+.ec-site-login-link,
+.ec-home-v4-feedback-panel .ec-feedback-form button,
+.ec-directory-type-switch button.is-active,
+.ec-project-apply,
+.ec-page .btn:not(.g),
+.ec-page-v2 .btn:not(.g),
+.ec-news-filters .chip.on,
+.ec-news-filters .chip.active,
+.academy-main .btn{
+  background:#F07832!important;
+  border-color:#F07832!important;
+  color:#28231F!important;
+}
+.ec-home-v4-artboard-poster{background:#A33D0B!important;color:#FFFFFF!important}
+.ec-home-v4-artboard-poster *{color:#FFFFFF!important}
+.ec-home-v4-social-panel{background:#A33D0B!important}
+.ec-site-footer,.ec-footer-main,.ec-footer-connect{background:#A33D0B!important}
+.ec-footer-social-icon,.ec-footer-brand-mark{background:#FFFFFF!important;color:#A33D0B!important}
+.ec-directory-snapshot{background:#A33D0B!important}
+.ec-directory-join{color:#FFFFFF!important}
+.ec-directory-snapshot strong{color:#FFFFFF!important}
+.ec-news-kind,.ec-project-profession,.ec-rank-number{
+  background:#FFF0E6!important;color:#A33D0B!important;
+}
+.ec-home-v4-path-icon,.ec-home-v4-services .ec-home-v3-service-index,
+.ec-home-v4-members .ec-home-v3-member-avatar,.ec-directory-page .ec-member-avatar,
+.ec-project-member-icon,.ec-project-gate-icon{
+  background:#FFF0E6!important;color:#A33D0B!important;
+}
+.ec-home-v4-pillars .ec-home-v3-pillar>span,
+.ec-home-v4-float-label i{
+  background:#F07832!important;color:#28231F!important;
+}
+.ec-home-v4-feedback-panel .ec-feedback-form button{
+  background:#F07832!important;border-color:#F07832!important;color:#28231F!important;
+}
+.ec-home-v4-metrics .ec-home-v3-stat strong{color:#A33D0B!important}
+.ec-home-v4-members .ec-home-v3-member-proof{color:#A33D0B!important}
+.ec-home-v4-eyebrow,.ec-home-v4-section-head .ec-home-v3-text-link,
+.ec-page-v2-kicker,.ec-home-v3-eyebrow,.ec-back-link,.ec-page .eyebrow,
+.ec-news-copy .ec-text-link,.ec-directory-page .ec-member-role,
+.ec-directory-page .ec-member-open,.ec-directory-page .ec-member-admin,
+.academy-learning-workspace .chip.active,.academy-learning-workspace .chip:hover,
+.academy-main .lesson-item.active{
+  color:#A33D0B!important;
+}
+.ec-site-login-link{background:#F07832!important;color:#28231F!important}
+.ec-academy-shell .academy-hero-v4{background:#A33D0B!important}
+.academy-hero-v4 .btn{background:#FFFFFF!important;color:#28231F!important}
+.academy-hero-v4 .btn.secondary{background:#FFFFFF!important;color:#28231F!important;border-color:#FFFFFF!important}
+.academy-main .btn{background:#F07832!important;color:#28231F!important}
+.ec-macos-dock .ec-dock-item.is-active,
+.ec-macos-dock .ec-dock-item[aria-current="page"]{
+  background:#F07832!important;border-color:#F07832!important;color:#28231F!important;
+}
+@media(max-width:900px){
+  .ec-floating-nav.ec-macos-dock .ec-dock-item.is-active,
+  .ec-floating-nav.ec-macos-dock .ec-dock-item[aria-current="page"]{
+    background:#FFF0E6!important;color:#A33D0B!important;
+  }
+}
+
+/* Clear, consistent keyboard focus on every interactive element. */
+body.ec-community-shell :focus-visible,
+body.ec-academy-shell :focus-visible{
+  outline:3px solid #164E9C!important;
+  outline-offset:3px!important;
+  box-shadow:0 0 0 2px #FFFFFF!important;
+}
+
+/* Prevent undersized supporting text, especially in the mobile layout. */
+.ec-home-v4-kicker,.ec-home-v4-trust,.ec-home-v4-artboard-poster span,
+.ec-home-v4-artboard-tile small,.ec-home-v4-float-label,
+.ec-home-v4-metrics .ec-home-v3-stat span,.ec-home-v4-eyebrow,
+.ec-home-v4-section-head p,.ec-home-v4-path small,.ec-home-v4-about-copy>p,
+.ec-home-v4-pillars .ec-home-v3-pillar p,.ec-home-v4-services .ec-home-v3-service p,
+.ec-home-v4-members .ec-home-v3-member-copy small,.ec-home-v4-members .ec-home-v3-member-proof,
+.ec-home-v4-social-panel>p,.ec-home-v4-socials .ec-home-v3-social small,
+.ec-page-head p,.ec-directory-page .ec-member-role,.ec-directory-page .ec-member-description,
+.ec-directory-page .ec-member-tags em,.ec-directory-page .ec-member-meta>span,
+.ec-directory-page .ec-member-open,.ec-directory-page .ec-member-admin,
+.ec-project-description,.ec-news-meta,.ec-news-copy p,.ec-article-body,
+.ec-footer-about>p,.ec-footer-column a,.ec-footer-brand-copy small,
+.ec-footer-contact-list a,.ec-footer-bottom,.academy-hero-v4 p,
+.academy-course-section .course-card-description{
+  font-size:12px!important;
+}
+.ec-macos-dock .ec-dock-label,
+.ec-floating-nav.ec-macos-dock .ec-dock-label{font-size:11px!important}
+.ec-site-login-link{min-height:40px!important;padding-inline:14px!important;font-size:12px!important}
+@media(max-width:640px){
+  .ec-site-login-link{min-height:40px!important;font-size:12px!important}
+  .ec-macos-dock .ec-dock-label,
+  .ec-floating-nav.ec-macos-dock .ec-dock-label{font-size:11px!important}
+}
