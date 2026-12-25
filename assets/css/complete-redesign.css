@@ -1082,3 +1082,45 @@ body.ec-academy-shell :focus-visible{
   }
   .ec-site-footer #fCopy{font-size:13px!important}
 }
+
+
+/* HOME hero — replace the typographic mockup with a focused creative-work illustration. */
+.ec-home-v4-artboard.ec-creative-visual{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  perspective:none!important;
+}
+.ec-home-v4-artboard.ec-creative-visual .ec-creative-scene{
+  display:block!important;
+  width:min(100%,620px)!important;
+  height:auto!important;
+  max-height:510px!important;
+  margin:0 auto!important;
+  object-fit:contain!important;
+  border:0!important;
+  border-radius:28px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 22px 32px rgba(72,43,27,.13))!important;
+  transform:none!important;
+}
+@media(max-width:1050px){
+  .ec-home-v4-artboard.ec-creative-visual{min-height:0!important}
+  .ec-home-v4-artboard.ec-creative-visual .ec-creative-scene{max-height:none!important}
+}
+@media(max-width:900px){
+  .ec-home-v4-artboard.ec-creative-visual{
+    width:min(100%,620px)!important;
+    min-height:0!important;
+    margin:0 auto!important;
+  }
+}
+@media(max-width:640px){
+  .ec-home-v4-artboard.ec-creative-visual{width:100%!important;margin:4px auto 0!important}
+  .ec-home-v4-artboard.ec-creative-visual .ec-creative-scene{width:100%!important;border-radius:20px!important}
+}
