@@ -149,16 +149,8 @@
             '</div>'+
             '<div class="ec-home-v4-trust"><i class="bi bi-shield-check" aria-hidden="true"></i><span>فعال‌شدن حساب‌ها و پروفایل‌ها پس از بررسی مدیر انجام می‌شود.</span></div>'+
           '</div>'+
-          '<div class="ec-home-v4-artboard" role="img" aria-label="ترکیبی گرافیکی از نمونه‌کارها و ابزارهای خلاقیت">'+
-            '<div class="ec-home-v4-artboard-frame">'+
-              '<div class="ec-home-v4-artboard-top"><span>EC / CREATIVE NETWORK</span><span class="ec-home-v4-artboard-dots"><i></i><i></i><i></i></span></div>'+
-              '<div class="ec-home-v4-artboard-main">'+
-                '<div class="ec-home-v4-artboard-poster"><small>DESIGN COMMUNITY · 2026</small><strong>MAKE<br>YOUR<br>MARK.</strong><span>مهارت، تجربه، همکاری</span></div>'+
-                '<div class="ec-home-v4-artboard-side"><div class="ec-home-v4-artboard-tile"><strong>01—03</strong><small>LEARN / CREATE / CONNECT</small></div><div class="ec-home-v4-artboard-tile"><strong>EC.</strong><small>YOUR NEXT CREATIVE STEP</small></div></div>'+
-              '</div>'+
-            '</div>'+
-            '<div class="ec-home-v4-float-label one"><i class="bi bi-stars"></i><span>شبکهٔ تخصصی خلاق‌ها</span></div>'+
-            '<div class="ec-home-v4-float-label two"><i class="bi bi-check2-circle"></i><span>پروفایل تأییدشده</span></div>'+
+          '<div class="ec-home-v4-artboard ec-creative-visual" role="img" aria-label="تصویرسازی فضای کار خلاق شامل طراحی، تولید محتوا و همکاری اعضای انجمن">'+
+            '<img class="ec-creative-scene" src="./assets/img/creative-community-scene.svg?v=20261225.5" alt="" width="640" height="520" loading="eager" decoding="async">'+
           '</div>'+
         '</section>'+
         '<div class="ec-home-v4-metrics" aria-label="آمار انجمن">'+statMarkup+'</div>'+
