@@ -136,67 +136,63 @@
       '</a>'
     ).join("");
 
-    app().innerHTML=
-      '<main class="ec-home-v3">'+
-        '<section class="ec-home-v3-hero" aria-labelledby="ecHomeV3Title">'+
-          '<div class="ec-home-v3-hero-copy">'+
-            '<div class="ec-home-v3-brandline">'+
-              '<span class="ec-home-v3-brand-mark"><i class="bi bi-stars" aria-hidden="true"></i></span>'+
-              '<span><small>جامعهٔ تخصصی خلاق‌ها</small><strong>انجمن ادیتوران طراحی</strong></span>'+
-              '<span class="ec-home-v3-live"><i aria-hidden="true"></i> در حال رشد</span>'+
+    app().innerHTML =
+      '<div class="ec-home-v4">'+
+        '<section class="ec-home-v4-hero" aria-labelledby="ecHomeV4Title">'+
+          '<div class="ec-home-v4-copy">'+
+            '<span class="ec-home-v4-kicker">جامعهٔ حرفه‌ای ادیتورها و خلاق‌ها</span>'+
+            '<h1 id="ecHomeV4Title">مهارتت را به <em>فرصت تبدیل کن.</em></h1>'+
+            '<p>پروفایل حرفه‌ای بساز، نمونه‌کارت را به نمایش بگذار و در یک شبکهٔ تخصصی با ادیتورها، مدرس‌ها و کارفرماها ارتباط بگیر.</p>'+
+            '<div class="ec-home-v4-actions">'+
+              '<a class="ec-home-v4-primary" href="#/join/editor">عضویت به‌عنوان ادیتور <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
+              '<a class="ec-home-v4-secondary" href="#/join/employer">ثبت درخواست کارفرما <i class="bi bi-plus-lg" aria-hidden="true"></i></a>'+
             '</div>'+
-            '<span class="ec-home-v3-kicker">مهارتت را معرفی کن؛ مسیر تازه‌ای بساز</span>'+
-            '<h1 id="ecHomeV3Title">جایی برای دیده‌شدن<br><em>توانایی‌های تو.</em></h1>'+
-            '<p>پروفایل حرفه‌ای بساز، نمونه‌کارت را به نمایش بگذار و با جامعه‌ای از ادیتورها و کارفرماها برای همکاری‌های تازه ارتباط بگیر.</p>'+
-            '<div class="ec-home-v3-actions">'+
-              '<a class="ec-home-v3-primary" href="#/join/editor">عضویت به‌عنوان ادیتور <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
-              '<a class="ec-home-v3-secondary" href="#/join/employer">ثبت درخواست کارفرما <i class="bi bi-plus-lg" aria-hidden="true"></i></a>'+
-            '</div>'+
-            '<div class="ec-home-v3-trust"><i class="bi bi-shield-check" aria-hidden="true"></i><span>حساب‌ها و پروفایل‌ها پس از بررسی مدیر فعال می‌شوند.</span></div>'+
+            '<div class="ec-home-v4-trust"><i class="bi bi-shield-check" aria-hidden="true"></i><span>فعال‌شدن حساب‌ها و پروفایل‌ها پس از بررسی مدیر انجام می‌شود.</span></div>'+
           '</div>'+
-          '<aside class="ec-home-v3-stats" aria-label="آمار انجمن">'+
-            '<div class="ec-home-v3-stats-heading"><span>انجمن در یک نگاه</span><i class="bi bi-bar-chart-line" aria-hidden="true"></i></div>'+
-            '<p>جامعه‌ای برای معرفی تخصص، یادگیری و همکاری حرفه‌ای.</p>'+
-            '<div class="ec-home-v3-stats-grid">'+statMarkup+'</div>'+
-            '<a class="ec-home-v3-stats-link" href="#/directory">آشنایی با اعضای انجمن <i class="bi bi-arrow-left" aria-hidden="true"></i></a>'+
-          '</aside>'+
-        '</section>'+
-
-        '<section class="ec-home-v3-section ec-home-v3-start">'+
-          '<div class="ec-home-v3-section-head"><div><span class="ec-home-v3-eyebrow">شروع سریع</span><h2>از کجا شروع می‌کنی؟</h2><p>مسیر مناسب خودت را انتخاب کن و وارد انجمن شو.</p></div></div>'+
-          '<div class="ec-home-v3-start-grid">'+
-            '<a href="#/directory" class="ec-home-v3-start-card"><span class="ec-home-v3-start-icon"><i class="bi bi-people" aria-hidden="true"></i></span><span><strong>شناخت اعضا</strong><small>پروفایل ادیتورها و کارفرماها را ببین.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
-            '<a href="#/projects" class="ec-home-v3-start-card"><span class="ec-home-v3-start-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span><span><strong>فرصت‌های همکاری</strong><small>پروژه‌های منتشرشده را بررسی کن.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
-            '<a href="academy.html" class="ec-home-v3-start-card"><span class="ec-home-v3-start-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span><span><strong>آموزش‌های انجمن</strong><small>مهارت‌های تازه یاد بگیر و رشد کن.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+          '<div class="ec-home-v4-artboard" role="img" aria-label="ترکیبی گرافیکی از نمونه‌کارها و ابزارهای خلاقیت">'+
+            '<div class="ec-home-v4-artboard-frame">'+
+              '<div class="ec-home-v4-artboard-top"><span>EC / CREATIVE NETWORK</span><span class="ec-home-v4-artboard-dots"><i></i><i></i><i></i></span></div>'+
+              '<div class="ec-home-v4-artboard-main">'+
+                '<div class="ec-home-v4-artboard-poster"><small>DESIGN COMMUNITY · 2026</small><strong>MAKE<br>YOUR<br>MARK.</strong><span>مهارت، تجربه، همکاری</span></div>'+
+                '<div class="ec-home-v4-artboard-side"><div class="ec-home-v4-artboard-tile"><strong>01—03</strong><small>LEARN / CREATE / CONNECT</small></div><div class="ec-home-v4-artboard-tile"><strong>EC.</strong><small>YOUR NEXT CREATIVE STEP</small></div></div>'+
+              '</div>'+
+            '</div>'+
+            '<div class="ec-home-v4-float-label one"><i class="bi bi-stars"></i><span>شبکهٔ تخصصی خلاق‌ها</span></div>'+
+            '<div class="ec-home-v4-float-label two"><i class="bi bi-check2-circle"></i><span>پروفایل تأییدشده</span></div>'+
           '</div>'+
         '</section>'+
-
-        '<section class="ec-home-v3-section ec-home-v3-about" id="about">'+
-          '<div class="ec-home-v3-about-copy"><span class="ec-home-v3-eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"جامعه‌ای برای رشد و همکاری")+'</h2><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></div>'+
-          '<div class="ec-home-v3-pillars">'+pillarMarkup+'</div>'+
+        '<div class="ec-home-v4-metrics" aria-label="آمار انجمن">'+statMarkup+'</div>'+
+        '<section class="ec-home-v4-section">'+
+          '<div class="ec-home-v4-section-head"><div><span class="ec-home-v4-eyebrow">مسیرهای ورود</span><h2>از همین‌جا شروع کن.</h2><p>برای هر هدف، یک مسیر روشن در انجمن وجود دارد.</p></div></div>'+
+          '<div class="ec-home-v4-paths">'+
+            '<a href="#/directory" class="ec-home-v4-path"><span class="ec-home-v4-path-icon"><i class="bi bi-people" aria-hidden="true"></i></span><span><strong>شبکهٔ اعضا</strong><small>ادیتورها و کارفرماهای فعال را پیدا کن.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+            '<a href="#/projects" class="ec-home-v4-path"><span class="ec-home-v4-path-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span><span><strong>فرصت‌های همکاری</strong><small>پروژه‌های متناسب با تخصصت را ببین.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+            '<a href="academy.html" class="ec-home-v4-path"><span class="ec-home-v4-path-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span><span><strong>آموزشگاه انجمن</strong><small>از تجربهٔ اعضا یاد بگیر و آموزش بده.</small></span><i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>'+
+          '</div>'+
         '</section>'+
-
-        '<section class="ec-home-v3-section" id="services">'+
-          '<div class="ec-home-v3-section-head"><div><span class="ec-home-v3-eyebrow">زمینه‌های فعالیت</span><h2>تخصص‌های متنوع، کنار هم</h2><p>از طراحی گرافیک تا توسعهٔ وب؛ هر مهارتی جای خودش را دارد.</p></div><a class="ec-home-v3-text-link" href="#/directory">مشاهدهٔ اعضا <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
-          '<div class="ec-home-v3-services">'+serviceMarkup+'</div>'+
+        '<section class="ec-home-v4-section ec-home-v4-about" id="about">'+
+          '<div class="ec-home-v4-about-copy"><span class="ec-home-v4-eyebrow">دربارهٔ انجمن</span><h2>'+esc(CFG.about?.title||"جامعه‌ای برای رشد و همکاری")+'</h2><p>'+esc(CFG.about?.text||"انجمن ادیتوران طراحی بستری برای معرفی تخصص‌ها، رشد مهارت‌ها و شکل‌گیری همکاری‌های حرفه‌ای است.")+'</p></div>'+
+          '<div class="ec-home-v4-pillars">'+pillarMarkup+'</div>'+
         '</section>'+
-
-        '<section class="ec-home-v3-section ec-home-v3-featured">'+
-          '<div class="ec-home-v3-section-head"><div><span class="ec-home-v3-eyebrow">اعتماد و اعتبار</span><h2>اعضای تأییدشده</h2><p>با تعدادی از اعضایی آشنا شو که هویت حرفه‌ای آن‌ها تأیید شده است.</p></div><a class="ec-home-v3-text-link" href="#/directory">همهٔ اعضا <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
-          '<div class="ec-home-v3-members">'+memberMarkup+'</div>'+
+        '<section class="ec-home-v4-section" id="services">'+
+          '<div class="ec-home-v4-section-head"><div><span class="ec-home-v4-eyebrow">حوزه‌های تخصصی</span><h2>هر مهارتی، یک جایگاه.</h2><p>تخصص‌های متنوع را ببین و افراد مناسب برای همکاری را پیدا کن.</p></div><a class="ec-home-v3-text-link" href="#/directory">مشاهدهٔ اعضا <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
+          '<div class="ec-home-v4-services">'+serviceMarkup+'</div>'+
         '</section>'+
-
-        '<section class="ec-home-v3-section ec-home-v3-community">'+
-          '<div class="ec-home-v3-social-panel"><span class="ec-home-v3-eyebrow">همراه انجمن</span><h2>از مسیرهای رسمی با ما در ارتباط باش.</h2><p>خبرها، اطلاعیه‌ها و فعالیت‌های انجمن را از شبکه‌های اجتماعی دنبال کن.</p><div class="ec-home-v3-socials">'+socialMarkup+'</div></div>'+
-          '<div class="ec-home-v3-feedback-panel" id="contact"><span class="ec-home-v3-eyebrow">صدای تو مهم است</span><h2>نظرت را با ما در میان بگذار.</h2><p>پیشنهاد یا مشکلی داری؟ بازخوردت به بهترشدن انجمن کمک می‌کند.</p>'+
+        '<section class="ec-home-v4-section">'+
+          '<div class="ec-home-v4-section-head"><div><span class="ec-home-v4-eyebrow">اعتماد و اعتبار</span><h2>چهره‌های تأییدشدهٔ انجمن.</h2><p>با اعضایی آشنا شو که هویت حرفه‌ای آن‌ها بررسی شده است.</p></div><a class="ec-home-v3-text-link" href="#/directory">همهٔ اعضا <i class="bi bi-arrow-left" aria-hidden="true"></i></a></div>'+
+          '<div class="ec-home-v4-members">'+memberMarkup+'</div>'+
+        '</section>'+
+        '<section class="ec-home-v4-section ec-home-v4-community">'+
+          '<div class="ec-home-v4-social-panel"><span class="ec-home-v4-eyebrow">در ارتباط بمان</span><h2>جریان انجمن را دنبال کن.</h2><p>خبرها، اطلاعیه‌ها و فعالیت‌های رسمی را از کانال‌های انجمن دنبال کن.</p><div class="ec-home-v4-socials">'+socialMarkup+'</div></div>'+
+          '<div class="ec-home-v4-feedback-panel" id="contact"><span class="ec-home-v4-eyebrow">بازخورد تو مهم است</span><h2>کمک کن بهتر شویم.</h2><p>پیشنهاد یا مشکلی داری؟ پیام تو مستقیم به تیم انجمن می‌رسد.</p>'+
             '<form class="ec-feedback-form" id="ecFeedbackForm">'+
-              '<label for="ecFeedbackCategory">موضوع</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select>'+
-              '<label for="ecFeedbackMessage">پیام</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="پیامت را اینجا بنویس…"></textarea>'+
-              '<button class="ec-home-v3-primary" type="submit">ارسال بازخورد <i class="bi bi-arrow-left" aria-hidden="true"></i></button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p>'+
+              '<label for="ecFeedbackCategory">موضوع پیام</label><select id="ecFeedbackCategory" name="category" required><option value="general">نظر کلی</option><option value="suggestion">پیشنهاد</option><option value="issue">گزارش مشکل</option><option value="other">سایر</option></select>'+
+              '<label for="ecFeedbackMessage">متن پیام</label><textarea id="ecFeedbackMessage" name="message" minlength="5" maxlength="2000" rows="4" required placeholder="پیامت را اینجا بنویس…"></textarea>'+
+              '<button class="ec-home-v4-primary" type="submit">ارسال بازخورد <i class="bi bi-arrow-left" aria-hidden="true"></i></button><p class="ec-form-status" id="ecFeedbackStatus" role="status" aria-live="polite"></p>'+
             '</form>'+
           '</div>'+
         '</section>'+
-      '</main>';
+      '</div>';
 
     loadPublishedCourseCount();
   }
