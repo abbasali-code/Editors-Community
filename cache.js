@@ -3,7 +3,7 @@
   'use strict';
   if (!('serviceWorker' in navigator)) return;
   const appBase = new URL('./', window.location.href);
-  const workerUrl = new URL('sw.js?v=20261225.1', appBase);
+  const workerUrl = new URL('sw.js?v=20261225.2', appBase);
   navigator.serviceWorker.register(workerUrl.href, {
     scope: appBase.pathname,
     updateViaCache: 'none'
