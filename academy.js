@@ -401,23 +401,32 @@
     state.teacherFilter = '';
 
     main.innerHTML =
-      '<section class="academy-hero" id="academyHome">' +
-        '<span class="eyebrow"><i class="bi bi-stars"></i> یادگیری از تجربه اعضای انجمن</span>' +
-        '<h1>مهارتت رو یاد بگیر،<br>تجربه‌ات رو به اشتراک بذار.</h1>' +
-        '<p>آموزش‌های کاربردی اعضای انجمن؛ از ویدیو و جزوه تا دوره‌های چندجلسه‌ای. ساده، قابل دسترس و با امکان گفت‌وگو با مدرس.</p>' +
-        '<div class="hero-actions"><span id="academyHomeActions">' + homeActionMarkup() + '</span>' +
-        '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحه اصلی انجمن</a>' +
-        '<a class="btn secondary" href="academy-teachers.html"><i class="bi bi-people"></i> مدرس‌های انجمن</a></div>' +
+      '<section class="academy-hero academy-hero-v4" id="academyHome">' +
+        '<div class="academy-hero-copy">' +
+          '<span class="eyebrow"><i class="bi bi-stars"></i> یادگیری از تجربهٔ اعضای انجمن</span>' +
+          '<h1>یادگیری واقعی،<br>از آدم‌های واقعی.</h1>' +
+          '<p>آموزش‌های کاربردی اعضای انجمن؛ از ویدیو و جزوه تا دوره‌های چندجلسه‌ای. مسیر یادگیری را بر اساس مهارت و علاقه‌ات پیدا کن.</p>' +
+          '<div class="hero-actions"><span id="academyHomeActions">' + homeActionMarkup() + '</span>' +
+          '<a class="btn secondary" href="index.html"><i class="bi bi-arrow-return-right"></i> صفحهٔ اصلی انجمن</a>' +
+          '<a class="btn secondary" href="academy-teachers.html"><i class="bi bi-people"></i> مدرس‌های انجمن</a></div>' +
+        '</div>' +
+        '<aside class="academy-hero-art" aria-hidden="true">' +
+          '<div class="academy-hero-art-card back"><div class="academy-art-label"><span>FIELD NOTES</span><span>EC / 02</span></div><div class="academy-art-title">KEEP<br>MAKING.</div><div class="academy-art-sub">Practice makes progress.</div></div>' +
+          '<div class="academy-hero-art-card"><div class="academy-art-label"><span>LEARNING LAB</span><span>01—04</span></div><div class="academy-art-title">LEARN<br>BY DOING.</div><div class="academy-art-sub">Courses · Mentors · Community</div><div class="academy-art-lines"><i></i><i></i><i></i></div></div>' +
+          '<span class="academy-art-sticker">LEARN<br>CREATE<br>REPEAT</span>' +
+        '</aside>' +
       '</section>' +
-      '<div class="academy-toolbar academy-toolbar--courses">' +
-        '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجوی عنوان، مدرس، مهارت یا #هشتگ..." value="' + esc(state.query) + '"></label>' +
-      '</div>' +
-      categorySelectMarkup() +
-      categoryChipsMarkup() +
-      (state.tag ? '<div class="tag-cloud"><span class="chip active">#' + esc(state.tag) + ' <button type="button" data-action="clear-tag" aria-label="حذف فیلتر">×</button></span></div>' : '') +
-      '<section aria-labelledby="latestCoursesTitle">' +
-        '<div class="section-heading"><div><h2 id="latestCoursesTitle">تازه‌ترین آموزش‌ها</h2><p>آموزش‌ها به ترتیب زمان انتشار نمایش داده می‌شوند.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
-        '<div class="course-grid" id="academyCourseGrid"></div>' +
+      '<section class="academy-learning-workspace">' +
+        '<div class="academy-toolbar academy-toolbar--courses">' +
+          '<label class="search-box"><i class="bi bi-search"></i><input id="academySearch" type="search" maxlength="100" placeholder="جست‌وجوی عنوان، مدرس، مهارت یا #هشتگ..." value="' + esc(state.query) + '"></label>' +
+        '</div>' +
+        categorySelectMarkup() +
+        categoryChipsMarkup() +
+        (state.tag ? '<div class="tag-cloud"><span class="chip active">#' + esc(state.tag) + ' <button type="button" data-action="clear-tag" aria-label="حذف فیلتر">×</button></span></div>' : '') +
+        '<section class="academy-course-section" aria-labelledby="latestCoursesTitle">' +
+          '<div class="section-heading"><div><h2 id="latestCoursesTitle">تازه‌ترین آموزش‌ها</h2><p>آموزش‌ها به ترتیب زمان انتشار نمایش داده می‌شوند.</p></div><span class="result-count" id="academyResultCount"></span></div>' +
+          '<div class="course-grid" id="academyCourseGrid"></div>' +
+        '</section>' +
       '</section>' +
       (state.user && state.application && state.application.status !== 'approved' && !state.isInstructor
         ? '<section class="panel"><div class="panel-head"><h2>وضعیت درخواست تدریس</h2><span class="status-label ' + esc(state.application.status) + '">' + (state.application.status === 'pending' ? 'در انتظار بررسی' : 'نیازمند اصلاح') + '</span></div><p class="panel-note">' + (state.application.status === 'pending' ? 'درخواستت ثبت شده و پس از بررسی مدیریت نتیجه در همین بخش نمایش داده می‌شود.' : 'درخواست قبلی تأیید نشده است. می‌توانی اطلاعات و نمونه‌ها را اصلاح و دوباره ارسال کنی.') + (state.application.review_note ? '<br>توضیح مدیریت: ' + esc(state.application.review_note) : '') + '</p></section>'
