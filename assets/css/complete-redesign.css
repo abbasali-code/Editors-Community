@@ -972,3 +972,113 @@ body.ec-academy-shell :focus-visible{
 }
 .account-switcher-signout{min-height:36px!important}
 .account-device-edit{min-height:32px!important;padding:6px 8px!important}
+
+
+/* Footer readability repair: support links and copyright must stand out on the dark footer. */
+.ec-site-footer .ec-footer-contact-list a{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:4px 10px!important;
+  min-height:64px!important;
+  padding:12px 14px!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  border-radius:13px!important;
+  background:rgba(255,255,255,.12)!important;
+  color:#FFFFFF!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:1.8!important;
+  text-decoration:none!important;
+  overflow-wrap:anywhere!important;
+}
+.ec-site-footer .ec-footer-contact-list a::before{
+  flex:0 0 28px!important;
+  width:28px!important;
+  height:28px!important;
+  background:#FFFFFF!important;
+  color:#71300B!important;
+}
+.ec-site-footer .ec-footer-contact-list a:hover,
+.ec-site-footer .ec-footer-contact-list a:focus-visible{
+  background:#FFFFFF!important;
+  border-color:#FFFFFF!important;
+  color:#28231F!important;
+}
+.ec-site-footer .ec-footer-contact-list a:hover::before,
+.ec-site-footer .ec-footer-contact-list a:focus-visible::before{
+  background:#FFF0E6!important;
+  color:#71300B!important;
+}
+.ec-site-footer .ec-footer-contact-list .ec-contact-link-title{
+  display:block!important;
+  flex:1 1 calc(100% - 42px)!important;
+  min-width:0!important;
+  color:inherit!important;
+  font-size:14px!important;
+  font-weight:900!important;
+}
+.ec-site-footer .ec-footer-contact-list .ec-contact-link-handle{
+  display:block!important;
+  flex:1 1 100%!important;
+  min-width:0!important;
+  padding-inline-start:38px!important;
+  color:inherit!important;
+  direction:ltr!important;
+  text-align:right!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  overflow-wrap:anywhere!important;
+}
+.ec-site-footer .ec-footer-bottom{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:12px 18px!important;
+  padding:18px clamp(22px,5vw,80px)!important;
+  border-top:1px solid rgba(255,255,255,.3)!important;
+  background:#71300B!important;
+  color:#FFFFFF!important;
+  font-size:14px!important;
+  line-height:2!important;
+}
+.ec-site-footer #fCopy{
+  display:block!important;
+  max-width:100%!important;
+  color:#FFFFFF!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  line-height:2!important;
+  overflow-wrap:anywhere!important;
+}
+.ec-site-footer .ec-footer-credit{
+  display:inline-flex!important;
+  align-items:center!important;
+  min-height:38px!important;
+  padding:7px 14px!important;
+  border:1px solid #FFFFFF!important;
+  border-radius:999px!important;
+  background:#FFF0E6!important;
+  color:#71300B!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  white-space:normal!important;
+}
+.ec-site-footer .ec-footer-credit #fBadge{color:#71300B!important}
+@media(max-width:640px){
+  .ec-site-footer .ec-footer-contact-list a{
+    min-height:60px!important;
+    padding:11px 12px!important;
+    font-size:13px!important;
+  }
+  .ec-site-footer .ec-footer-contact-list .ec-contact-link-title{font-size:13px!important}
+  .ec-site-footer .ec-footer-contact-list .ec-contact-link-handle{font-size:13px!important}
+  .ec-site-footer .ec-footer-bottom{
+    align-items:flex-start!important;
+    flex-direction:column!important;
+    gap:10px!important;
+    padding:16px 20px!important;
+  }
+  .ec-site-footer #fCopy{font-size:13px!important}
+}
