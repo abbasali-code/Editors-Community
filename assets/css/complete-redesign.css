@@ -928,3 +928,47 @@ body.ec-academy-shell :focus-visible{
 }
 .ec-site-brand-copy small,#brandSub{font-size:10px!important}
 @media(prefers-reduced-motion:reduce){.ec-skip-link{transition:none!important}}
+
+
+/* Shared legacy components use the same accessible orange tokens and contrast rules. */
+:root{
+  --acc:#A33D0B;
+  --pri-rgb:240,120,50;
+  --ec-v4-violet-deep:#A33D0B;
+  --ec-accent-strong:#A33D0B;
+}
+::selection{background:#A33D0B!important;color:#FFFFFF!important}
+.notification-count{
+  background:#F07832!important;
+  color:#28231F!important;
+}
+.portfolio-upload-btn,.verification-upload-btn{
+  background:#F07832!important;
+  border-color:#A33D0B!important;
+  color:#28231F!important;
+}
+.pf-arrow:hover{background:#F07832!important;border-color:#A33D0B!important;color:#28231F!important}
+.account-switcher-enter{
+  min-width:48px!important;
+  min-height:32px!important;
+  height:auto!important;
+  flex-basis:auto!important;
+  padding:5px 8px!important;
+  background:#F07832!important;
+  border-color:#A33D0B!important;
+  color:#28231F!important;
+  font-size:12px!important;
+}
+.account-switcher-enter:hover{
+  background:#A33D0B!important;
+  border-color:#A33D0B!important;
+  color:#FFFFFF!important;
+}
+.account-switcher-active,.account-device-toolbar,.account-device-info b,
+.account-device-info small,.account-device-info time,.account-device-edit,
+.account-switcher-signout,.account-switcher-empty,.account-switcher-loading,
+.account-device-save-warning{
+  font-size:12px!important;
+}
+.account-switcher-signout{min-height:36px!important}
+.account-device-edit{min-height:32px!important;padding:6px 8px!important}
