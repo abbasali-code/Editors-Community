@@ -1,10 +1,10 @@
 /* Editors Community — shared visual theme layer */
 :root{
-  --ec-bg:#F5F2EA;--ec-surface:#FFFFFF;--ec-surface-2:#EDE8DD;
-  --ec-accent:#E7B84B;--ec-accent-2:#C9942B;--ec-accent-rgb:231,184,75;
-  --ec-accent-soft:#F5E5B6;--ec-accent-strong:#C9942B;--ec-accent-contrast:#1D2A31;
-  --ec-text:#1D2A31;--ec-muted:#66777A;--ec-border:rgba(29,42,49,.12);--ec-glow:rgba(231,184,75,.24);
-  --ec-yellow:#E7B84B;--ec-orange:#E27655;--pri-rgb:231,184,75;--primary-rgb:231,184,75;
+  --ec-bg:#FAF9F7;--ec-surface:#FFFFFF;--ec-surface-2:#FFF0E6;
+  --ec-accent:#F07832;--ec-accent-2:#D85C25;--ec-accent-rgb:231,184,75;
+  --ec-accent-soft:#FFF0E6;--ec-accent-strong:#D85C25;--ec-accent-contrast:#28231F;
+  --ec-text:#28231F;--ec-muted:#77716D;--ec-border:rgba(40,35,31,.12);--ec-glow:rgba(240,120,50,.18);
+  --ec-yellow:#F07832;--ec-orange:#F07832;--pri-rgb:231,184,75;--primary-rgb:231,184,75;
 }
 :root[data-ec-theme="orange"]{color-scheme:light}
 body,.top,.academy-header,footer,.box,.erow,.srow,.tcard,.collaboration-card,
@@ -61,3 +61,6 @@ body,.top,.academy-header,footer,.box,.erow,.srow,.tcard,.collaboration-card,
 @media(max-width:350px){.ec-theme-switcher-copy{display:none}.ec-theme-switcher{min-width:36px;width:36px;padding:4px;gap:0}}
 @media(max-width:560px){.academy-theme-switcher{min-width:80px;min-height:38px;padding:4px 7px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.ec-theme-switcher,.ec-theme-switcher-track::after,body,.top,.academy-header,footer{transition:none!important}}
+
+/* One fixed orange-white palette; theme toggle is intentionally unavailable. */
+.ec-theme-switcher{display:none!important}
